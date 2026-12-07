@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/", "destination": "/HI03H05_L02_S01_DEV_HANDOFF_v3/3_BUILD/HI03H05_L02_S01.html", "permanent": false },
+    { "source": "/game", "destination": "/HI03H05_L02_S01_DEV_HANDOFF_v3/3_BUILD/Game.html", "permanent": false }
+  ]
+}
