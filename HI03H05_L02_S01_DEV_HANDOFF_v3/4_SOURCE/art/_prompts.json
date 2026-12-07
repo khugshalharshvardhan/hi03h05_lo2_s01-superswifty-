@@ -1,0 +1,12 @@
+{
+  "objects": {
+    "obj_tota": "a single green Indian parrot with a red curved beak, perched upright, side view, ONE SINGLE CONNECTED SHAPE, thick dark outline",
+    "obj_billi": "a friendly orange-and-white cat sitting upright, tail curled around its paws, ONE SINGLE CONNECTED SHAPE, thick dark outline"
+  },
+  "scenes": [
+    {
+      "name": "scn_lucknow",
+      "prompt": "Children's storybook illustration, flat vector style for a Grade 3 learning app: the old city of Lucknow in India — a grand cream-and-sand coloured Mughal-style gateway with a big arch (like the Rumi Darwaza), a wide road in front, a few trees and soft blue sky. Square, simple, bright cheerful flat colours, bold rounded outlines. No people. No text, no letters, no words anywhere."
+    }
+  ]
+}

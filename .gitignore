@@ -1,0 +1,37 @@
+# ---------------------------------------------------------------- local backups (kept on this Mac only)
+_backup_*/
+
+# ---------------------------------------------------------------- macOS / Windows clutter
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Icon?
+Thumbs.db
+desktop.ini
+
+# ---------------------------------------------------------------- Office lock / temp files (open .pptx, .docx, .xlsx)
+~$*
+*.tmp
+
+# ---------------------------------------------------------------- editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# ---------------------------------------------------------------- Python (build scripts in 4_SOURCE)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ---------------------------------------------------------------- Node (if tooling is added later)
+node_modules/
+npm-debug.log*
+
+# ---------------------------------------------------------------- logs and secrets
+*.log
+.env
+.env.*
+!.env.example

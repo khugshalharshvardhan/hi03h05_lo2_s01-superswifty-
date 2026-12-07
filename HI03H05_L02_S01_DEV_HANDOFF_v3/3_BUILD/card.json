@@ -1,0 +1,1750 @@
+{
+  "version": "0.2",
+  "skill_code": "HI03H05_L02_S01",
+  "lo_code": "HI03H05_L02",
+  "grade": "03",
+  "attribute": "H05",
+  "skill_type": "CORE",
+  "medium": "hi",
+  "title": {
+    "hi": "नाम वाले शब्द",
+    "en": "Naming words (nouns)"
+  },
+  "subtitle_hi": "",
+  "theme": "toybox",
+  "look": "rope",
+  "skill_description_hi": "कहानी या वाक्यों में आने वाले नाम वाले शब्द (संज्ञा) पहचानता है।",
+  "landing_audio": "vo_landing",
+  "landing_hero": {
+    "kind": "rope",
+    "cells": [
+      {
+        "word": "मीना",
+        "img": "obj_meena",
+        "emoji": "👧"
+      },
+      {
+        "word": "कुत्ता",
+        "img": "obj_kutta",
+        "emoji": "🐕"
+      },
+      {
+        "word": "गेंद",
+        "img": "obj_gend",
+        "emoji": "⚽"
+      },
+      {
+        "word": "स्कूल",
+        "img": "obj_school",
+        "emoji": "🏫"
+      }
+    ]
+  },
+  "phase_transition_audio": {
+    "tutorial": "vo_pt_tutorial",
+    "guided": "vo_pt_guided",
+    "practice": "vo_pt_practice"
+  },
+  "phase_transition_title": {
+    "tutorial": "चलिए, शुरू करें!",
+    "guided": "चलिए, साथ में करें!",
+    "practice": "अब आपकी बारी!",
+    "independent": "अब आपकी बारी!"
+  },
+  "phase_distribution": {
+    "tutorial": 2,
+    "guided": 9,
+    "practice": 1,
+    "independent": 1
+  },
+  "scaffold_rules": {
+    "nudge_timeout_ms": {
+      "guided": 6000,
+      "practice": 8000
+    },
+    "idle_hint_ms": 9000,
+    "max_attempts": 3,
+    "hand_on_attempt": 3,
+    "reveal_on_attempt": 3,
+    "silent_after_reveal": true
+  },
+  "signals_expected": [
+    "slide_entered",
+    "slide_completed",
+    "train_tap_first_try",
+    "matra_sort_item",
+    "matra_sort_first_try",
+    "word_hunt_found",
+    "word_hunt_complete",
+    "sentence_complete",
+    "answer_wrong",
+    "hint_shown",
+    "idle_cue",
+    "phase_transition",
+    "lesson_completed"
+  ],
+  "_emoji_fallback": {
+    "obj_meena": "👧",
+    "obj_kutta": "🐕",
+    "obj_gend": "⚽",
+    "obj_school": "🏫",
+    "scn_meena_school": "📖",
+    "scn_bandar_baag": "🐒",
+    "obj_daudna": "🏃",
+    "obj_patang": "🪁",
+    "obj_likhna": "✍️",
+    "obj_hansna": "😄",
+    "obj_khelna": "🤸",
+    "scn_bazaar": "🏪",
+    "scn_raju_khet": "🐄",
+    "obj_tairna": "🏊",
+    "obj_titli": "🦋",
+    "obj_nachna": "💃",
+    "obj_chhata": "☂️",
+    "obj_dadi": "👵",
+    "obj_kalam": "🖊️",
+    "scn_gaon": "🏘️",
+    "obj_kisan": "👨‍🌾",
+    "obj_gilas": "🥛",
+    "scn_nadi": "🏞️",
+    "scn_seema_billi": "🐈",
+    "obj_tara": "⭐",
+    "obj_suraj": "☀️",
+    "obj_chand": "🌙",
+    "scn_suraj": "☀️",
+    "obj_soti": "😴",
+    "scn_rasoi": "🍳",
+    "scn_maa_rasoi": "👩‍🍳",
+    "obj_gaay": "🐄",
+    "obj_tota": "🦜",
+    "obj_billi": "🐈",
+    "scn_lucknow": "🕌"
+  },
+  "assets": {
+    "audio": {
+      "vo_cel_prompt": "assets/Audio/vo_cel_prompt.ogg",
+      "vo_g1_correct": "assets/Audio/vo_g1_correct.ogg",
+      "vo_g1_hint1": "assets/Audio/vo_g1_hint1.ogg",
+      "vo_g1_hint2": "assets/Audio/vo_g1_hint2.ogg",
+      "vo_g1_hint3": "assets/Audio/vo_g1_hint3.ogg",
+      "vo_g1_prompt": "assets/Audio/vo_g1_prompt.ogg",
+      "vo_g2_correct": "assets/Audio/vo_g2_correct.ogg",
+      "vo_g2_hint1": "assets/Audio/vo_g2_hint1.ogg",
+      "vo_g2_hint2": "assets/Audio/vo_g2_hint2.ogg",
+      "vo_g2_hint3": "assets/Audio/vo_g2_hint3.ogg",
+      "vo_g2_prompt": "assets/Audio/vo_g2_prompt.ogg",
+      "vo_g3_correct": "assets/Audio/vo_g3_correct.ogg",
+      "vo_g3_hint1": "assets/Audio/vo_g3_hint1.ogg",
+      "vo_g3_hint2": "assets/Audio/vo_g3_hint2.ogg",
+      "vo_g3_line": "assets/Audio/vo_g3_line.ogg",
+      "vo_g3_prompt": "assets/Audio/vo_g3_prompt.ogg",
+      "vo_g4_hint1": "assets/Audio/vo_g4_hint1.ogg",
+      "vo_g4_hint2": "assets/Audio/vo_g4_hint2.ogg",
+      "vo_g4_prompt": "assets/Audio/vo_g4_prompt.ogg",
+      "vo_g5_hint1": "assets/Audio/vo_g5_hint1.ogg",
+      "vo_g5_hint2": "assets/Audio/vo_g5_hint2.ogg",
+      "vo_g5_prompt": "assets/Audio/vo_g5_prompt.ogg",
+      "vo_g6_correct": "assets/Audio/vo_g6_correct.ogg",
+      "vo_g6_hint1": "assets/Audio/vo_g6_hint1.ogg",
+      "vo_g6_hint2": "assets/Audio/vo_g6_hint2.ogg",
+      "vo_g6_line": "assets/Audio/vo_g6_line.ogg",
+      "vo_g6_prompt": "assets/Audio/vo_g6_prompt.ogg",
+      "vo_g7_correct": "assets/Audio/vo_g7_correct.ogg",
+      "vo_g7_hint1": "assets/Audio/vo_g7_hint1.ogg",
+      "vo_g7_hint2": "assets/Audio/vo_g7_hint2.ogg",
+      "vo_g7_hint3": "assets/Audio/vo_g7_hint3.ogg",
+      "vo_g7_post": "assets/Audio/vo_g7_post.ogg",
+      "vo_g7_pre": "assets/Audio/vo_g7_pre.ogg",
+      "vo_g7_prompt": "assets/Audio/vo_g7_prompt.ogg",
+      "vo_g8_correct": "assets/Audio/vo_g8_correct.ogg",
+      "vo_g8_hint1": "assets/Audio/vo_g8_hint1.ogg",
+      "vo_g8_hint2": "assets/Audio/vo_g8_hint2.ogg",
+      "vo_g8_hint3": "assets/Audio/vo_g8_hint3.ogg",
+      "vo_g8_post": "assets/Audio/vo_g8_post.ogg",
+      "vo_g8_pre": "assets/Audio/vo_g8_pre.ogg",
+      "vo_g8_prompt": "assets/Audio/vo_g8_prompt.ogg",
+      "vo_gm_early": "assets/Audio/vo_gm_early.ogg",
+      "vo_gm_fall": "assets/Audio/vo_gm_fall.ogg",
+      "vo_gm_final": "assets/Audio/vo_gm_final.ogg",
+      "vo_gm_instr_1": "assets/Audio/vo_gm_instr_1.ogg",
+      "vo_gm_instr_2": "assets/Audio/vo_gm_instr_2.ogg",
+      "vo_gm_instr_3": "assets/Audio/vo_gm_instr_3.ogg",
+      "vo_gm_instr_4": "assets/Audio/vo_gm_instr_4.ogg",
+      "vo_gm_ok_1_dadi": "assets/Audio/vo_gm_ok_1_dadi.ogg",
+      "vo_gm_ok_1_kisan": "assets/Audio/vo_gm_ok_1_kisan.ogg",
+      "vo_gm_ok_1_meena": "assets/Audio/vo_gm_ok_1_meena.ogg",
+      "vo_gm_ok_2_gaay": "assets/Audio/vo_gm_ok_2_gaay.ogg",
+      "vo_gm_ok_2_kutta": "assets/Audio/vo_gm_ok_2_kutta.ogg",
+      "vo_gm_ok_2_tota": "assets/Audio/vo_gm_ok_2_tota.ogg",
+      "vo_gm_ok_3_chhata": "assets/Audio/vo_gm_ok_3_chhata.ogg",
+      "vo_gm_ok_3_gend": "assets/Audio/vo_gm_ok_3_gend.ogg",
+      "vo_gm_ok_3_kalam": "assets/Audio/vo_gm_ok_3_kalam.ogg",
+      "vo_gm_ok_4_gaon": "assets/Audio/vo_gm_ok_4_gaon.ogg",
+      "vo_gm_ok_4_lucknow": "assets/Audio/vo_gm_ok_4_lucknow.ogg",
+      "vo_gm_ok_4_school": "assets/Audio/vo_gm_ok_4_school.ogg",
+      "vo_gm_stage_done": "assets/Audio/vo_gm_stage_done.ogg",
+      "vo_gm_tut_collect": "assets/Audio/vo_gm_tut_collect.ogg",
+      "vo_gm_tut_guide": "assets/Audio/vo_gm_tut_guide.ogg",
+      "vo_gm_tut_guide2": "assets/Audio/vo_gm_tut_guide2.ogg",
+      "vo_gm_tut_jump": "assets/Audio/vo_gm_tut_jump.ogg",
+      "vo_gm_tut_move": "assets/Audio/vo_gm_tut_move.ogg",
+      "vo_gm_wrong_1": "assets/Audio/vo_gm_wrong_1.ogg",
+      "vo_gm_wrong_2": "assets/Audio/vo_gm_wrong_2.ogg",
+      "vo_gm_wrong_3": "assets/Audio/vo_gm_wrong_3.ogg",
+      "vo_gm_wrong_4": "assets/Audio/vo_gm_wrong_4.ogg",
+      "vo_keep_g4_nachna": "assets/Audio/vo_keep_g4_nachna.ogg",
+      "vo_keep_g4_tairna": "assets/Audio/vo_keep_g4_tairna.ogg",
+      "vo_landing": "assets/Audio/vo_landing.ogg",
+      "vo_name_baag": "assets/Audio/vo_name_baag.ogg",
+      "vo_name_bandar": "assets/Audio/vo_name_bandar.ogg",
+      "vo_name_bazaar": "assets/Audio/vo_name_bazaar.ogg",
+      "vo_name_billi": "assets/Audio/vo_name_billi.ogg",
+      "vo_name_chand": "assets/Audio/vo_name_chand.ogg",
+      "vo_name_chhata": "assets/Audio/vo_name_chhata.ogg",
+      "vo_name_dadi": "assets/Audio/vo_name_dadi.ogg",
+      "vo_name_daudna": "assets/Audio/vo_name_daudna.ogg",
+      "vo_name_doodh": "assets/Audio/vo_name_doodh.ogg",
+      "vo_name_gaay": "assets/Audio/vo_name_gaay.ogg",
+      "vo_name_gaon": "assets/Audio/vo_name_gaon.ogg",
+      "vo_name_gilas": "assets/Audio/vo_name_gilas.ogg",
+      "vo_name_hansna": "assets/Audio/vo_name_hansna.ogg",
+      "vo_name_kalam": "assets/Audio/vo_name_kalam.ogg",
+      "vo_name_kela": "assets/Audio/vo_name_kela.ogg",
+      "vo_name_khelna": "assets/Audio/vo_name_khelna.ogg",
+      "vo_name_khet": "assets/Audio/vo_name_khet.ogg",
+      "vo_name_kisan": "assets/Audio/vo_name_kisan.ogg",
+      "vo_name_kitab": "assets/Audio/vo_name_kitab.ogg",
+      "vo_name_likhna": "assets/Audio/vo_name_likhna.ogg",
+      "vo_name_lucknow": "assets/Audio/vo_name_lucknow.ogg",
+      "vo_name_meena": "assets/Audio/vo_name_meena.ogg",
+      "vo_name_nachna": "assets/Audio/vo_name_nachna.ogg",
+      "vo_name_nadi": "assets/Audio/vo_name_nadi.ogg",
+      "vo_name_patang": "assets/Audio/vo_name_patang.ogg",
+      "vo_name_raju": "assets/Audio/vo_name_raju.ogg",
+      "vo_name_rasoi": "assets/Audio/vo_name_rasoi.ogg",
+      "vo_name_school": "assets/Audio/vo_name_school.ogg",
+      "vo_name_seema": "assets/Audio/vo_name_seema.ogg",
+      "vo_name_soti": "assets/Audio/vo_name_soti.ogg",
+      "vo_name_suraj": "assets/Audio/vo_name_suraj.ogg",
+      "vo_name_tairna": "assets/Audio/vo_name_tairna.ogg",
+      "vo_name_tara": "assets/Audio/vo_name_tara.ogg",
+      "vo_name_titli": "assets/Audio/vo_name_titli.ogg",
+      "vo_ok_g4_chhata": "assets/Audio/vo_ok_g4_chhata.ogg",
+      "vo_ok_g4_titli": "assets/Audio/vo_ok_g4_titli.ogg",
+      "vo_ok_g5_dadi": "assets/Audio/vo_ok_g5_dadi.ogg",
+      "vo_ok_g5_gaon": "assets/Audio/vo_ok_g5_gaon.ogg",
+      "vo_ok_g5_gilas": "assets/Audio/vo_ok_g5_gilas.ogg",
+      "vo_ok_g5_kalam": "assets/Audio/vo_ok_g5_kalam.ogg",
+      "vo_ok_g5_kisan": "assets/Audio/vo_ok_g5_kisan.ogg",
+      "vo_ok_g5_nadi": "assets/Audio/vo_ok_g5_nadi.ogg",
+      "vo_pt_guided": "assets/Audio/vo_pt_guided.ogg",
+      "vo_pt_practice": "assets/Audio/vo_pt_practice.ogg",
+      "vo_pt_tutorial": "assets/Audio/vo_pt_tutorial.ogg",
+      "vo_rev_g3_gaay": "assets/Audio/vo_rev_g3_gaay.ogg",
+      "vo_rev_g3_khet": "assets/Audio/vo_rev_g3_khet.ogg",
+      "vo_rev_g3_raju": "assets/Audio/vo_rev_g3_raju.ogg",
+      "vo_rev_g4_chhata": "assets/Audio/vo_rev_g4_chhata.ogg",
+      "vo_rev_g4_titli": "assets/Audio/vo_rev_g4_titli.ogg",
+      "vo_rev_g5_dadi": "assets/Audio/vo_rev_g5_dadi.ogg",
+      "vo_rev_g5_gaon": "assets/Audio/vo_rev_g5_gaon.ogg",
+      "vo_rev_g5_gilas": "assets/Audio/vo_rev_g5_gilas.ogg",
+      "vo_rev_g5_kalam": "assets/Audio/vo_rev_g5_kalam.ogg",
+      "vo_rev_g5_kisan": "assets/Audio/vo_rev_g5_kisan.ogg",
+      "vo_rev_g5_nadi": "assets/Audio/vo_rev_g5_nadi.ogg",
+      "vo_rev_g6_billi": "assets/Audio/vo_rev_g6_billi.ogg",
+      "vo_rev_g6_doodh": "assets/Audio/vo_rev_g6_doodh.ogg",
+      "vo_rev_g6_lucknow": "assets/Audio/vo_rev_g6_lucknow.ogg",
+      "vo_rev_g6_seema": "assets/Audio/vo_rev_g6_seema.ogg",
+      "vo_sent_g7_chand": "assets/Audio/vo_sent_g7_chand.ogg",
+      "vo_sent_g7_suraj": "assets/Audio/vo_sent_g7_suraj.ogg",
+      "vo_sent_g7_tara": "assets/Audio/vo_sent_g7_tara.ogg",
+      "vo_sent_g8_hansna": "assets/Audio/vo_sent_g8_hansna.ogg",
+      "vo_sent_g8_rasoi": "assets/Audio/vo_sent_g8_rasoi.ogg",
+      "vo_sent_g8_soti": "assets/Audio/vo_sent_g8_soti.ogg",
+      "vo_t1_c1": "assets/Audio/vo_t1_c1.ogg",
+      "vo_t1_c2": "assets/Audio/vo_t1_c2.ogg",
+      "vo_t1_c3": "assets/Audio/vo_t1_c3.ogg",
+      "vo_t1_c4": "assets/Audio/vo_t1_c4.ogg",
+      "vo_t1_prompt": "assets/Audio/vo_t1_prompt.ogg",
+      "vo_t1_w1": "assets/Audio/vo_t1_w1.ogg",
+      "vo_t1_w2": "assets/Audio/vo_t1_w2.ogg",
+      "vo_t1_w3": "assets/Audio/vo_t1_w3.ogg",
+      "vo_t1_w4": "assets/Audio/vo_t1_w4.ogg",
+      "vo_t2_d1": "assets/Audio/vo_t2_d1.ogg",
+      "vo_t2_d2": "assets/Audio/vo_t2_d2.ogg",
+      "vo_t2_d3": "assets/Audio/vo_t2_d3.ogg",
+      "vo_t2_line": "assets/Audio/vo_t2_line.ogg",
+      "vo_t2_prompt": "assets/Audio/vo_t2_prompt.ogg",
+      "vo_t2_summary": "assets/Audio/vo_t2_summary.ogg",
+      "vo_t3_ask1": "assets/Audio/vo_t3_ask1.ogg",
+      "vo_t3_ask2": "assets/Audio/vo_t3_ask2.ogg",
+      "vo_t3_ask3": "assets/Audio/vo_t3_ask3.ogg",
+      "vo_t3_d1": "assets/Audio/vo_t3_d1.ogg",
+      "vo_t3_d2": "assets/Audio/vo_t3_d2.ogg",
+      "vo_t3_d3": "assets/Audio/vo_t3_d3.ogg",
+      "vo_t3_early1": "assets/Audio/vo_t3_early1.ogg",
+      "vo_t3_early2": "assets/Audio/vo_t3_early2.ogg",
+      "vo_t3_early3": "assets/Audio/vo_t3_early3.ogg",
+      "vo_t3_line": "assets/Audio/vo_t3_line.ogg",
+      "vo_t3_summary": "assets/Audio/vo_t3_summary.ogg",
+      "vo_try_again": "assets/Audio/vo_try_again.ogg",
+      "vo_why_charata": "assets/Audio/vo_why_charata.ogg",
+      "vo_why_ek": "assets/Audio/vo_why_ek.ogg",
+      "vo_why_hai": "assets/Audio/vo_why_hai.ogg",
+      "vo_why_hai6": "assets/Audio/vo_why_hai6.ogg",
+      "vo_why_ke": "assets/Audio/vo_why_ke.ogg",
+      "vo_why_mein": "assets/Audio/vo_why_mein.ogg",
+      "vo_why_mein6": "assets/Audio/vo_why_mein6.ogg",
+      "vo_why_paas": "assets/Audio/vo_why_paas.ogg",
+      "vo_why_peeti": "assets/Audio/vo_why_peeti.ogg",
+      "vo_why_rahti": "assets/Audio/vo_why_rahti.ogg",
+      "vo_why_roz": "assets/Audio/vo_why_roz.ogg",
+      "vo_why_vah": "assets/Audio/vo_why_vah.ogg",
+      "sfx_celebrate": "assets/Audio/sfx_celebrate.ogg",
+      "sfx_correct": "assets/Audio/sfx_correct.ogg",
+      "sfx_wrong": "assets/Audio/sfx_wrong.ogg",
+      "sfx_tap": "assets/Audio/sfx_tap.ogg",
+      "sfx_pop": "assets/Audio/sfx_pop.ogg",
+      "sfx_bg_music": "assets/Audio/sfx_bg_music.ogg"
+    },
+    "audio_text": {
+      "vo_t1_w1": "यह है मीना।",
+      "vo_t1_c1": "मीना एक व्यक्ति का नाम है।",
+      "vo_t1_w2": "यह है कुत्ता।",
+      "vo_t1_c2": "कुत्ता एक जानवर का नाम है।",
+      "vo_t1_w3": "यह है गेंद।",
+      "vo_t1_c3": "गेंद एक चीज़ का नाम है।",
+      "vo_t1_w4": "यह है स्कूल।",
+      "vo_t1_c4": "स्कूल एक जगह का नाम है।",
+      "vo_t1_prompt": "आइए, देखें कि नाम वाले शब्द क्या होते हैं।",
+      "vo_name_meena": "मीना",
+      "vo_name_school": "स्कूल",
+      "vo_name_kitab": "किताब",
+      "vo_t2_d1": "मीना, एक लड़की का नाम है।",
+      "vo_t2_d2": "स्कूल, एक जगह का नाम है।",
+      "vo_t2_d3": "किताब, एक चीज़ का नाम है।",
+      "vo_t2_prompt": "आइए, इस वाक्य में नाम वाले शब्द ढूँढें।",
+      "vo_t2_line": "मीना स्कूल में किताब पढ़ती है।",
+      "vo_t2_summary": "इस वाक्य में तीन नाम वाले शब्द हैं: मीना, स्कूल और किताब।",
+      "vo_name_bandar": "बंदर",
+      "vo_name_baag": "बाग़",
+      "vo_name_kela": "केला",
+      "vo_t3_ask1": "बंदर पर टैप कीजिए।",
+      "vo_t3_early1": "अभी बंदर पर टैप कीजिए।",
+      "vo_t3_d1": "बंदर, एक जानवर का नाम है।",
+      "vo_t3_ask2": "बाग़ पर टैप कीजिए।",
+      "vo_t3_early2": "अभी बाग़ पर टैप कीजिए।",
+      "vo_t3_d2": "बाग़, एक जगह का नाम है।",
+      "vo_t3_ask3": "केला पर टैप कीजिए।",
+      "vo_t3_early3": "अभी केला पर टैप कीजिए।",
+      "vo_t3_d3": "केला, एक चीज़ का नाम है।",
+      "vo_t3_line": "बंदर बाग़ में केला खाता है।",
+      "vo_t3_summary": "इस वाक्य में तीन नाम वाले शब्द हैं: बंदर, बाग़ और केला।",
+      "vo_g1_prompt": "नाम वाले शब्द पर टैप कीजिए।",
+      "vo_g1_hint1": "फिर से पढ़िए। नाम वाले शब्द पर टैप कीजिए।",
+      "vo_g1_hint2": "जो शब्द किसी व्यक्ति, जानवर, चीज़ या जगह का नाम बताए, उस पर टैप कीजिए।",
+      "vo_g1_hint3": "पतंग एक चीज़ का नाम है। पतंग पर टैप कीजिए।",
+      "vo_g1_correct": "शाबाश! पतंग एक चीज़ का नाम है।",
+      "vo_name_daudna": "दौड़ना",
+      "vo_name_patang": "पतंग",
+      "vo_name_likhna": "लिखना",
+      "vo_g2_prompt": "नाम वाले शब्द पर टैप कीजिए।",
+      "vo_g2_hint1": "फिर से पढ़िए। नाम वाले शब्द पर टैप कीजिए।",
+      "vo_g2_hint2": "जो शब्द किसी व्यक्ति, जानवर, चीज़ या जगह का नाम बताए, उस पर टैप कीजिए।",
+      "vo_g2_hint3": "बाज़ार एक जगह का नाम है। बाज़ार पर टैप कीजिए।",
+      "vo_g2_correct": "शाबाश! बाज़ार एक जगह का नाम है।",
+      "vo_name_hansna": "हँसना",
+      "vo_name_khelna": "खेलना",
+      "vo_name_bazaar": "बाज़ार",
+      "vo_name_raju": "राजू",
+      "vo_rev_g3_raju": "राजू एक व्यक्ति का नाम है। राजू पर टैप कीजिए।",
+      "vo_name_khet": "खेत",
+      "vo_rev_g3_khet": "खेत एक जगह का नाम है। खेत पर टैप कीजिए।",
+      "vo_why_mein": "में, यह शब्द किसी का नाम नहीं बताता।",
+      "vo_name_gaay": "गाय",
+      "vo_rev_g3_gaay": "गाय एक जानवर का नाम है। गाय पर टैप कीजिए।",
+      "vo_why_charata": "चराता, यह शब्द किसी का नाम नहीं बताता।",
+      "vo_why_hai": "है, यह शब्द किसी का नाम नहीं बताता।",
+      "vo_g3_prompt": "वाक्य में नाम वाले शब्दों पर टैप कीजिए।",
+      "vo_g3_hint1": "फिर से पढ़िए। व्यक्ति, जानवर, चीज़ या जगह का नाम ढूँढिए।",
+      "vo_g3_hint2": "नाम वाला शब्द बताता है कि कौन है, क्या है या कहाँ है।",
+      "vo_g3_correct": "शाबाश! आपने सारे नाम वाले शब्द ढूँढ लिए।",
+      "vo_g3_line": "राजू खेत में गाय चराता है।",
+      "vo_name_tairna": "तैरना",
+      "vo_keep_g4_tairna": "तैरना किसी का नाम नहीं है। इसे नीचे रहने दीजिए।",
+      "vo_name_titli": "तितली",
+      "vo_rev_g4_titli": "तितली एक जानवर का नाम है। इसे क्लिप पर लगाइए।",
+      "vo_ok_g4_titli": "शाबाश! तितली एक जानवर का नाम है।",
+      "vo_name_nachna": "नाचना",
+      "vo_keep_g4_nachna": "नाचना किसी का नाम नहीं है। इसे नीचे रहने दीजिए।",
+      "vo_name_chhata": "छाता",
+      "vo_rev_g4_chhata": "छाता एक चीज़ का नाम है। इसे क्लिप पर लगाइए।",
+      "vo_ok_g4_chhata": "शाबाश! छाता एक चीज़ का नाम है।",
+      "vo_g4_prompt": "नाम वाले शब्दों को रस्सी की क्लिप पर लगाइए।",
+      "vo_g4_hint1": "फिर से पढ़िए। केवल नाम वाले शब्दों को क्लिप पर लगाइए।",
+      "vo_g4_hint2": "सोचिए, क्या यह किसी का नाम है?",
+      "vo_name_dadi": "दादी",
+      "vo_rev_g5_dadi": "दादी एक व्यक्ति का नाम है। इसे व्यक्ति वाली क्लिप पर लगाइए।",
+      "vo_ok_g5_dadi": "शाबाश! दादी एक व्यक्ति का नाम है।",
+      "vo_name_kalam": "कलम",
+      "vo_rev_g5_kalam": "कलम एक चीज़ का नाम है। इसे चीज़ वाली क्लिप पर लगाइए।",
+      "vo_ok_g5_kalam": "शाबाश! कलम एक चीज़ का नाम है।",
+      "vo_name_gaon": "गाँव",
+      "vo_rev_g5_gaon": "गाँव एक जगह का नाम है। इसे जगह वाली क्लिप पर लगाइए।",
+      "vo_ok_g5_gaon": "शाबाश! गाँव एक जगह का नाम है।",
+      "vo_name_kisan": "किसान",
+      "vo_rev_g5_kisan": "किसान एक व्यक्ति का नाम है। इसे व्यक्ति वाली क्लिप पर लगाइए।",
+      "vo_ok_g5_kisan": "शाबाश! किसान एक व्यक्ति का नाम है।",
+      "vo_name_gilas": "गिलास",
+      "vo_rev_g5_gilas": "गिलास एक चीज़ का नाम है। इसे चीज़ वाली क्लिप पर लगाइए।",
+      "vo_ok_g5_gilas": "शाबाश! गिलास एक चीज़ का नाम है।",
+      "vo_name_nadi": "नदी",
+      "vo_rev_g5_nadi": "नदी एक जगह का नाम है। इसे जगह वाली क्लिप पर लगाइए।",
+      "vo_ok_g5_nadi": "शाबाश! नदी एक जगह का नाम है।",
+      "vo_g5_prompt": "हर नाम को सही क्लिप पर लगाइए, व्यक्ति, जगह या चीज़।",
+      "vo_g5_hint1": "फिर से पढ़िए। हर नाम को सही क्लिप पर लगाइए।",
+      "vo_g5_hint2": "सोचिए, यह कौन है, कहाँ है या क्या है?",
+      "vo_name_seema": "सीमा",
+      "vo_rev_g6_seema": "सीमा एक व्यक्ति का नाम है। सीमा पर टैप कीजिए।",
+      "vo_why_ke": "के, यह शब्द यहाँ किसी का नाम नहीं बताता।",
+      "vo_why_paas": "पास, यह शब्द यहाँ किसी का नाम नहीं बताता।",
+      "vo_why_ek": "एक, यह शब्द यहाँ किसी का नाम नहीं बताता।",
+      "vo_name_billi": "बिल्ली",
+      "vo_rev_g6_billi": "बिल्ली एक जानवर का नाम है। बिल्ली पर टैप कीजिए।",
+      "vo_why_hai6": "है, यह शब्द यहाँ किसी का नाम नहीं बताता।",
+      "vo_why_roz": "रोज़, यह शब्द यहाँ किसी का नाम नहीं बताता।",
+      "vo_name_doodh": "दूध",
+      "vo_rev_g6_doodh": "दूध एक चीज़ का नाम है। दूध पर टैप कीजिए।",
+      "vo_why_peeti": "पीती, यह शब्द यहाँ किसी का नाम नहीं बताता।",
+      "vo_why_vah": "वह, यहाँ सीमा की जगह आया है। यह नाम वाला शब्द नहीं है।",
+      "vo_name_lucknow": "लखनऊ",
+      "vo_rev_g6_lucknow": "लखनऊ एक जगह का नाम है। लखनऊ पर टैप कीजिए।",
+      "vo_why_mein6": "में, यह शब्द यहाँ किसी का नाम नहीं बताता।",
+      "vo_why_rahti": "रहती, यह शब्द यहाँ किसी का नाम नहीं बताता।",
+      "vo_g6_prompt": "कहानी में नाम वाले शब्दों पर टैप कीजिए।",
+      "vo_g6_hint1": "फिर से पढ़िए। व्यक्ति, जानवर, चीज़ या जगह का नाम ढूँढिए।",
+      "vo_g6_hint2": "नाम वाला शब्द बताता है कि कौन है, क्या है या कहाँ है।",
+      "vo_g6_correct": "शाबाश! आपने कहानी के सारे नाम वाले शब्द ढूँढ लिए।",
+      "vo_g6_line": "सीमा के पास एक बिल्ली है। बिल्ली रोज़ दूध पीती है। वह लखनऊ में रहती है।",
+      "vo_name_tara": "तारा",
+      "vo_sent_g7_tara": "आसमान में तारा चमक रहा है।",
+      "vo_name_suraj": "सूरज",
+      "vo_sent_g7_suraj": "आसमान में सूरज चमक रहा है।",
+      "vo_name_chand": "चाँद",
+      "vo_sent_g7_chand": "आसमान में चाँद चमक रहा है।",
+      "vo_g7_prompt": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "vo_g7_hint1": "फिर से देखिए। चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "vo_g7_hint2": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "vo_g7_hint3": "चित्र में आसमान में सूरज चमक रहा है। सूरज पर टैप कीजिए।",
+      "vo_g7_correct": "शाबाश! आसमान में सूरज चमक रहा है।",
+      "vo_g7_pre": "आसमान में",
+      "vo_g7_post": "चमक रहा है।",
+      "vo_name_soti": "सोती",
+      "vo_sent_g8_soti": "माँ सोती में खाना बनाती है।",
+      "vo_name_rasoi": "रसोई",
+      "vo_sent_g8_rasoi": "माँ रसोई में खाना बनाती है।",
+      "vo_sent_g8_hansna": "माँ हँसना में खाना बनाती है।",
+      "vo_g8_prompt": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "vo_g8_hint1": "फिर से देखिए। चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "vo_g8_hint2": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "vo_g8_hint3": "चित्र में माँ रसोई में खाना बना रही है। रसोई पर टैप कीजिए।",
+      "vo_g8_correct": "शाबाश! माँ रसोई में खाना बनाती है।",
+      "vo_g8_pre": "माँ",
+      "vo_g8_post": "में खाना बनाती है।",
+      "vo_gm_tut_move": "दाएँ जाने के लिए दायाँ तीर दबाइए। बाएँ जाने के लिए बायाँ तीर दबाइए।",
+      "vo_gm_tut_jump": "बाधा पार करने के लिए कूदने वाला बटन दबाइए।",
+      "vo_gm_tut_collect": "अब व्यक्ति के नाम वाले तीन कार्ड इकट्ठे कीजिए।",
+      "vo_gm_tut_guide": "दादी एक व्यक्ति का नाम है।",
+      "vo_gm_tut_guide2": "कूदकर दादी वाला कार्ड लीजिए।",
+      "vo_gm_fall": "फिर से कोशिश कीजिए।",
+      "vo_gm_early": "अभी कुछ सही कार्ड बाकी हैं। वापस जाकर उन्हें ढूँढिए।",
+      "vo_gm_stage_done": "पड़ाव पूरा हुआ!",
+      "vo_gm_final": "शाबाश! आपने सभी तरह के नाम वाले शब्द पहचान लिए।",
+      "vo_gm_ok_1_dadi": "दादी, व्यक्ति का नाम।",
+      "vo_gm_ok_1_kisan": "किसान, व्यक्ति का नाम।",
+      "vo_gm_ok_1_meena": "मीना, व्यक्ति का नाम।",
+      "vo_gm_instr_1": "व्यक्ति के नाम वाले तीन कार्ड इकट्ठे कीजिए।",
+      "vo_gm_wrong_1": "यह व्यक्ति का नाम नहीं है।",
+      "vo_gm_ok_2_kutta": "कुत्ता, जानवर का नाम।",
+      "vo_gm_ok_2_gaay": "गाय, जानवर का नाम।",
+      "vo_gm_ok_2_tota": "तोता, जानवर का नाम।",
+      "vo_gm_instr_2": "जानवरों के नाम वाले तीन कार्ड इकट्ठे कीजिए।",
+      "vo_gm_wrong_2": "यह जानवर का नाम नहीं है।",
+      "vo_gm_ok_3_gend": "गेंद, चीज़ का नाम।",
+      "vo_gm_ok_3_chhata": "छाता, चीज़ का नाम।",
+      "vo_gm_ok_3_kalam": "कलम, चीज़ का नाम।",
+      "vo_gm_instr_3": "चीज़ों के नाम वाले तीन कार्ड इकट्ठे कीजिए।",
+      "vo_gm_wrong_3": "यह चीज़ का नाम नहीं है।",
+      "vo_gm_ok_4_school": "स्कूल, जगह का नाम।",
+      "vo_gm_ok_4_gaon": "गाँव, जगह का नाम।",
+      "vo_gm_ok_4_lucknow": "लखनऊ, जगह का नाम।",
+      "vo_gm_instr_4": "जगहों के नाम वाले तीन कार्ड इकट्ठे कीजिए।",
+      "vo_gm_wrong_4": "यह जगह का नाम नहीं है।",
+      "vo_cel_prompt": "बहुत बढ़िया, दोस्त! आपने नाम वाले शब्द पहचानना सीख लिया!",
+      "vo_landing": "नमस्ते दोस्त, मैं हूँ स्विफ्टी। आज हम नाम वाले शब्दों के बारे में जानेंगे।",
+      "vo_try_again": "एक बार फिर सुनिए।",
+      "vo_pt_tutorial": "चलिए, शुरू करें!",
+      "vo_pt_guided": "चलिए, साथ में करें!",
+      "vo_pt_practice": "अब आपकी बारी! खेल में सही नाम वाले कार्ड इकट्ठे कीजिए।"
+    },
+    "image": {
+      "obj_billi": "assets/Images/obj_billi.png",
+      "obj_chand": "assets/Images/obj_chand.png",
+      "obj_chhata": "assets/Images/obj_chhata.png",
+      "obj_dadi": "assets/Images/obj_dadi.png",
+      "obj_daudna": "assets/Images/obj_daudna.png",
+      "obj_gaay": "assets/Images/obj_gaay.png",
+      "obj_gend": "assets/Images/obj_gend.png",
+      "obj_gilas": "assets/Images/obj_gilas.png",
+      "obj_hansna": "assets/Images/obj_hansna.png",
+      "obj_kalam": "assets/Images/obj_kalam.png",
+      "obj_khelna": "assets/Images/obj_khelna.png",
+      "obj_kisan": "assets/Images/obj_kisan.png",
+      "obj_kutta": "assets/Images/obj_kutta.png",
+      "obj_likhna": "assets/Images/obj_likhna.png",
+      "obj_meena": "assets/Images/obj_meena.png",
+      "obj_nachna": "assets/Images/obj_nachna.png",
+      "obj_patang": "assets/Images/obj_patang.png",
+      "obj_school": "assets/Images/obj_school.png",
+      "obj_soti": "assets/Images/obj_soti.png",
+      "obj_suraj": "assets/Images/obj_suraj.png",
+      "obj_tairna": "assets/Images/obj_tairna.png",
+      "obj_tara": "assets/Images/obj_tara.png",
+      "obj_titli": "assets/Images/obj_titli.png",
+      "obj_tota": "assets/Images/obj_tota.png",
+      "scn_bandar_baag": "assets/Images/scn_bandar_baag.png",
+      "scn_bazaar": "assets/Images/scn_bazaar.png",
+      "scn_gaon": "assets/Images/scn_gaon.png",
+      "scn_lucknow": "assets/Images/scn_lucknow.png",
+      "scn_maa_rasoi": "assets/Images/scn_maa_rasoi.png",
+      "scn_meena_school": "assets/Images/scn_meena_school.png",
+      "scn_nadi": "assets/Images/scn_nadi.png",
+      "scn_raju_khet": "assets/Images/scn_raju_khet.png",
+      "scn_rasoi": "assets/Images/scn_rasoi.png",
+      "scn_seema_billi": "assets/Images/scn_seema_billi.png",
+      "scn_suraj": "assets/Images/scn_suraj.png"
+    },
+    "audio_ext": "ogg",
+    "img_ext": "png",
+    "audio_dur": {
+      "sfx_bg_music": 17.162,
+      "sfx_celebrate": 1.09,
+      "sfx_correct": 0.85,
+      "sfx_pop": 0.425,
+      "sfx_tap": 0.1,
+      "sfx_wrong": 0.72,
+      "vo_cel_prompt": 4.571,
+      "vo_g1_correct": 3.451,
+      "vo_g1_hint1": 3.531,
+      "vo_g1_hint2": 7.011,
+      "vo_g1_hint3": 4.051,
+      "vo_g1_prompt": 2.491,
+      "vo_g2_correct": 3.011,
+      "vo_g2_hint1": 3.771,
+      "vo_g2_hint2": 5.331,
+      "vo_g2_hint3": 3.691,
+      "vo_g2_prompt": 2.571,
+      "vo_g3_correct": 3.291,
+      "vo_g3_hint1": 5.171,
+      "vo_g3_hint2": 4.891,
+      "vo_g3_line": 2.491,
+      "vo_g3_prompt": 2.931,
+      "vo_g4_hint1": 4.411,
+      "vo_g4_hint2": 2.651,
+      "vo_g4_prompt": 3.771,
+      "vo_g5_hint1": 2.371,
+      "vo_g5_hint2": 4.331,
+      "vo_g5_prompt": 4.931,
+      "vo_g6_correct": 4.491,
+      "vo_g6_hint1": 5.331,
+      "vo_g6_hint2": 4.811,
+      "vo_g6_line": 6.291,
+      "vo_g6_prompt": 2.891,
+      "vo_g7_correct": 4.291,
+      "vo_g7_hint1": 4.811,
+      "vo_g7_hint2": 3.171,
+      "vo_g7_hint3": 4.771,
+      "vo_g7_post": 1.171,
+      "vo_g7_pre": 1.371,
+      "vo_g7_prompt": 3.691,
+      "vo_g8_correct": 3.651,
+      "vo_g8_hint1": 4.651,
+      "vo_g8_hint2": 4.371,
+      "vo_g8_hint3": 4.571,
+      "vo_g8_post": 1.891,
+      "vo_g8_pre": 0.851,
+      "vo_g8_prompt": 3.771,
+      "vo_gm_early": 3.891,
+      "vo_gm_fall": 1.611,
+      "vo_gm_final": 5.211,
+      "vo_gm_instr_1": 3.411,
+      "vo_gm_instr_2": 3.451,
+      "vo_gm_instr_3": 3.251,
+      "vo_gm_instr_4": 2.691,
+      "vo_gm_ok_1_dadi": 2.331,
+      "vo_gm_ok_1_kisan": 2.331,
+      "vo_gm_ok_1_meena": 2.371,
+      "vo_gm_ok_2_gaay": 1.971,
+      "vo_gm_ok_2_kutta": 2.411,
+      "vo_gm_ok_2_tota": 2.491,
+      "vo_gm_ok_3_chhata": 2.491,
+      "vo_gm_ok_3_gend": 2.051,
+      "vo_gm_ok_3_kalam": 1.931,
+      "vo_gm_ok_4_gaon": 1.891,
+      "vo_gm_ok_4_lucknow": 2.171,
+      "vo_gm_ok_4_school": 2.131,
+      "vo_gm_stage_done": 1.611,
+      "vo_gm_tut_collect": 2.851,
+      "vo_gm_tut_guide": 2.491,
+      "vo_gm_tut_guide2": 2.011,
+      "vo_gm_tut_jump": 3.491,
+      "vo_gm_tut_move": 5.011,
+      "vo_gm_wrong_1": 1.771,
+      "vo_gm_wrong_2": 1.971,
+      "vo_gm_wrong_3": 1.851,
+      "vo_gm_wrong_4": 1.891,
+      "vo_keep_g4_nachna": 3.571,
+      "vo_keep_g4_tairna": 3.731,
+      "vo_landing": 5.051,
+      "vo_name_baag": 0.971,
+      "vo_name_bandar": 1.011,
+      "vo_name_bazaar": 1.131,
+      "vo_name_billi": 1.171,
+      "vo_name_chand": 1.011,
+      "vo_name_chhata": 1.011,
+      "vo_name_dadi": 0.931,
+      "vo_name_daudna": 0.771,
+      "vo_name_doodh": 0.891,
+      "vo_name_gaay": 0.971,
+      "vo_name_gaon": 1.011,
+      "vo_name_gilas": 1.011,
+      "vo_name_hansna": 0.971,
+      "vo_name_kalam": 1.171,
+      "vo_name_kela": 0.811,
+      "vo_name_khelna": 1.051,
+      "vo_name_khet": 1.091,
+      "vo_name_kisan": 1.171,
+      "vo_name_kitab": 1.051,
+      "vo_name_likhna": 0.971,
+      "vo_name_lucknow": 2.851,
+      "vo_name_meena": 0.891,
+      "vo_name_nachna": 1.011,
+      "vo_name_nadi": 0.851,
+      "vo_name_patang": 1.091,
+      "vo_name_raju": 1.011,
+      "vo_name_rasoi": 1.011,
+      "vo_name_school": 1.131,
+      "vo_name_seema": 0.971,
+      "vo_name_soti": 1.051,
+      "vo_name_suraj": 0.851,
+      "vo_name_tairna": 0.811,
+      "vo_name_tara": 0.891,
+      "vo_name_titli": 1.131,
+      "vo_ok_g4_chhata": 2.451,
+      "vo_ok_g4_titli": 3.091,
+      "vo_ok_g5_dadi": 2.611,
+      "vo_ok_g5_gaon": 3.851,
+      "vo_ok_g5_gilas": 3.091,
+      "vo_ok_g5_kalam": 3.011,
+      "vo_ok_g5_kisan": 3.051,
+      "vo_ok_g5_nadi": 3.171,
+      "vo_pt_guided": 1.691,
+      "vo_pt_practice": 4.331,
+      "vo_pt_tutorial": 1.291,
+      "vo_rev_g3_gaay": 3.971,
+      "vo_rev_g3_khet": 4.131,
+      "vo_rev_g3_raju": 2.811,
+      "vo_rev_g4_chhata": 2.811,
+      "vo_rev_g4_titli": 3.411,
+      "vo_rev_g5_dadi": 5.291,
+      "vo_rev_g5_gaon": 2.211,
+      "vo_rev_g5_gilas": 4.291,
+      "vo_rev_g5_kalam": 4.051,
+      "vo_rev_g5_kisan": 4.691,
+      "vo_rev_g5_nadi": 3.971,
+      "vo_rev_g6_billi": 4.611,
+      "vo_rev_g6_doodh": 3.891,
+      "vo_rev_g6_lucknow": 4.211,
+      "vo_rev_g6_seema": 1.771,
+      "vo_sent_g7_chand": 2.771,
+      "vo_sent_g7_suraj": 2.731,
+      "vo_sent_g7_tara": 2.771,
+      "vo_sent_g8_hansna": 2.091,
+      "vo_sent_g8_rasoi": 2.571,
+      "vo_sent_g8_soti": 2.571,
+      "vo_t1_c1": 2.051,
+      "vo_t1_c2": 2.491,
+      "vo_t1_c3": 2.131,
+      "vo_t1_c4": 2.291,
+      "vo_t1_prompt": 3.131,
+      "vo_t1_w1": 1.011,
+      "vo_t1_w2": 1.491,
+      "vo_t1_w3": 1.651,
+      "vo_t1_w4": 1.571,
+      "vo_t2_d1": 2.291,
+      "vo_t2_d2": 2.491,
+      "vo_t2_d3": 2.651,
+      "vo_t2_line": 2.651,
+      "vo_t2_prompt": 3.771,
+      "vo_t2_summary": 5.051,
+      "vo_t3_ask1": 1.691,
+      "vo_t3_ask2": 1.571,
+      "vo_t3_ask3": 1.331,
+      "vo_t3_d1": 2.371,
+      "vo_t3_d2": 2.291,
+      "vo_t3_d3": 2.251,
+      "vo_t3_early1": 2.411,
+      "vo_t3_early2": 1.731,
+      "vo_t3_early3": 2.411,
+      "vo_t3_line": 2.331,
+      "vo_t3_summary": 5.011,
+      "vo_try_again": 1.371,
+      "vo_why_charata": 3.451,
+      "vo_why_ek": 3.691,
+      "vo_why_hai": 3.091,
+      "vo_why_hai6": 2.891,
+      "vo_why_ke": 2.611,
+      "vo_why_mein": 2.611,
+      "vo_why_mein6": 3.331,
+      "vo_why_paas": 3.451,
+      "vo_why_peeti": 3.051,
+      "vo_why_rahti": 3.251,
+      "vo_why_roz": 3.091,
+      "vo_why_vah": 3.851
+    }
+  },
+  "slides": [
+    {
+      "id": "T1",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "NAAM_MEET",
+      "prompt_hi": "नाम वाले शब्द",
+      "audio": {
+        "prompt": "vo_t1_prompt"
+      },
+      "data": {
+        "cards": [
+          {
+            "cat": "व्यक्ति",
+            "word": "मीना",
+            "img": "obj_meena",
+            "emoji": "👧",
+            "audio_word": "vo_t1_w1",
+            "audio": "vo_t1_c1"
+          },
+          {
+            "cat": "जानवर",
+            "word": "कुत्ता",
+            "img": "obj_kutta",
+            "emoji": "🐕",
+            "audio_word": "vo_t1_w2",
+            "audio": "vo_t1_c2"
+          },
+          {
+            "cat": "चीज़",
+            "word": "गेंद",
+            "img": "obj_gend",
+            "emoji": "⚽",
+            "audio_word": "vo_t1_w3",
+            "audio": "vo_t1_c3"
+          },
+          {
+            "cat": "जगह",
+            "word": "स्कूल",
+            "img": "obj_school",
+            "emoji": "🏫",
+            "audio_word": "vo_t1_w4",
+            "audio": "vo_t1_c4"
+          }
+        ],
+        "no_heading": true
+      }
+    },
+    {
+      "id": "T2",
+      "phase": "tutorial",
+      "eis": "symbolic",
+      "type": "WORD_HUNT",
+      "prompt_hi": "वाक्य में नाम वाले शब्द देखिए।",
+      "audio": {
+        "prompt": "vo_t2_prompt",
+        "line": "vo_t2_line",
+        "summary": "vo_t2_summary"
+      },
+      "data": {
+        "tokens": [
+          {
+            "w": "मीना",
+            "cat": "व्यक्ति",
+            "t": true,
+            "audio": "vo_name_meena"
+          },
+          {
+            "w": "स्कूल",
+            "cat": "जगह",
+            "t": true,
+            "audio": "vo_name_school"
+          },
+          {
+            "w": "में"
+          },
+          {
+            "w": "किताब",
+            "cat": "चीज़",
+            "t": true,
+            "audio": "vo_name_kitab"
+          },
+          {
+            "w": "पढ़ती"
+          },
+          {
+            "w": "है।"
+          }
+        ],
+        "auto": true,
+        "demo": [
+          {
+            "i": 0,
+            "audio": "vo_t2_d1"
+          },
+          {
+            "i": 1,
+            "audio": "vo_t2_d2"
+          },
+          {
+            "i": 3,
+            "audio": "vo_t2_d3"
+          }
+        ],
+        "no_heading": true,
+        "scene_img": "scn_meena_school",
+        "scene_emoji": "📖"
+      }
+    },
+    {
+      "id": "T3",
+      "phase": "guided",
+      "eis": "enactive",
+      "type": "WORD_HUNT",
+      "prompt_hi": "वाक्य में नाम वाले शब्दों पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_t3_line",
+        "line": "vo_t3_line",
+        "summary": "vo_t3_summary"
+      },
+      "data": {
+        "tokens": [
+          {
+            "w": "बंदर",
+            "cat": "जानवर",
+            "t": true,
+            "audio": "vo_name_bandar"
+          },
+          {
+            "w": "बाग़",
+            "cat": "जगह",
+            "t": true,
+            "audio": "vo_name_baag"
+          },
+          {
+            "w": "में"
+          },
+          {
+            "w": "केला",
+            "cat": "चीज़",
+            "t": true,
+            "audio": "vo_name_kela"
+          },
+          {
+            "w": "खाता"
+          },
+          {
+            "w": "है।"
+          }
+        ],
+        "steps": [
+          {
+            "i": 0,
+            "ask": "vo_t3_ask1",
+            "early": "vo_t3_early1",
+            "explain": "vo_t3_d1"
+          },
+          {
+            "i": 1,
+            "ask": "vo_t3_ask2",
+            "early": "vo_t3_early2",
+            "explain": "vo_t3_d2"
+          },
+          {
+            "i": 3,
+            "ask": "vo_t3_ask3",
+            "early": "vo_t3_early3",
+            "explain": "vo_t3_d3"
+          }
+        ],
+        "after": [],
+        "no_heading": true,
+        "scene_img": "scn_bandar_baag",
+        "scene_emoji": "🐒",
+        "gate_before": true
+      }
+    },
+    {
+      "id": "G1",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "ROPE_TAP",
+      "prompt_hi": "नाम वाले शब्द पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_g1_prompt",
+        "hint1": "vo_g1_hint1",
+        "hint2": "vo_g1_hint2",
+        "hint3": "vo_g1_hint3",
+        "correct": "vo_g1_correct"
+      },
+      "data": {
+        "hint3_hand": true,
+        "cards": [
+          {
+            "word": "दौड़ना",
+            "img": "obj_daudna",
+            "emoji": "🏃",
+            "audio": "vo_name_daudna",
+            "correct": false
+          },
+          {
+            "word": "पतंग",
+            "img": "obj_patang",
+            "emoji": "🪁",
+            "audio": "vo_name_patang",
+            "correct": true
+          },
+          {
+            "word": "लिखना",
+            "img": "obj_likhna",
+            "emoji": "✍️",
+            "audio": "vo_name_likhna",
+            "correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "G2",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "ROPE_TAP",
+      "prompt_hi": "नाम वाले शब्द पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_g2_prompt",
+        "hint1": "vo_g2_hint1",
+        "hint2": "vo_g2_hint2",
+        "hint3": "vo_g2_hint3",
+        "correct": "vo_g2_correct"
+      },
+      "data": {
+        "hint3_hand": true,
+        "cards": [
+          {
+            "word": "हँसना",
+            "img": "obj_hansna",
+            "emoji": "😄",
+            "audio": "vo_name_hansna",
+            "correct": false
+          },
+          {
+            "word": "खेलना",
+            "img": "obj_khelna",
+            "emoji": "🤸",
+            "audio": "vo_name_khelna",
+            "correct": false
+          },
+          {
+            "word": "बाज़ार",
+            "img": "scn_bazaar",
+            "emoji": "🏪",
+            "audio": "vo_name_bazaar",
+            "correct": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "G3",
+      "phase": "guided",
+      "eis": "enactive",
+      "type": "WORD_HUNT",
+      "prompt_hi": "वाक्य में नाम वाले शब्दों पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_g3_prompt",
+        "hint1": "vo_g3_hint1",
+        "hint2": "vo_g3_hint2",
+        "correct": "vo_g3_correct",
+        "line": "vo_g3_line"
+      },
+      "data": {
+        "tokens": [
+          {
+            "w": "राजू",
+            "cat": "व्यक्ति",
+            "t": true,
+            "audio": "vo_name_raju",
+            "reveal": "vo_rev_g3_raju"
+          },
+          {
+            "w": "खेत",
+            "cat": "जगह",
+            "t": true,
+            "audio": "vo_name_khet",
+            "reveal": "vo_rev_g3_khet"
+          },
+          {
+            "w": "में",
+            "why": "vo_why_mein"
+          },
+          {
+            "w": "गाय",
+            "cat": "जानवर",
+            "t": true,
+            "audio": "vo_name_gaay",
+            "reveal": "vo_rev_g3_gaay"
+          },
+          {
+            "w": "चराता",
+            "why": "vo_why_charata"
+          },
+          {
+            "w": "है।",
+            "why": "vo_why_hai"
+          }
+        ],
+        "hint3_hand": true,
+        "no_heading": true,
+        "scene_img": "scn_raju_khet",
+        "scene_emoji": "🐄"
+      }
+    },
+    {
+      "id": "G4",
+      "phase": "guided",
+      "eis": "enactive",
+      "type": "ROPE_SORT",
+      "prompt_hi": "नाम वाले शब्दों को रस्सी की क्लिप पर लगाइए।",
+      "audio": {
+        "prompt": "vo_g4_prompt",
+        "hint1": "vo_g4_hint1",
+        "hint2": "vo_g4_hint2"
+      },
+      "data": {
+        "hint3_hand": true,
+        "no_heading": false,
+        "clips": [
+          {
+            "key": "naam",
+            "label": "",
+            "cap": 1
+          },
+          {
+            "key": "naam",
+            "label": "",
+            "cap": 1
+          }
+        ],
+        "cards": [
+          {
+            "bin": null,
+            "word": "तैरना",
+            "img": "obj_tairna",
+            "emoji": "🏊",
+            "audio": "vo_name_tairna",
+            "keep": "vo_keep_g4_tairna"
+          },
+          {
+            "bin": "naam",
+            "word": "तितली",
+            "img": "obj_titli",
+            "emoji": "🦋",
+            "audio": "vo_name_titli",
+            "reveal": "vo_rev_g4_titli",
+            "correct": "vo_ok_g4_titli"
+          },
+          {
+            "bin": null,
+            "word": "नाचना",
+            "img": "obj_nachna",
+            "emoji": "💃",
+            "audio": "vo_name_nachna",
+            "keep": "vo_keep_g4_nachna"
+          },
+          {
+            "bin": "naam",
+            "word": "छाता",
+            "img": "obj_chhata",
+            "emoji": "☂️",
+            "audio": "vo_name_chhata",
+            "reveal": "vo_rev_g4_chhata",
+            "correct": "vo_ok_g4_chhata"
+          }
+        ],
+        "rope_label": "नाम वाले शब्द"
+      }
+    },
+    {
+      "id": "G5",
+      "phase": "guided",
+      "eis": "enactive",
+      "type": "ROPE_SORT",
+      "prompt_hi": "हर नाम को सही क्लिप पर लगाइए।",
+      "audio": {
+        "prompt": "vo_g5_prompt",
+        "hint1": "vo_g5_hint1",
+        "hint2": "vo_g5_hint2"
+      },
+      "data": {
+        "hint3_hand": true,
+        "no_heading": true,
+        "clips": [
+          {
+            "key": "vyakti",
+            "label": "व्यक्ति",
+            "cap": 2
+          },
+          {
+            "key": "jagah",
+            "label": "जगह",
+            "cap": 2
+          },
+          {
+            "key": "cheez",
+            "label": "चीज़",
+            "cap": 2
+          }
+        ],
+        "cards": [
+          {
+            "bin": "vyakti",
+            "word": "दादी",
+            "img": "obj_dadi",
+            "emoji": "👵",
+            "audio": "vo_name_dadi",
+            "reveal": "vo_rev_g5_dadi",
+            "correct": "vo_ok_g5_dadi"
+          },
+          {
+            "bin": "cheez",
+            "word": "कलम",
+            "img": "obj_kalam",
+            "emoji": "🖊️",
+            "audio": "vo_name_kalam",
+            "reveal": "vo_rev_g5_kalam",
+            "correct": "vo_ok_g5_kalam"
+          },
+          {
+            "bin": "jagah",
+            "word": "गाँव",
+            "img": "scn_gaon",
+            "emoji": "🏘️",
+            "audio": "vo_name_gaon",
+            "reveal": "vo_rev_g5_gaon",
+            "correct": "vo_ok_g5_gaon"
+          },
+          {
+            "bin": "vyakti",
+            "word": "किसान",
+            "img": "obj_kisan",
+            "emoji": "👨‍🌾",
+            "audio": "vo_name_kisan",
+            "reveal": "vo_rev_g5_kisan",
+            "correct": "vo_ok_g5_kisan"
+          },
+          {
+            "bin": "cheez",
+            "word": "गिलास",
+            "img": "obj_gilas",
+            "emoji": "🥛",
+            "audio": "vo_name_gilas",
+            "reveal": "vo_rev_g5_gilas",
+            "correct": "vo_ok_g5_gilas"
+          },
+          {
+            "bin": "jagah",
+            "word": "नदी",
+            "img": "scn_nadi",
+            "emoji": "🏞️",
+            "audio": "vo_name_nadi",
+            "reveal": "vo_rev_g5_nadi",
+            "correct": "vo_ok_g5_nadi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G6",
+      "phase": "guided",
+      "eis": "enactive",
+      "type": "WORD_HUNT",
+      "prompt_hi": "कहानी में नाम वाले शब्दों पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_g6_prompt",
+        "hint1": "vo_g6_hint1",
+        "hint2": "vo_g6_hint2",
+        "correct": "vo_g6_correct",
+        "line": "vo_g6_line"
+      },
+      "data": {
+        "tokens": [
+          {
+            "w": "सीमा",
+            "cat": "व्यक्ति",
+            "t": true,
+            "audio": "vo_name_seema",
+            "reveal": "vo_rev_g6_seema"
+          },
+          {
+            "w": "के",
+            "why": "vo_why_ke"
+          },
+          {
+            "w": "पास",
+            "why": "vo_why_paas"
+          },
+          {
+            "w": "एक",
+            "why": "vo_why_ek"
+          },
+          {
+            "w": "बिल्ली",
+            "cat": "जानवर",
+            "t": true,
+            "audio": "vo_name_billi",
+            "reveal": "vo_rev_g6_billi"
+          },
+          {
+            "w": "है।",
+            "why": "vo_why_hai6"
+          },
+          {
+            "br": true
+          },
+          {
+            "w": "बिल्ली",
+            "cat": "जानवर",
+            "t": true,
+            "audio": "vo_name_billi",
+            "reveal": "vo_rev_g6_billi"
+          },
+          {
+            "w": "रोज़",
+            "why": "vo_why_roz"
+          },
+          {
+            "w": "दूध",
+            "cat": "चीज़",
+            "t": true,
+            "audio": "vo_name_doodh",
+            "reveal": "vo_rev_g6_doodh"
+          },
+          {
+            "w": "पीती",
+            "why": "vo_why_peeti"
+          },
+          {
+            "w": "है।",
+            "why": "vo_why_hai6"
+          },
+          {
+            "br": true
+          },
+          {
+            "w": "वह",
+            "why": "vo_why_vah"
+          },
+          {
+            "w": "लखनऊ",
+            "cat": "जगह",
+            "t": true,
+            "audio": "vo_name_lucknow",
+            "reveal": "vo_rev_g6_lucknow"
+          },
+          {
+            "w": "में",
+            "why": "vo_why_mein6"
+          },
+          {
+            "w": "रहती",
+            "why": "vo_why_rahti"
+          },
+          {
+            "w": "है।",
+            "why": "vo_why_hai6"
+          }
+        ],
+        "hint3_hand": true,
+        "no_heading": true,
+        "scene_img": "scn_seema_billi",
+        "scene_emoji": "🐈"
+      }
+    },
+    {
+      "id": "G7",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "SENTENCE_COMPLETE",
+      "prompt_hi": "सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "audio": {
+        "prompt": "vo_g7_prompt",
+        "hint1": "vo_g7_hint1",
+        "hint2": "vo_g7_hint2",
+        "hint3": "vo_g7_hint3",
+        "correct": "vo_g7_correct",
+        "line_pre": "vo_g7_pre",
+        "line_post": "vo_g7_post"
+      },
+      "data": {
+        "sentence_pre": "आसमान में ",
+        "sentence_post": " चमक रहा है।",
+        "answer": "सूरज",
+        "tap_fill": true,
+        "hint3_hand": false,
+        "scene_img": "scn_suraj",
+        "scene_emoji": "☀️",
+        "options": [
+          {
+            "word": "तारा",
+            "img": "obj_tara",
+            "emoji": "⭐",
+            "audio": "vo_name_tara",
+            "sent": "vo_sent_g7_tara"
+          },
+          {
+            "word": "सूरज",
+            "img": "obj_suraj",
+            "emoji": "☀️",
+            "audio": "vo_name_suraj",
+            "sent": "vo_sent_g7_suraj"
+          },
+          {
+            "word": "चाँद",
+            "img": "obj_chand",
+            "emoji": "🌙",
+            "audio": "vo_name_chand",
+            "sent": "vo_sent_g7_chand"
+          }
+        ]
+      }
+    },
+    {
+      "id": "G8",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "SENTENCE_COMPLETE",
+      "prompt_hi": "सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "audio": {
+        "prompt": "vo_g8_prompt",
+        "hint1": "vo_g8_hint1",
+        "hint2": "vo_g8_hint2",
+        "hint3": "vo_g8_hint3",
+        "correct": "vo_g8_correct",
+        "line_pre": "vo_g8_pre",
+        "line_post": "vo_g8_post"
+      },
+      "data": {
+        "sentence_pre": "माँ ",
+        "sentence_post": " में खाना बनाती है।",
+        "answer": "रसोई",
+        "tap_fill": true,
+        "hint3_hand": false,
+        "scene_img": "scn_maa_rasoi",
+        "scene_emoji": "👩‍🍳",
+        "options": [
+          {
+            "word": "सोती",
+            "img": "obj_soti",
+            "emoji": "😴",
+            "audio": "vo_name_soti",
+            "sent": "vo_sent_g8_soti"
+          },
+          {
+            "word": "रसोई",
+            "img": "scn_rasoi",
+            "emoji": "🍳",
+            "audio": "vo_name_rasoi",
+            "sent": "vo_sent_g8_rasoi"
+          },
+          {
+            "word": "हँसना",
+            "img": "obj_hansna",
+            "emoji": "😄",
+            "audio": "vo_name_hansna",
+            "sent": "vo_sent_g8_hansna"
+          }
+        ]
+      }
+    },
+    {
+      "id": "GM",
+      "phase": "practice",
+      "eis": "enactive",
+      "type": "PLATFORM_GAME",
+      "prompt_hi": "खेल: सही नाम वाले कार्ड इकट्ठे कीजिए।",
+      "audio": {
+        "prompt": "vo_gm_tut_move"
+      },
+      "data": {
+        "src": "Game.html",
+        "stages": [
+          {
+            "cat": "व्यक्ति",
+            "cards": [
+              {
+                "word": "दादी",
+                "img": "obj_dadi",
+                "emoji": "👵",
+                "ok": true,
+                "vo": "vo_gm_ok_1_dadi"
+              },
+              {
+                "word": "गेंद",
+                "img": "obj_gend",
+                "emoji": "⚽",
+                "ok": false
+              },
+              {
+                "word": "किसान",
+                "img": "obj_kisan",
+                "emoji": "👨‍🌾",
+                "ok": true,
+                "vo": "vo_gm_ok_1_kisan"
+              },
+              {
+                "word": "स्कूल",
+                "img": "obj_school",
+                "emoji": "🏫",
+                "ok": false
+              },
+              {
+                "word": "मीना",
+                "img": "obj_meena",
+                "emoji": "👧",
+                "ok": true,
+                "vo": "vo_gm_ok_1_meena"
+              },
+              {
+                "word": "कुत्ता",
+                "img": "obj_kutta",
+                "emoji": "🐕",
+                "ok": false
+              }
+            ],
+            "instr": "vo_gm_instr_1",
+            "wrong": "vo_gm_wrong_1"
+          },
+          {
+            "cat": "जानवर",
+            "cards": [
+              {
+                "word": "कलम",
+                "img": "obj_kalam",
+                "emoji": "🖊️",
+                "ok": false
+              },
+              {
+                "word": "कुत्ता",
+                "img": "obj_kutta",
+                "emoji": "🐕",
+                "ok": true,
+                "vo": "vo_gm_ok_2_kutta"
+              },
+              {
+                "word": "गाय",
+                "img": "obj_gaay",
+                "emoji": "🐄",
+                "ok": true,
+                "vo": "vo_gm_ok_2_gaay"
+              },
+              {
+                "word": "मीना",
+                "img": "obj_meena",
+                "emoji": "👧",
+                "ok": false
+              },
+              {
+                "word": "गेंद",
+                "img": "obj_gend",
+                "emoji": "⚽",
+                "ok": false
+              },
+              {
+                "word": "तोता",
+                "img": "obj_tota",
+                "emoji": "🦜",
+                "ok": true,
+                "vo": "vo_gm_ok_2_tota"
+              }
+            ],
+            "instr": "vo_gm_instr_2",
+            "wrong": "vo_gm_wrong_2"
+          },
+          {
+            "cat": "चीज़",
+            "cards": [
+              {
+                "word": "गाँव",
+                "img": "scn_gaon",
+                "emoji": "🏘️",
+                "ok": false
+              },
+              {
+                "word": "गेंद",
+                "img": "obj_gend",
+                "emoji": "⚽",
+                "ok": true,
+                "vo": "vo_gm_ok_3_gend"
+              },
+              {
+                "word": "छाता",
+                "img": "obj_chhata",
+                "emoji": "☂️",
+                "ok": true,
+                "vo": "vo_gm_ok_3_chhata"
+              },
+              {
+                "word": "कुत्ता",
+                "img": "obj_kutta",
+                "emoji": "🐕",
+                "ok": false
+              },
+              {
+                "word": "कलम",
+                "img": "obj_kalam",
+                "emoji": "🖊️",
+                "ok": true,
+                "vo": "vo_gm_ok_3_kalam"
+              },
+              {
+                "word": "मीना",
+                "img": "obj_meena",
+                "emoji": "👧",
+                "ok": false
+              }
+            ],
+            "instr": "vo_gm_instr_3",
+            "wrong": "vo_gm_wrong_3"
+          },
+          {
+            "cat": "जगह",
+            "cards": [
+              {
+                "word": "स्कूल",
+                "img": "obj_school",
+                "emoji": "🏫",
+                "ok": true,
+                "vo": "vo_gm_ok_4_school"
+              },
+              {
+                "word": "बिल्ली",
+                "img": "obj_billi",
+                "emoji": "🐈",
+                "ok": false
+              },
+              {
+                "word": "गाँव",
+                "img": "scn_gaon",
+                "emoji": "🏘️",
+                "ok": true,
+                "vo": "vo_gm_ok_4_gaon"
+              },
+              {
+                "word": "गेंद",
+                "img": "obj_gend",
+                "emoji": "⚽",
+                "ok": false
+              },
+              {
+                "word": "मीना",
+                "img": "obj_meena",
+                "emoji": "👧",
+                "ok": false
+              },
+              {
+                "word": "लखनऊ",
+                "img": "scn_lucknow",
+                "emoji": "🕌",
+                "ok": true,
+                "vo": "vo_gm_ok_4_lucknow"
+              }
+            ],
+            "instr": "vo_gm_instr_4",
+            "wrong": "vo_gm_wrong_4"
+          }
+        ],
+        "vo": {
+          "tut_move": "vo_gm_tut_move",
+          "tut_jump": "vo_gm_tut_jump",
+          "tut_collect": "vo_gm_tut_collect",
+          "tut_guide": "vo_gm_tut_guide",
+          "tut_guide2": "vo_gm_tut_guide2",
+          "fall": "vo_gm_fall",
+          "early": "vo_gm_early",
+          "stage_done": "vo_gm_stage_done",
+          "final": "vo_gm_final"
+        },
+        "no_heading": true,
+        "gate_before": true
+      }
+    },
+    {
+      "id": "CEL",
+      "phase": "independent",
+      "eis": "iconic",
+      "type": "CELEBRATION",
+      "prompt_hi": "बहुत बढ़िया, दोस्त! आपने नाम वाले शब्द पहचानना सीख लिया!",
+      "audio": {
+        "prompt": "vo_cel_prompt"
+      },
+      "data": {}
+    }
+  ],
+  "gate": {
+    "img": "assets/UI/gate_peek.webp",
+    "peek": "assets/UI/gate_peek.webp",
+    "talk": "assets/UI/gate_talk.webp",
+    "rest": "assets/UI/gate_rest.webp",
+    "peek_ms": 1520,
+    "hold_ms": 450,
+    "title_cue_ms": {
+      "tutorial": 220,
+      "guided": 170,
+      "practice": 210
+    },
+    "title_voice_ms": {
+      "tutorial": [
+        [
+          220,
+          1060
+        ]
+      ],
+      "guided": [
+        [
+          170,
+          520
+        ],
+        [
+          810,
+          1460
+        ]
+      ],
+      "practice": [
+        [
+          210,
+          1080
+        ]
+      ]
+    }
+  },
+  "end_anim": {
+    "cols": 6,
+    "frames": 36,
+    "fw": 329,
+    "fh": 440,
+    "shabaash": {
+      "src": "cel_shabaash.webp",
+      "pre": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "word": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "post": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ]
+    },
+    "talk": {
+      "src": "cel_talk.webp",
+      "open": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        15,
+        16,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        28,
+        29,
+        30,
+        31,
+        32
+      ]
+    },
+    "idle": {
+      "src": "cel_idle.webp",
+      "loop": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ]
+    },
+    "bits": "00000000000000001110001110000011110000111100000111110000000000000000000111100000011110011111111111111001111111110000011000000001100000001111111111110000011100000011111110000000000000",
+    "step_ms": 25
+  }
+}
