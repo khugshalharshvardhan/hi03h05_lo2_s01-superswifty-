@@ -991,6 +991,8 @@ body.loaded .sg-acell{animation-play-state:running;}
 .sg-vo .sg-vo-emo{font-size:52px;line-height:74px;}
 .sg-vo:active{transform:scale(.92);}
 @keyframes sgVoPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.09);}}
+/* the greeting is waiting for the first touch (browser blocked autoplay): the speaker invites it */
+.sg-vo.sg-vo-invite{animation:sgVoPulse 1.2s ease-in-out infinite;}
 
 /* [S01r7a] RUNG 2 OF THE REVIEW DOC'S LADDER — "read the words out one by one; while each word is
    read, its card glows and its first letter is highlighted."
@@ -6264,6 +6266,17 @@ function setPlaying(on){
      Toggled on `on` alone, NOT `on && !isMuted` like the chips above: the tap gate keys off isPlaying
      regardless of mute, so gating this on mute would let taps land while muted and diverge from it. */
   document.body.classList.toggle("vo-lock", !!on);
+
+  /* [HI02H11 r40 port] THE BUTTONS FOLLOW THE VOICE.
+     - the header speaker cannot be tapped while it is already speaking;
+     - आगे is dead (and looks dead) while a clip sounds, and comes back pulsing when it ends - but only
+       if the slide had it live (state._navWanted), captured the moment the clip started;
+     - the cover's ▶ pulses the moment it goes live. */
+  const chip = $("audioChip");
+  if(chip) chip.style.pointerEvents = on ? "none" : "";
+  /* आगे follows the same busy signal as the grey speaker - see the vo-chip-off ticker below */
+  const sgb = $("sgBtn"), sg = $("startGate");
+  if(sgb && !on && !sgb.disabled && sg && !sg.classList.contains("hidden")) sgb.classList.add("idle-pulse");
 }
 /* stopAudio(): hard-stop the current clip AND bump the playback generation so any in-flight
    callback (a chain's onended, a fallback timer, a cancelled TTS onend) becomes a no-op. This is
@@ -6301,6 +6314,10 @@ function _ttsSay(src, onDone){
    can never start a clip over the current one, orphan the new clip (stale onFail nulling currentAudio),
    or resume onto the next slide (fallback timers + cancelled-TTS onend die with the token too). */
 function play(src, onEnd){
+  /* While the platform game is up it owns ALL the sound (its iframe plays its own VO). Any lesson
+     clip arriving now is a stale chain from an earlier page: drop it, and do not run its onEnd, so
+     the chain dies instead of talking over the game. */
+  { const _st = document.getElementById("stage"); if(_st && _st.classList.contains("game-on")){ stopAudio(); return; } }
   stopAudio(); setPlaying(true);
   const myGen=_audioGen;
   /* [S01r9a] RULE B - THE VOICE WAITS FOR THE EFFECT, never the other way round. QA BUG_09, after
@@ -6353,7 +6370,9 @@ function _playNow(src, onEnd, myGen){
       const nm = err && err.name;
       if(nm === "NotAllowedError" || nm === "AbortError"){
         if(handled || myGen!==_audioGen) return;
-        handled=true; currentAudio=null; fire(); return;   // silent; the first gesture starts the real clip
+        handled=true; currentAudio=null;
+        window.__autoplayBlocked = true;   /* read by the cover: a refused greeting is NOT a finished one */
+        fire(); return;   // silent; the first gesture starts the real clip
       }
       onFail();
     });
@@ -7186,6 +7205,11 @@ function autoPlayChain(slide, onDone){
    activity is done) but the child doesn't tap आगे, the hand-nudge points at it. */
 function setNavActive(on){
   const btn = $("navBtn");
+  /* [HI02H11 r40 port] REMEMBER THE SLIDE'S OWN INTENT. आगे is also gated on the voice: it is forced
+     dead while a clip sounds and restored (pulsing) when it ends - but only to what the slide asked
+     for, so a screen that keeps आगे dead until the child answers is not handed it by the VO ending. */
+  state._navWanted = !!on;
+  if(on && _voiceBusy()){ on = false; state._navForced = true; }
   btn.disabled = !on;
   btn.classList.toggle("active", on);
   clearTimeout(state.navNudgeTimer);
@@ -7735,6 +7759,21 @@ setInterval(()=>{
   try{
     const busy = _voiceBusy();
     document.body.classList.toggle("vo-chip-off", busy);
+    /* [HI02H11 r40 port] आगे IS OFF WHILE THE SPEAKER IS GREY - the page's VO, a replay from the
+       speaker, a hint - and comes back (pulsing) when it is live again, but only if the slide had
+       it on (state._navWanted). Same signal as the speaker, with its settle window, so it does not
+       flash on in the short gaps between the clips of one announcement. */
+    const nav = $("navBtn");
+    if(nav){
+      if(busy){
+        if(!state._navForced){ state._navWanted = !nav.disabled; state._navForced = true; }
+        if(!nav.disabled || nav.classList.contains("active")){
+          nav.disabled = true; nav.classList.remove("active", "idle-pulse"); }
+      } else if(state._navForced){
+        state._navForced = false;
+        if(state._navWanted){ nav.disabled = false; nav.classList.add("active"); armNavPulse(300); }
+      }
+    }
     if(!busy && swMood === "tryagain") setSwMood("point");
   }catch(e){}
 }, 150);
@@ -14006,7 +14045,13 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
      the 404-on-a-bare-id bug described above. */
   function say(src, next){
     let done = false;
-    const go = () => { if(done) return; done = true; if(next) next(); };
+    /* A chain belongs to the slide that started it. stopAudio() on a slide change kills the clip, but
+       the 9s fallback below still fired `next`, so a half-read intro chain (page 11's sentence and
+       option names) resumed ON TOP of the next page - heard over the game's own VO on page 12. */
+    const mineIdx = state.idx, mineStart = state.slideStart;
+    const go = () => { if(done) return; done = true;
+      if(state.idx !== mineIdx || state.slideStart !== mineStart) return;
+      if(next) next(); };
     try { play(clip(src) || null, go); } catch(e){ go(); return; }
     setTimeout(go, 9000);
   }
@@ -16815,6 +16860,8 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
       fr.src = d.src + "?embed=1";
       box.appendChild(fr);
       st.appendChild(box);
+      /* the game can also read this directly (same origin) if a postMessage goes missing */
+      window.__pgConfig = d;
       const send = ()=>{ try { fr.contentWindow.postMessage({ type: "swiftpal-game-config", config: d }, "*"); } catch(e){} };
       window.__pgMsg = (e)=>{
         const m = e.data;
@@ -16830,7 +16877,8 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
         }
       };
       window.addEventListener("message", window.__pgMsg);
-      fr.addEventListener("load", send);
+      /* resend a few times after load: the game ignores repeats once it has booted */
+      fr.addEventListener("load", ()=>{ send(); [300, 900, 2000].forEach(t => setTimeout(()=>{ if(state.idx === mine) send(); }, t)); });
     }
   };
 
@@ -17698,7 +17746,9 @@ function boot(){
     const b = $("sgBtn"); if(!b) return;
     b.disabled = !ready;
     b.classList.toggle("sg-waiting", !ready);
-    if(!ready) b.classList.remove("idle-pulse");
+    /* [HI02H11 r40 port] the pulse arrives WITH the button - "when the play button is active then it
+       should have pulse animation" - not after a further idle wait. */
+    b.classList.toggle("idle-pulse", !!ready);
   };
   window.__setStartBtnReady = setStartBtnReady;
   /* [S01r8b] THE GREETING COMES BACK TO THE FRONT. SME: "in cover page first VO will play, while
@@ -17722,9 +17772,33 @@ function boot(){
     if(typeof window._landingSentence === "function"){ window._landingSentence(landSrc); return; }
     /* [S01r5p] no landing sentence (another card, or the hero block never ran) - the greeting is a
        plain clip, and the idle timer still belongs at its end. */
-    play(landSrc, ()=>{ window.__greetingDone = true;
-                        if(window.__setStartBtnReady) window.__setStartBtnReady(true);
-                        if(window.__armStartNudge) window.__armStartNudge(); }); };
+    window.__autoplayBlocked = false;
+    play(landSrc, ()=>{
+      /* [HI02H11 port] THE GREETING PLAYS BY ITSELF - and a browser refusal is not "finished".
+         A fresh page load may not make sound until the first touch (autoplay policy). Before, the
+         refusal ended the greeting at once: ▶ appeared, and the first-tap fallback stood down
+         because the button was already live - so the greeting was only ever heard from the
+         speaker. Now ▶ stays hidden, the speaker pulses, and the FIRST TOUCH anywhere on the cover
+         plays the greeting; ▶ appears when it ends. Second refusal in a row (should not happen
+         after a real gesture) releases ▶ so the cover can never be a dead end. */
+      if(window.__autoplayBlocked && !window.__greetingDone && (window.__greetBlockedN = (window.__greetBlockedN||0) + 1) < 3){
+        _greetOnFirstTouch(); return;
+      }
+      const _v = $("sgVo"); if(_v) _v.classList.remove("sg-vo-invite");
+      window.__greetingDone = true;
+      if(window.__setStartBtnReady) window.__setStartBtnReady(true);
+      if(window.__armStartNudge) window.__armStartNudge(0); }); };
+  function _greetOnFirstTouch(){
+    const v = $("sgVo"); if(v) v.classList.add("sg-vo-invite");
+    const evs = ["pointerdown", "touchstart", "keydown"];
+    const go = ()=>{
+      evs.forEach(t => window.removeEventListener(t, go, true));
+      if(v) v.classList.remove("sg-vo-invite");
+      if(isPlaying || window.__greetingDone) return;
+      playLanding();
+    };
+    evs.forEach(t => window.addEventListener(t, go, true));
+  }
   /* [S01r6k] The cover speaker never had the guard the in-lesson chips have had since [24a N8], so
      tapping it mid-greeting restarted a 15s clip from the top - and taking the greeting back to zero
      is precisely the trap r5y was: the button that releases the cover is held disabled for as long

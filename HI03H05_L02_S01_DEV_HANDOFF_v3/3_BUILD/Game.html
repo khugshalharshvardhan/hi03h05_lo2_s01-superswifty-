@@ -50,13 +50,19 @@ article{animation:panelArrive .48s cubic-bezier(.2,.8,.25,1.15) both}
 @keyframes swiftieFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
 article h1{margin:.2em;font-size:4cqw}
 #tutorialStart{display:grid}
-#tutorialStart article{width:60%}
+#tutorialStart article{width:60%;position:relative}
+/* [HI02H11 port] title speaker: plays the instruction; dead (and looks dead) while any VO speaks */
+#titleVo{position:absolute;top:4%;right:3%;border-radius:50%;min-width:6cqw;min-height:6cqw}
+#titleVo svg{width:3cqw;height:3cqw}
+#titleVo:disabled{opacity:.45;pointer-events:none;filter:grayscale(.4)}
 #tutorialStart .gt{font-size:3.6cqw;font-weight:900;color:#123e8c;margin-bottom:.4em;text-shadow:0 3px 0 #fff}
 /* [v4 ref-UI] the lesson's own round play button (btn-play-round.svg) with its pop-in and pulse */
 #begin{width:13cqw;height:13cqw;border:0;border-radius:50%;font-size:0;color:transparent;box-shadow:none;
   background:url("assets/UI/btn-play-round.svg") center/contain no-repeat;
   animation:gbIn .45s cubic-bezier(.34,1.4,.6,1) both,gbPulse 1.3s ease-in-out .45s infinite}
 #begin[disabled]{background-image:url("assets/UI/btn-play-round-waiting.svg");animation:none;opacity:.6}
+/* [HI02H11 port] ▶ is not there until the instruction has finished - no visible dead button */
+#begin.waiting{visibility:hidden;opacity:0;animation:none}
 #begin:active{animation:none;transform:translateY(4px)}
 @keyframes gbIn{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
 @keyframes gbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
@@ -121,7 +127,7 @@ main[data-theme=mela] article{background:#fffaf2;border:4px solid #ffd58a;color:
 <footer><div><button id="left" aria-label="बाएँ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button> <button id="right" aria-label="दाएँ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><button id="jump" aria-label="कूदिए"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button></footer>
 <div id="wipe" aria-hidden="true"><span></span></div>
 <div id="tutorialCue" aria-hidden="true"></div>
-<div id="tutorialStart" class="overlay"><img class="start-swiftie" src="assets/UI/new_landing_swiftee_anim.webp" alt=""><article><div class="gt">स्विफ्टी और भाषा के मोती</div><button id="begin" aria-label="खेल शुरू करें" disabled>▶</button></article></div>
+<div id="tutorialStart" class="overlay"><img class="start-swiftie" src="assets/UI/new_landing_swiftee_anim.webp" alt=""><article><button id="titleVo" aria-label="सुनिए"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button><div class="gt">स्विफ्टी और भाषा के मोती</div><button id="begin" aria-label="खेल शुरू करें" class="waiting" disabled>▶</button></article></div>
 <div id="pausePanel" class="overlay"><article><button id="resume" aria-label="फिर से शुरू करें">▶</button></article></div>
 <div id="end" class="overlay"><article><div style="font-size:7cqw">🏆</div><h1>खज़ाना मिल गया!</h1><p id="endStats"></p>
   <div class="row"><button id="replay" aria-label="फिर से खेलिए">↻</button><button id="next" aria-label="आगे"></button></div></article></div>
@@ -138,10 +144,10 @@ const post=(event,data)=>{ if(EMBED) try{ parent.postMessage(Object.assign({type
    cards sit at 760 + i·280; hurdles sit in the gaps, never under a card, never a blind jump.
    logs [x] (w 70) · pits [x, w] · plats [x, w, h] (a raised block you can stand on)         */
 const COURSE=[
-  {logs:[355],            pits:[[550,86]],              plats:[]},
-  {logs:[355,1150],       pits:[[1700,90]],             plats:[]},
-  {logs:[355,1430],       pits:[[870,85],[1990,90]],    plats:[[1690,100,65]]},
-  {logs:[355,1150,2010],  pits:[[870,85],[1700,90]],    plats:[[1410,110,70]]}
+  {logs:[355],            pits:[[550,86]],              plats:[[1120,120,78],[1460,130,138]]},
+  {logs:[355,1150],       pits:[[1700,90]],             plats:[[820,120,72],[1320,130,128],[1840,110,65]]},
+  {logs:[355,1430],       pits:[[870,85],[1990,90]],    plats:[[660,120,78],[1160,130,132],[1690,100,65],[2190,120,88]]},
+  {logs:[355,1150,2010],  pits:[[870,85],[1700,90]],    plats:[[650,120,82],[1100,130,135],[1410,110,70],[1920,120,100],[2310,110,72]]}
 ];
 const CARD_Y=[[300,300,300,300,300,300],[300,285,310,285,300,285],[285,305,280,300,285,305],[280,300,285,305,280,300]];
 
@@ -150,11 +156,20 @@ let CFG=null; const imgs={};
 function boot(cfg){
   if(CFG||!cfg||!cfg.stages) return; CFG=cfg;
   for(const st of CFG.stages) for(const cd of st.cards){ if(cd.img&&!imgs[cd.img]){ const im=new Image(); im.src='assets/Images/'+cd.img+'.png'; imgs[cd.img]=im; } }
-  init(); $('#begin').disabled=false;
+  try{ init(); }catch(e){ console.error('[game] init failed', e); }
+  titleIntro();
 }
 window.addEventListener('message',e=>{ const d=e.data; if(d&&d.type==='swiftpal-game-config') boot(d.config); });
 function loadCard(){ fetch('card.json').then(r=>r.json()).then(cd=>{ const s=cd.slides.find(x=>x.type==='PLATFORM_GAME'); if(s) boot(s.data); }).catch(()=>{}); }
-if(EMBED){ post('ready'); setTimeout(()=>{ if(!CFG) loadCard(); },2000); } else loadCard();
+/* The words/pictures/VO must reach the game or ▶ stays disabled and nothing speaks. Three routes, so
+   one lost message can't strand page 12: read the lesson's copy directly (same origin), keep asking
+   with 'ready' until it answers, and finally fall back to card.json. */
+/* Built-in copy of the lesson card's PLATFORM_GAME data (same words/pictures/VO). Used only when the
+   lesson's copy cannot reach the game (file://, a lost message, card.json blocked), so ▶ never stays
+   disabled. If the card changes, update this copy too. */
+const EMBEDDED_CFG={"src":"Game.html","stages":[{"cat":"व्यक्ति","cards":[{"word":"दादी","img":"obj_dadi","emoji":"👵","ok":true,"vo":"vo_gm_ok_1_dadi"},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"किसान","img":"obj_kisan","emoji":"👨‍🌾","ok":true,"vo":"vo_gm_ok_1_kisan"},{"word":"स्कूल","img":"obj_school","emoji":"🏫","ok":false},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":true,"vo":"vo_gm_ok_1_meena"},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":false}],"instr":"vo_gm_instr_1","wrong":"vo_gm_wrong_1"},{"cat":"जानवर","cards":[{"word":"कलम","img":"obj_kalam","emoji":"🖊️","ok":false},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":true,"vo":"vo_gm_ok_2_kutta"},{"word":"गाय","img":"obj_gaay","emoji":"🐄","ok":true,"vo":"vo_gm_ok_2_gaay"},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"तोता","img":"obj_tota","emoji":"🦜","ok":true,"vo":"vo_gm_ok_2_tota"}],"instr":"vo_gm_instr_2","wrong":"vo_gm_wrong_2"},{"cat":"चीज़","cards":[{"word":"गाँव","img":"scn_gaon","emoji":"🏘️","ok":false},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":true,"vo":"vo_gm_ok_3_gend"},{"word":"छाता","img":"obj_chhata","emoji":"☂️","ok":true,"vo":"vo_gm_ok_3_chhata"},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":false},{"word":"कलम","img":"obj_kalam","emoji":"🖊️","ok":true,"vo":"vo_gm_ok_3_kalam"},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false}],"instr":"vo_gm_instr_3","wrong":"vo_gm_wrong_3"},{"cat":"जगह","cards":[{"word":"स्कूल","img":"obj_school","emoji":"🏫","ok":true,"vo":"vo_gm_ok_4_school"},{"word":"बिल्ली","img":"obj_billi","emoji":"🐈","ok":false},{"word":"गाँव","img":"scn_gaon","emoji":"🏘️","ok":true,"vo":"vo_gm_ok_4_gaon"},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false},{"word":"लखनऊ","img":"scn_lucknow","emoji":"🕌","ok":true,"vo":"vo_gm_ok_4_lucknow"}],"instr":"vo_gm_instr_4","wrong":"vo_gm_wrong_4"}],"vo":{"tut_move":"vo_gm_tut_move","tut_jump":"vo_gm_tut_jump","tut_collect":"vo_gm_tut_collect","tut_guide":"vo_gm_tut_guide","tut_guide2":"vo_gm_tut_guide2","fall":"vo_gm_fall","early":"vo_gm_early","stage_done":"vo_gm_stage_done","final":"vo_gm_final"},"no_heading":true,"gate_before":true};
+function fromParent(){ try{ if(!CFG&&parent.__pgConfig) boot(parent.__pgConfig); }catch(e){} }
+/* start-up (asking the lesson for the config) runs at the END of this script - see there */
 
 /* ---------------------------------------------------------------- recorded VO, queued */
 let voQ=[],voCur=null,voPause=false,voTimer=0,instrId=null;
@@ -255,7 +270,26 @@ function guide(n){
   if(n===2){ instrId=VO('tut_jump'); vo(VO('tut_jump')); }
   if(n===3){ instrId=VO('tut_guide2'); vo(VO('tut_collect')); vo(VO('tut_guide')); vo(VO('tut_guide2')); }
 }
-$('#begin').onclick=()=>{ if(!CFG) return; sfx('sfx_pop'); BED.start(); $('#tutorialStart').style.display='none'; keys={}; $('#begin').blur(); post('started'); intro(); guide(1); };
+/* ---------------------------------------------------------------- title card  [HI02H11 port]
+   Same contract as the lesson cover: the instruction plays first and ▶ stays greyed until it ends,
+   then goes live and pulses. The speaker replays it; while any VO speaks the speaker is dead, and on a
+   replay ▶ stays visible but cannot be pressed until the line ends. A blocked/missing clip ends at
+   once (vo() falls through), and a 12s backstop means ▶ can never stay dead. */
+let titleVoOn=false, titleStarted=false;
+const TITLE_VO=()=>(CFG&&CFG.stages&&CFG.stages[0]&&CFG.stages[0].instr)||null;
+let beginShown=false;
+/* first time: hidden until the line ends. Once it has been seen, a replay only makes it unpressable
+   (it does not vanish again) - the same rule as the HI02H11 cover (QA BUG_01). */
+function setBeginReady(on){ const b=$('#begin'); if(!b) return; b.disabled=!on;
+  if(on){ beginShown=true; b.classList.remove('waiting'); } else if(!beginShown) b.classList.add('waiting'); }
+function playTitle(){ if(titleStarted||titleVoOn) return; const id=TITLE_VO();
+  if(!id){ setBeginReady(true); return; }
+  titleVoOn=true; setBeginReady(false);
+  vo(id,{replace:true,cb:()=>{ titleVoOn=false; if(!titleStarted) setBeginReady(true); }}); }
+function titleIntro(){ playTitle(); setTimeout(function back(){ if(titleStarted) return; if(titleVoOn&&voCur){ setTimeout(back,1000); return; } titleVoOn=false; setBeginReady(true); },12000); }
+$('#titleVo').onclick=e=>{ e.stopPropagation(); if(voCur||titleStarted) return; playTitle(); };
+setInterval(()=>{ const t=$('#titleVo'); if(t) t.disabled=!CFG||!!voCur; },120);
+$('#begin').onclick=()=>{ if(!CFG) return; titleStarted=true; sfx('sfx_pop'); BED.start(); $('#tutorialStart').style.display='none'; keys={}; $('#begin').blur(); post('started'); intro(); guide(1); };
 
 /* ---------------------------------------------------------------- controls */
 function jump(){ if(!locked&&!paused&&!voPause&&tutorial!==0) buffer=8; }
@@ -355,18 +389,19 @@ function endGame(){
   done=true;
   const n=CFG.stages.reduce((a,s)=>a+s.cards.filter(c=>c.ok).length,0);
   $('#endStats').textContent=total+' / '+n+' कार्ड · '+CFG.stages.length+' / '+CFG.stages.length+' पड़ाव';
-  setTimeout(()=>{ $('#end').style.display='grid'; if(EMBED){ $('#next').style.display='inline-block'; }
-    vo(VO('final'),{cb:()=>{ if(EMBED) $('#next').classList.add('guide'); }}); },1400);
+  /* [HI02H11 port] no आगे: when the game is complete it moves on by itself once the final line ends,
+     with a hard cap so a clip that never ends cannot strand the child. Standalone keeps ↻ only. */
+  setTimeout(()=>{ $('#end').style.display='grid';
+    if(!EMBED){ vo(VO('final')); return; }
+    $('#end .row').style.display='none';
+    let moved=false; const go=()=>{ if(moved) return; moved=true; post('complete',{cards:total,stages:CFG.stages.length,errors,coins}); };
+    vo(VO('final'),{cb:()=>setTimeout(go,700)}); setTimeout(go,9000); },1400);
 }
 
-/* ---------------------------------------------------------------- drawing  [v5 look]
-   Two worlds from the approved design canvas (looks 2 and 4):
-     river  «नदी किनारे» storybook riverside, stages 1-3: paper sky, far bank + ghat temple, river with
-            boats and lotus, reeds, a wooden boardwalk; brown-ink outlines, torn-paper word cards
-     mela   «शाम का मेला» sunset fair, the last stage (treasure): sunset sky, Ferris wheel and dome
-            silhouettes, stalls with bunting and lanterns, marigold garlands, brick path, diya coins
-   Parallax: each background layer scrolls at its own share of the camera (PAR); the ground, hurdles,
-   cards and Swiftee move 1:1. Layers repeat every 1280 px. Geometry/collision are unchanged. */
+/* ---------------------------------------------------------------- drawing  [clean platform look]
+   The river and fair retain their warm colors with simplified, low-detail distant backdrops so the
+   play lane reads clearly. Raised block platforms use the existing collision geometry; the ground,
+   hurdles, cards and Swiftee move 1:1. Distant layers repeat every 1280 px. */
 const theme=()=>(CFG&&stage===CFG.stages.length-1)?'mela':'river';
 const PAR={sky:.04,far:.15,mid:.35,near:.6};
 const INK='#5b3a29';
@@ -384,44 +419,10 @@ function tiles(k,y0,fn){ const off=-(((cam*k)%1280)+1280)%1280; for(let ox=off;o
 
 /* ============================================================ river: storybook riverside */
 function bgRiver(){
-  const sky=g.createLinearGradient(0,0,0,540); sky.addColorStop(0,'#cfe6df'); sky.addColorStop(.5,'#eef0dc'); sky.addColorStop(1,'#f6ecd6');
-  g.fillStyle=sky; g.fillRect(0,0,W,H);
-  const sx=980-cam*PAR.sky;
-  g.globalAlpha=.45; E(sx,150,90,90,'#f7d3a0'); g.globalAlpha=.85; E(sx,150,58,58,'#f5c27e'); g.globalAlpha=1;
-  g.globalAlpha=.55; for(let i=0;i<5;i++){ const q=((i*420-cam*.06-time*.008)%1700+1700)%1700-150, yy=110+(i%3)*45;
-    E(q,yy,120,26,'#ffffff'); E(q-30,yy-18,56,30,'#ffffff'); } g.globalAlpha=1;
-  g.globalAlpha=.5; for(let i=0;i<3;i++){ const bx=((420+i*60-cam*.08+time*.02)%1500+1500)%1500-100, by=150+i*14+Math.sin(time/400+i)*4;
-    g.strokeStyle=INK; g.lineWidth=2; g.beginPath(); g.moveTo(bx,by); g.quadraticCurveTo(bx+8,by-8,bx+16,by); g.quadraticCurveTo(bx+24,by-8,bx+32,by); g.stroke(); } g.globalAlpha=1;
-  /* far bank + ghat temple */
-  tiles(PAR.far,250,()=>{
-    g.globalAlpha=.85; F('M0 220 L0 120 Q200 60 420 110 Q640 160 860 90 Q1080 30 1280 120 L1280 220Z','#bcd5b4'); g.globalAlpha=1;
-    g.save(); g.translate(700,40);
-    F('M-30 110 L-30 50 Q0 -10 30 50 L30 110Z','#dcb892','#8a6248',2); F('M-6 0 L0 -20 L6 0Z','#c98a5a','#8a6248',2);
-    RS(-60,110,120,14,0,'#dcb892','#8a6248',2); RS(-80,124,160,14,0,'#dcb892','#8a6248',2); RS(-100,138,200,14,0,'#dcb892','#8a6248',2);
-    g.restore();
-    F('M0 220 L0 175 Q320 150 640 175 Q960 200 1280 175 L1280 220Z','#a7c79c');
-  });
-  /* river with boats and lotus pads */
-  tiles(PAR.mid,415,()=>{
-    g.fillStyle='#97cbc6'; g.fillRect(0,20,1280,320); g.fillStyle='#b8ddd6'; g.fillRect(0,20,1280,10);
-    g.globalAlpha=.8; for(const [a,b,w] of [[40,60,60],[300,86,80],[620,54,50],[900,92,90],[1150,64,60]]) line(a,b,a+w,b,'#e8f6f1',3); g.globalAlpha=1;
-    g.save(); g.translate(360,30+Math.sin(time/650)*3); g.rotate(Math.sin(time/900)*.03);
-    F('M-60 10 Q0 40 60 10 L50 26 Q0 46 -50 26Z','#9c6a45',INK,2); line(0,10,0,-40,INK,3); F('M2 -38 L34 4 L2 4Z','#fff6e3',INK,2); g.restore();
-    g.save(); g.translate(1000,52+Math.sin(time/700+2)*3); F('M-44 6 Q0 28 44 6 L36 18 Q0 32 -36 18Z','#b07a52',INK,2); g.restore();
-    E(160,84,26,8,'#6f9e64'); E(720,96,30,9,'#6f9e64'); E(1210,88,24,7,'#6f9e64');
-  });
-  /* reeds and a lotus, swaying */
-  tiles(PAR.near,420,()=>{
-    const reed=(bx,sw)=>{ g.save(); g.translate(bx,130); g.rotate(Math.sin(time/700+sw)*.06);
-      g.strokeStyle='#5f8c4f'; g.lineWidth=5; g.lineCap='round';
-      for(const [a,b,c] of [[-20,-50,-100],[0,6,-110],[20,24,-80]]){ g.beginPath(); g.moveTo(a,0); g.quadraticCurveTo(a-4,-50,b,c); g.stroke(); }
-      E(-10,-100,5,16,'#8a6a3c'); E(-4,-110,5,16,'#8a6a3c'); g.restore(); };
-    reed(80,0); reed(1110,1.3);
-    g.save(); g.translate(624,130); g.rotate(Math.sin(time/800+.6)*.08);
-    g.strokeStyle='#5f8c4f'; g.lineWidth=5; g.beginPath(); g.moveTo(0,0); g.quadraticCurveTo(-4,-34,0,-60); g.stroke();
-    g.translate(0,-68); F('M0 0 Q-16 -6 -14 -22 Q-4 -14 0 0Z','#f2a7b6','#b5637a',1.5); F('M0 0 Q16 -6 14 -22 Q4 -14 0 0Z','#f2a7b6','#b5637a',1.5); F('M0 0 Q-6 -16 0 -28 Q6 -16 0 0Z','#f7c4cf','#b5637a',1.5);
-    g.restore();
-  });
+  const sky=g.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#cfe9ed');sky.addColorStop(1,'#f2f0d9');g.fillStyle=sky;g.fillRect(0,0,W,H);
+  const sx=980-cam*PAR.sky;g.globalAlpha=.75;E(sx,132,54,54,'#f4c978');g.globalAlpha=1;
+  for(let i=0;i<3;i++){const q=((i*560-cam*.06-time*.006)%1700+1700)%1700-140,yy=115+(i%2)*42;g.globalAlpha=.7;E(q,yy,68,17,'#fff');E(q-22,yy-12,34,25,'#fff');E(q+20,yy-11,38,27,'#fff');g.globalAlpha=1}
+  tiles(PAR.far,365,()=>{F('M0 220 L0 155 Q250 90 520 145 Q850 205 1080 125 Q1190 95 1280 130 L1280 220Z','#c3dfc0');F('M0 220 Q280 170 600 205 Q930 230 1280 175 L1280 240 L0 240Z','#a9d0aa')});
 }
 function groundRiver(a,b){ const w=b-a; if(w<=0) return;
   RS(a,ground+30,w,H-ground,0,'#a98563',INK,2.5);
@@ -451,43 +452,10 @@ function flagRiver(gx,fy,open){ RS(gx-40,ground-15,80,15,5,'#c99a64',INK,2.5); R
 
 /* ============================================================ mela: sunset fair */
 function bgMela(){
-  const sky=g.createLinearGradient(0,0,0,540); sky.addColorStop(0,'#5b3f8f'); sky.addColorStop(.38,'#b8578f'); sky.addColorStop(.68,'#ff8f6b'); sky.addColorStop(1,'#ffc979');
-  g.fillStyle=sky; g.fillRect(0,0,W,H);
-  const sx=900-cam*PAR.sky;
-  g.globalAlpha=.35; E(sx,420,150,150,'#ffd27a'); g.globalAlpha=1; E(sx,420,96,96,'#ffd98c');
-  for(const [a,b,k] of [[140,70,0],[320,40,1],[520,90,2],[760,50,3],[1120,80,4],[1220,40,5]]){ g.globalAlpha=.55+.45*Math.abs(Math.sin(time/700+k)); E(a,b,2.5,2.5,'#ffe9c2'); } g.globalAlpha=1;
-  /* silhouettes: a turning Ferris wheel, temple domes */
-  tiles(PAR.far,190,()=>{
-    g.globalAlpha=.85; const S='#7a3f73';
-    g.save(); g.translate(260,130); g.rotate(time/9000);
-    g.strokeStyle=S; g.lineWidth=8; g.beginPath(); g.arc(0,0,110,0,7); g.stroke(); g.lineWidth=4;
-    for(let i=0;i<4;i++){ const an=i*Math.PI/4; line(-110*Math.cos(an),-110*Math.sin(an),110*Math.cos(an),110*Math.sin(an),S,4); }
-    for(let i=0;i<8;i++){ const an=i*Math.PI/4; E(110*Math.cos(an),110*Math.sin(an),11,11,S); }
-    g.restore();
-    F('M230 300 L260 130 L290 300Z',S);
-    F('M640 300 V210 Q640 150 700 130 Q760 150 760 210 V300Z',S); F('M694 130 L700 96 L706 130Z',S); g.fillStyle=S; g.fillRect(600,230,200,70);
-    F('M1000 300 V240 Q1000 200 1040 190 Q1080 200 1080 240 V300Z',S);
-    F('M0 345 L0 250 Q320 220 640 250 Q960 280 1280 250 L1280 345Z',S);
-    g.globalAlpha=1;
-  });
-  /* bunting, stalls, swinging lanterns */
-  tiles(PAR.mid,315,()=>{
-    g.strokeStyle='#4a2a5e'; g.lineWidth=2; g.beginPath(); g.moveTo(0,30); for(let i=0;i<4;i++) g.quadraticCurveTo(i*320+160,80,i*320+320,30); g.stroke();
-    const cols=['#ff5d73','#ffd166','#4ecdc4','#ff9f1c'];
-    for(let i=0;i<16;i++){ const bx=40+i*80-(i%4===0?0:0), t=((bx%320)/320), by=30+100*t*(1-t), sw=Math.sin(time/500+i)*3;
-      P([[bx,by],[bx+28,by],[bx+14+sw,by+26]],cols[i%4]); }
-    for(const [x0,can,body] of [[240,'#e8465a','#8a4a3a'],[860,'#2fa59c','#6d3f5c']]){ g.save(); g.translate(x0,110);
-      g.fillStyle=body; g.fillRect(-90,30,180,80); F('M-100 34 L-80 0 H80 L100 34Z','#fff1d6');
-      F('M-60 0 L-70 34 H-40 L-30 0Z M0 0 L-6 34 H22 L26 0Z M60 0 L66 34 H96 L80 0Z',can); g.fillStyle='#ffd166'; g.fillRect(-70,54,140,10); g.restore(); }
-    for(const [lx,c,k] of [[560,'#ffb347',0],[1160,'#ff6f61',1.4]]){ g.save(); g.translate(lx,40); g.rotate(Math.sin(time/700+k)*.06);
-      line(0,0,0,30,'#4a2a5e',2); const gl=.55+.45*Math.abs(Math.sin(time/900+k));
-      g.globalAlpha=.35*gl; E(0,52,34,38,'#ffd27a'); g.globalAlpha=.6+.4*gl; E(0,52,18,24,c); g.globalAlpha=1; g.restore(); }
-  });
-  /* marigold garlands */
-  tiles(PAR.near,470,()=>{
-    for(const base of [10,650]) for(let i=0;i<=190;i+=15){ const yy=30+24*Math.sin(i/190*Math.PI);
-      E(base+i,yy,10,10,'#ff9f1c'); if(i%30===15) E(base+i,yy,7,7,'#ffd166'); }
-  });
+  const sky=g.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#8f79b4');sky.addColorStop(.55,'#ed9b8b');sky.addColorStop(1,'#ffd28e');g.fillStyle=sky;g.fillRect(0,0,W,H);
+  const sx=930-cam*PAR.sky;g.globalAlpha=.65;E(sx,408,94,94,'#ffd78b');g.globalAlpha=1;
+  tiles(PAR.far,235,()=>{F('M0 340 L0 270 Q260 210 520 275 Q850 330 1080 245 Q1190 220 1280 258 L1280 365 L0 365Z','#a76583')});
+  for(let i=0;i<5;i++){const x=((i*280-cam*PAR.mid)%1400+1400)%1400;g.globalAlpha=.65+.35*Math.abs(Math.sin(time/850+i));E(x,118+(i%2)*32,2.5,2.5,'#fff0c4')}g.globalAlpha=1;
 }
 function groundMela(a,b){ const w=b-a; if(w<=0) return;
   g.fillStyle='#b5553c'; g.fillRect(a,ground,w,H-ground); R(a,ground-7,w,16,4,'#d9774f');
@@ -553,4 +521,12 @@ function render(){
 }
 function loop(t){ time=t; let dt=Math.min(2,(t-last)/16.67||1); last=t; if(CFG){ for(let i=0,n=Math.ceil(dt);i<n;i++) step(dt/n); render(); } requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
+
+/* START-UP LAST. boot() runs init(), which uses stage/items/etc. declared further up with let; asking the
+   lesson before those lines ran threw 'Cannot access stage before initialization' and stopped the
+   whole script, so ▶ stayed disabled. */
+if(EMBED){
+  fromParent(); post('ready');
+  let tries=0; const ask=setInterval(()=>{ if(CFG||++tries>25){ clearInterval(ask); return; } fromParent(); if(!CFG) post('ready'); if(tries===5&&!CFG) loadCard(); if(tries===8&&!CFG) boot(EMBEDDED_CFG); },400);
+} else { loadCard(); setTimeout(()=>{ if(!CFG) boot(EMBEDDED_CFG); },1500); }
 </script>
