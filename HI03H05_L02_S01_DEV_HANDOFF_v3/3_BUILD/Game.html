@@ -7,36 +7,35 @@
       distractor is a naming word of ANOTHER category. Words + pictures + VO come from the lesson card
       (slide type PLATFORM_GAME) — sent by the lesson over postMessage, or read from card.json when
       this page is opened on its own. Nothing is hard-coded here except the course geometry.
-    * category + 0/3 shown from stage entry; HUD: stage n/4 · category n/3 · cards n/12 · coins
+    * starts on arrival; the top progress bar tracks the target cards across all four stages
     * tutorial in stage 1 only: move right → jump the log/gap → the guided first card दादी (counts)
     * a correct card speaks «दादी, व्यक्ति का नाम।»; input pauses while it speaks; landing still resolves
     * a wrong card: soft cue + shake + «यह व्यक्ति का नाम नहीं है।» — one error per contact, never removed
     * stage-specific hurdles (logs, gaps, a raised platform), every pit/platform drawn and collided
     * fall → nearest safe checkpoint, «फिर से कोशिश कीजिए।», progress kept; repeated falls pulse जंप
     * the flag opens only at 3/3; early → «अभी कुछ सही कार्ड बाकी हैं…», walk back freely
-    * recorded Hindi VO, queued (never cut off); no on-screen transcripts; pause + replay
+    * recorded Hindi VO remains queued during play
     * end: treasure, «12 / 12 कार्ड · 4 / 4 पड़ाव», final VO, then «आगे» returns to the lesson
 -->
 <style>
-*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#153d46;display:grid;place-items:center;height:100dvh;overflow:hidden;font-family:'Nirmala UI','Mangal',system-ui,sans-serif;touch-action:none;user-select:none}
-main{width:min(100vw,177.78dvh);aspect-ratio:16/9;position:relative;overflow:hidden;background:#c4edff;container-type:inline-size}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#153d46;display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden;font-family:'Nirmala UI','Mangal',system-ui,sans-serif;touch-action:none;user-select:none}
+main{width:min(100vw,177.78vh);width:min(100vw,177.78dvh);aspect-ratio:16/9;position:relative;overflow:hidden;background:#c4edff;container-type:inline-size}
 canvas{width:100%;height:100%;display:block}
-header{position:absolute;top:2.5%;left:2.5%;right:2.5%;display:flex;align-items:center;justify-content:space-between;gap:1.2%;pointer-events:none}
-header .grp{display:flex;align-items:center;gap:1cqw}
-.pill{background:#fffdf3f5;border:2px solid #fff;border-radius:100px;box-shadow:0 4px 0 #264d5730;padding:.45em .9em;color:#153f65;font-size:1.9cqw;font-weight:800;white-space:nowrap}
-#goal{font-size:2.3cqw;background:#f9fcff;color:#173d68}
-#goal b{color:#8a4bb8}
-#total{color:#7a4e0e}
 button{cursor:pointer;touch-action:none;border:3px solid white;background:#f7fcff;color:#214c69;font:800 3cqw system-ui;box-shadow:0 5px #20495d55;min-width:6.4cqw;min-height:5.8cqw;border-radius:22%;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
 button:hover:not(:disabled){filter:brightness(1.04);transform:translateY(-2px)}
 button:active{transform:translateY(4px);box-shadow:none}
 button:focus-visible{outline:4px solid #163f70;outline-offset:3px}
-header button{pointer-events:auto;font-size:2.2cqw;border-radius:50%;min-width:5.2cqw;min-height:5.2cqw}
 footer{position:absolute;bottom:2.8%;left:3%;right:3%;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
 footer button{pointer-events:auto;min-width:7.4cqw;min-height:6.6cqw}
 #jump{background:linear-gradient(#ffe47b,#ffbe38);color:#674412;min-width:9cqw;min-height:7.6cqw;border-radius:50%}
-#progress{position:absolute;top:12%;left:36%;right:36%;height:.6cqw;background:#ffffff80;border-radius:50px;overflow:hidden}
-#fill{height:100%;width:0;background:#efb644;border-radius:50px;transition:width .2s}
+#progress{position:absolute;z-index:4;top:3.2%;left:50%;transform:translateX(-50%);width:40%;height:2.1cqw;min-height:14px;
+  border:2px solid #fff8df;border-radius:100px;background:#1d445c;box-shadow:0 4px 9px #15334566,inset 0 2px 5px #11283f99;
+  overflow:hidden;pointer-events:none}
+#fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(#fff6ab 0%,#ffde61 42%,#f5a736 76%,#e98a2a 100%);
+  box-shadow:inset 0 2px 0 #fff8cd;transition:width .32s cubic-bezier(.2,.7,.3,1)}
+.progress-marks{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr)}
+.progress-marks i:not(:last-child){border-right:2px solid #fff8dfc9}
+@media (prefers-reduced-motion:reduce){#fill{transition:none}article,button{animation:none!important;transition:none!important}}
 button.guide{outline:5px solid #ffdf51;animation:guidePulse .8s infinite alternate}
 @keyframes guidePulse{to{outline-offset:8px;box-shadow:0 0 22px #ffde4f}}
 #tutorialCue{position:absolute;bottom:17%;transform:translateX(-50%);display:none;pointer-events:none;font-size:4cqw;z-index:3;animation:cueBob .7s infinite alternate}
@@ -46,37 +45,10 @@ button.guide{outline:5px solid #ffdf51;animation:guidePulse .8s infinite alterna
 article{background:#fff8df;border:5px solid white;border-radius:30px;padding:3%;text-align:center;color:#16446b;font-size:2.4cqw;box-shadow:0 15px 50px #12394f66}
 article{animation:panelArrive .48s cubic-bezier(.2,.8,.25,1.15) both}
 @keyframes panelArrive{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-#tutorialStart .start-swiftie{position:absolute;left:8%;bottom:7%;width:clamp(105px,18cqw,245px);height:auto;object-fit:contain;filter:drop-shadow(0 9px 12px #173d5933);animation:swiftieFloat 3.2s ease-in-out infinite;pointer-events:none}
-@keyframes swiftieFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
 article h1{margin:.2em;font-size:4cqw}
-#tutorialStart{display:grid}
-#tutorialStart article{width:60%;position:relative}
-/* [HI02H11 port] title speaker: plays the instruction; dead (and looks dead) while any VO speaks */
-#titleVo{position:absolute;top:4%;right:3%;border-radius:50%;min-width:6cqw;min-height:6cqw}
-#titleVo svg{width:3cqw;height:3cqw}
-#titleVo:disabled{opacity:.45;pointer-events:none;filter:grayscale(.4)}
-#tutorialStart .gt{font-size:3.6cqw;font-weight:900;color:#123e8c;margin-bottom:.4em;text-shadow:0 3px 0 #fff}
-/* [v4 ref-UI] the lesson's own round play button (btn-play-round.svg) with its pop-in and pulse */
-#begin{width:13cqw;height:13cqw;border:0;border-radius:50%;font-size:0;color:transparent;box-shadow:none;
-  background:url("assets/UI/btn-play-round.svg") center/contain no-repeat;
-  animation:gbIn .45s cubic-bezier(.34,1.4,.6,1) both,gbPulse 1.3s ease-in-out .45s infinite}
-#begin[disabled]{background-image:url("assets/UI/btn-play-round-waiting.svg");animation:none;opacity:.6}
-/* [HI02H11 port] ▶ is not there until the instruction has finished - no visible dead button */
-#begin.waiting{visibility:hidden;opacity:0;animation:none}
-#begin:active{animation:none;transform:translateY(4px)}
-@keyframes gbIn{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
-@keyframes gbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
-@media (prefers-reduced-motion:reduce){#begin{animation:none}article,#tutorialStart .start-swiftie,button{animation:none!important;transition:none!important}}
 #end article{width:52%}
 #end .row{display:flex;gap:2cqw;justify-content:center;margin-top:.6em}
 #end button{border-radius:18px;background:#ffca45;padding:0 1em;font-size:2.8cqw}
-#next{display:none}
-/* [v4 ref-UI] the lesson's आगे pill: yellow, arrow only (the Hindi stays as aria-label) */
-#end #next{min-width:13cqw;height:5.6cqw;padding:0 2.6cqw;border:3px solid #fff;border-radius:9999px;background:#FCB717;color:#123e8c;
-  font-size:0;line-height:1;box-shadow:0 6px 6px rgba(0,0,0,.25),inset 4.54px 9.09px 12.12px rgba(255,255,255,.25),inset -4.54px -4.54px 13.63px rgba(116,60,0,.19)}
-#end #next::after{content:"\2192";font-size:4.2cqw;font-weight:800;line-height:1}
-#end #next:active{transform:translateY(3px)}
-#pausePanel button{width:10cqw;height:10cqw;border-radius:50%;font-size:4.5cqw;background:#ffca45}
 /* ================================================================ [v5 look] two themes, chosen per stage
    river = «नदी किनारे» storybook riverside (stages 1-3): cream paper, brown-ink outlines, Kalam hand-lettering
    mela  = «शाम का मेला» sunset fair (last stage, the treasure): warm white pills with a marigold rim
@@ -87,24 +59,12 @@ button svg{width:2.4cqw;height:2.4cqw;display:block;margin:auto;pointer-events:n
 footer button svg{width:3.2cqw;height:3.2cqw}
 #jump svg{width:3.6cqw;height:3.6cqw}
 main[data-theme=river]{--ink:#5b3a29;--paper:#fffaf0;--hl:#8a3f6b;font-family:Kalam,'Nirmala UI',Mangal,sans-serif}
-main[data-theme=river] .pill{background:var(--paper);border:2.5px solid var(--ink);border-radius:.7em .9em .6em 1em;box-shadow:3px 4px 0 #5b3a2940;color:#3a2418;font-family:Kalam,'Nirmala UI',sans-serif;font-weight:700}
-main[data-theme=river] #goal b{color:var(--hl)}
 main[data-theme=river] button{border:2.5px solid var(--ink);background:var(--paper);color:var(--ink);box-shadow:3px 5px 0 #5b3a2940;border-radius:28% 34% 26% 32%}
-main[data-theme=river] header button{border-radius:28% 34% 26% 32%}
 main[data-theme=river] #jump{background:#f3b65a;color:#3a2418;border-radius:50%}
-main[data-theme=river] #progress{background:#fffaf0aa;border:2px solid #5b3a2966}
-main[data-theme=river] #fill{background:#e09a3c}
 main[data-theme=mela]{--ink:#4a2a5e;--hl:#b8336a}
-main[data-theme=mela] .pill{background:#fffaf2;border:3px solid #ffd58a;box-shadow:0 4px 0 #4a2a5e59;color:#4a2a5e}
-main[data-theme=mela] #goal b{color:var(--hl)}
-main[data-theme=mela] #total{color:#4a2a5e}
 main[data-theme=mela] button{border:3px solid #ffd58a;background:#fffaf2;color:#4a2a5e;box-shadow:0 5px 0 #4a2a5e59}
 main[data-theme=mela] #jump{background:radial-gradient(circle at 40% 35%,#ffe27a,#ff9f1c);color:#4a2a5e;border-color:#fffaf2;box-shadow:0 0 24px #ffbe5099,0 6px 0 #4a2a5e59}
-main[data-theme=mela] #fill{background:#ff9f1c}
-#coins i{display:inline-block;width:.95em;height:.95em;vertical-align:-.12em;margin-right:.25em;border-radius:50%;background:#f0bd4f;box-shadow:inset 0 0 0 2px #5b3a29}
-main[data-theme=mela] #coins i{border-radius:0 0 50% 50%/0 0 100% 100%;height:.55em;vertical-align:.05em;background:#b5553c;box-shadow:0 -.35em 0 -.12em #ffcf3f}
 main[data-theme=river] article{background:#fffaf0;border:3px solid #5b3a29;color:#3a2418;font-family:Kalam,'Nirmala UI',sans-serif}
-main[data-theme=river] #tutorialStart .gt{color:#5b3a29;font-family:Kalam,'Nirmala UI',sans-serif;text-shadow:none}
 main[data-theme=mela] article{background:#fffaf2;border:4px solid #ffd58a;color:#4a2a5e}
 /* stage change curtain: a paper page (river) or a sunset sheet (mela) sweeps across, GSAP-driven */
 #wipe{position:absolute;inset:0;z-index:7;display:none;place-items:center;pointer-events:none;background:#fffaf0;
@@ -118,19 +78,14 @@ main[data-theme=mela] article{background:#fffaf2;border:4px solid #ffd58a;color:
 </style>
 <script src="assets/js/gsap.min.js"></script>
 <main data-theme="river"><canvas width="1280" height="720"></canvas>
-<header>
-  <div class="grp"><div id="stageLabel" class="pill">पड़ाव 1 / 4</div><div id="goal" class="pill"></div></div>
-  <div class="grp"><div id="total" class="pill">कार्ड 0 / 12</div><div id="coins" class="pill"><i></i>0</div>
-    <button id="audio" aria-label="फिर से सुनिए"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button><button id="pause" aria-label="रोकिए"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button></div>
-</header>
-<div id="progress"><div id="fill"></div></div>
+<div id="progress" role="progressbar" aria-label="खेल की प्रगति" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0">
+  <div id="fill"></div><div class="progress-marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+</div>
 <footer><div><button id="left" aria-label="बाएँ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button> <button id="right" aria-label="दाएँ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><button id="jump" aria-label="कूदिए"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button></footer>
 <div id="wipe" aria-hidden="true"><span></span></div>
 <div id="tutorialCue" aria-hidden="true"></div>
-<div id="tutorialStart" class="overlay"><img class="start-swiftie" src="assets/UI/new_landing_swiftee_anim.webp" alt=""><article><button id="titleVo" aria-label="सुनिए"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button><div class="gt">स्विफ्टी और भाषा के मोती</div><button id="begin" aria-label="खेल शुरू करें" class="waiting" disabled>▶</button></article></div>
-<div id="pausePanel" class="overlay"><article><button id="resume" aria-label="फिर से शुरू करें">▶</button></article></div>
 <div id="end" class="overlay"><article><div style="font-size:7cqw">🏆</div><h1>खज़ाना मिल गया!</h1><p id="endStats"></p>
-  <div class="row"><button id="replay" aria-label="फिर से खेलिए">↻</button><button id="next" aria-label="आगे"></button></div></article></div>
+  <div class="row"><button id="replay" aria-label="फिर से खेलिए">↻</button></div></article></div>
 </main>
 <script>
 "use strict";
@@ -152,59 +107,99 @@ const COURSE=[
 const CARD_Y=[[300,300,300,300,300,300],[300,285,310,285,300,285],[285,305,280,300,285,305],[280,300,285,305,280,300]];
 
 /* ---------------------------------------------------------------- config (from the lesson card) */
-let CFG=null; const imgs={};
+let CFG=null, cardTarget=0;
+const imgs={};
+const art={
+  river:new Image(), mela:new Image(), swifty:new Image(), coin:new Image()
+};
+for(const [name,image] of Object.entries(art)){
+  const extension=name==='river'||name==='mela'?'jpg':'png';
+  image.src='assets/UI/runner_'+name+'.'+extension;
+}
 function boot(cfg){
   if(CFG||!cfg||!cfg.stages) return; CFG=cfg;
   for(const st of CFG.stages) for(const cd of st.cards){ if(cd.img&&!imgs[cd.img]){ const im=new Image(); im.src='assets/Images/'+cd.img+'.png'; imgs[cd.img]=im; } }
-  try{ init(); }catch(e){ console.error('[game] init failed', e); }
-  titleIntro();
+  cardTarget=CFG.stages.reduce((n,st)=>n+st.cards.filter(c=>c.ok).length,0);
+  init();
+  render();
+  post('started');
+  BED.play();
+  guide(1);
 }
 window.addEventListener('message',e=>{ const d=e.data; if(d&&d.type==='swiftpal-game-config') boot(d.config); });
 function loadCard(){ fetch('card.json').then(r=>r.json()).then(cd=>{ const s=cd.slides.find(x=>x.type==='PLATFORM_GAME'); if(s) boot(s.data); }).catch(()=>{}); }
-/* The words/pictures/VO must reach the game or ▶ stays disabled and nothing speaks. Three routes, so
-   one lost message can't strand page 12: read the lesson's copy directly (same origin), keep asking
-   with 'ready' until it answers, and finally fall back to card.json. */
-/* Built-in copy of the lesson card's PLATFORM_GAME data (same words/pictures/VO). Used only when the
-   lesson's copy cannot reach the game (file://, a lost message, card.json blocked), so ▶ never stays
-   disabled. If the card changes, update this copy too. */
+/* The built-in platform card keeps file previews playable when the containing lesson
+   or card.json cannot supply the words, pictures and voice-over references. */
 const EMBEDDED_CFG={"src":"Game.html","stages":[{"cat":"व्यक्ति","cards":[{"word":"दादी","img":"obj_dadi","emoji":"👵","ok":true,"vo":"vo_gm_ok_1_dadi"},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"किसान","img":"obj_kisan","emoji":"👨‍🌾","ok":true,"vo":"vo_gm_ok_1_kisan"},{"word":"स्कूल","img":"obj_school","emoji":"🏫","ok":false},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":true,"vo":"vo_gm_ok_1_meena"},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":false}],"instr":"vo_gm_instr_1","wrong":"vo_gm_wrong_1"},{"cat":"जानवर","cards":[{"word":"कलम","img":"obj_kalam","emoji":"🖊️","ok":false},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":true,"vo":"vo_gm_ok_2_kutta"},{"word":"गाय","img":"obj_gaay","emoji":"🐄","ok":true,"vo":"vo_gm_ok_2_gaay"},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"तोता","img":"obj_tota","emoji":"🦜","ok":true,"vo":"vo_gm_ok_2_tota"}],"instr":"vo_gm_instr_2","wrong":"vo_gm_wrong_2"},{"cat":"चीज़","cards":[{"word":"गाँव","img":"scn_gaon","emoji":"🏘️","ok":false},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":true,"vo":"vo_gm_ok_3_gend"},{"word":"छाता","img":"obj_chhata","emoji":"☂️","ok":true,"vo":"vo_gm_ok_3_chhata"},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":false},{"word":"कलम","img":"obj_kalam","emoji":"🖊️","ok":true,"vo":"vo_gm_ok_3_kalam"},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false}],"instr":"vo_gm_instr_3","wrong":"vo_gm_wrong_3"},{"cat":"जगह","cards":[{"word":"स्कूल","img":"obj_school","emoji":"🏫","ok":true,"vo":"vo_gm_ok_4_school"},{"word":"बिल्ली","img":"obj_billi","emoji":"🐈","ok":false},{"word":"गाँव","img":"scn_gaon","emoji":"🏘️","ok":true,"vo":"vo_gm_ok_4_gaon"},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false},{"word":"लखनऊ","img":"scn_lucknow","emoji":"🕌","ok":true,"vo":"vo_gm_ok_4_lucknow"}],"instr":"vo_gm_instr_4","wrong":"vo_gm_wrong_4"}],"vo":{"tut_move":"vo_gm_tut_move","tut_jump":"vo_gm_tut_jump","tut_collect":"vo_gm_tut_collect","tut_guide":"vo_gm_tut_guide","tut_guide2":"vo_gm_tut_guide2","fall":"vo_gm_fall","early":"vo_gm_early","stage_done":"vo_gm_stage_done","final":"vo_gm_final"},"no_heading":true,"gate_before":true};
 function fromParent(){ try{ if(!CFG&&parent.__pgConfig) boot(parent.__pgConfig); }catch(e){} }
 /* start-up (asking the lesson for the config) runs at the END of this script - see there */
 
 /* ---------------------------------------------------------------- recorded VO, queued */
-let voQ=[],voCur=null,voPause=false,voTimer=0,instrId=null;
+let voQ=[],voCur=null,voPause=false,openingVoiceBlocked=false;
 function vo(id,opt){ opt=opt||{}; if(!id){ if(opt.cb) opt.cb(); return; }
-  if(opt.replace){ voQ=[]; if(voCur){ try{voCur.a.pause()}catch(e){} const k=voCur; voCur=null; clearTimeout(voTimer); } }
-  voQ.push({id,pause:!!opt.pause,cb:opt.cb}); if(!voCur) nextVO(); }
+  voQ.push({id,pause:!!opt.pause,cb:opt.cb,retryOnGesture:opt.retryOnGesture}); if(!voCur) nextVO(); }
 function nextVO(){
   const it=voQ.shift(); if(!it){ voCur=null; voPause=false; return; }
   const a=new Audio('assets/Audio/'+it.id+'.ogg'); voCur={a,it}; voPause=it.pause;
-  let done=false; const fin=()=>{ if(done) return; done=true; clearTimeout(voTimer); if(voCur&&voCur.a===a){ voCur=null; voPause=false; } if(it.cb) it.cb(); if(!voCur) nextVO(); };
-  a.onended=fin; a.onerror=fin; const p=a.play(); if(p&&p.catch) p.catch(fin);
-  voTimer=setTimeout(fin,12000);
+  let ended=false;
+  const finish=()=>{
+    if(ended) return;
+    ended=true;
+    clearTimeout(timeout);
+    a.pause();
+    voCur=null;
+    voPause=false;
+    if(it.cb) it.cb();
+    if(!voCur) nextVO();
+  };
+  const timeout=setTimeout(finish,12000);
+  a.onended=finish;
+  a.onerror=finish;
+  Promise.resolve(a.play()).catch(error=>{
+    if(it.retryOnGesture&&error.name==='NotAllowedError') openingVoiceBlocked=true;
+    finish();
+  });
 }
-function snd(freq,dur=.18,vol=.08){try{let a=window.ac||(window.ac=new AudioContext()),o=a.createOscillator(),n=a.createGain();o.connect(n);n.connect(a.destination);o.frequency.value=freq;n.gain.setValueAtTime(vol,a.currentTime);n.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.start();o.stop(a.currentTime+dur+.02)}catch(e){}}
-
-/* ---------------------------------------------------------------- [v4 ref-UI] music + recorded SFX
-   The same bed and effects as the lesson (assets/Audio/sfx_bg_music, sfx_pop, sfx_tap): the lesson's
-   own bed steps aside while the game runs, so this is the only music playing here. It starts on the
-   child's tap on ▶ (autoplay rules), sits low, ducks under every VO clip, and fades out while the
-   game is paused or the tab is hidden. */
-const BED={a:null,vol:.16,duck:.05,start(){ if(this.a) return; try{
-  const a=new Audio('assets/Audio/sfx_bg_music.ogg'); a.loop=true; a.volume=0; this.a=a;
-  setInterval(()=>{ const off=(typeof paused!=='undefined'&&paused)||document.hidden;
-    const t=off?0:(voCur?this.duck:this.vol), d=t-a.volume;
-    try{ a.volume=Math.max(0,Math.min(1,a.volume+(d>0?Math.min(d,.008):Math.max(d,-.05)))); }catch(e){}
-    if(off){ if(a.volume<=.001&&!a.paused) try{a.pause()}catch(e){} }
-    else if(a.paused){ const p=a.play(); if(p&&p.catch) p.catch(()=>{}); } },40);
-  const p=a.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }};
-function sfx(id){ try{ const a=new Audio('assets/Audio/'+id+'.ogg'); a.volume=.7; const p=a.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }
+/* The browser can block audio on a direct visit. Controls stay live and retry audio on input. */
+const BED={
+  audio:new Audio('assets/Audio/runner_music.wav'),
+  play(){
+    if(document.hidden||this.playing||!this.audio.paused) return;
+    this.audio.loop=true;
+    this.playing=true;
+    Promise.resolve(this.audio.play()).catch(()=>{}).finally(()=>{ this.playing=false; });
+  }
+};
+BED.audio.volume=0;
+setInterval(()=>{
+  const target=document.hidden ? 0 : (voCur ? .045 : .22);
+  BED.audio.volume+=(target-BED.audio.volume)*.22;
+},55);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden) BED.audio.pause();
+  else if(CFG) BED.play();
+});
+function enableGameAudio(){
+  if(!CFG) return;
+  BED.play();
+  if(openingVoiceBlocked){
+    openingVoiceBlocked=false;
+    if(tutorial===1) vo(VO('tut_move'));
+  }
+}
+document.addEventListener('pointerdown',enableGameAudio,true);
+document.addEventListener('keydown',enableGameAudio,true);
+function sfx(id){
+  const audio=new Audio('assets/Audio/runner_'+id+'.wav');
+  audio.volume=.48;
+  Promise.resolve(audio.play()).catch(()=>{});
+}
 
 /* ---------------------------------------------------------------- [v5 look] GSAP motion
    GSAP (assets/js/gsap.min.js, bundled, no network) tweens plain JS values that the canvas reads each
-   frame, plus a few DOM bits (HUD bumps, intro, stage curtain). Every call is guarded: if the library
+   frame, plus the stage curtain. Every call is guarded: if the library
    is missing the game plays exactly as before, just without the extra motion. Reduced-motion users
-   get the game without squash, bumps or curtains. */
+   get the game without squash or curtains. */
 const GS=window.gsap||null;
 const CALM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const FX=!!GS&&!CALM;
@@ -212,10 +207,6 @@ const SQ={sx:1,sy:1};                       /* Swiftee squash & stretch, read by
 function squash(kind){ if(!FX) return;
   if(kind==='jump') GS.fromTo(SQ,{sx:.86,sy:1.14},{sx:1,sy:1,duration:.32,ease:'power2.out',overwrite:true});
   else GS.fromTo(SQ,{sx:1.2,sy:.8},{sx:1,sy:1,duration:.45,ease:'elastic.out(1,.4)',overwrite:true}); }
-function bump(sel){ if(!FX) return; GS.fromTo(sel,{scale:1.28},{scale:1,duration:.5,ease:'back.out(3)',clearProps:'transform'}); }
-function intro(){ if(!FX) return;
-  GS.from('header .pill, header button',{y:-50,opacity:0,stagger:.06,duration:.55,ease:'back.out(2)',clearProps:'transform,opacity'});
-  GS.from('footer button',{y:70,opacity:0,stagger:.08,duration:.55,delay:.15,ease:'back.out(2)',clearProps:'transform,opacity'}); }
 /* the curtain between stages: in, swap the stage under it, out */
 function curtain(label,sub,isMela,mid){
   const w=$('#wipe'); if(!FX){ mid(); return; }
@@ -231,114 +222,102 @@ function curtain(label,sub,isMela,mid){
 
 /* ---------------------------------------------------------------- state */
 let stage=0,count=0,total=0,coins=0,errors=0,x=90,y=ground,v=0,speed=0,buffer=0,grace=0,face=1,cam=0,keys={};
-let items=[],coinList=[],logs=[],pits=[],plats=[],particles=[],flyers=[],time=0,last=0;
+let items=[],coinList=[],logs=[],pits=[],plats=[],blocks=[],particles=[],time=0,last=0;
 let airT=0;
-let tutorial=0,locked=true,paused=false,finishX=2700,finishTime=0,safeX=90,falls={},earlyWarned=false,done=false;
+let tutorial=0,locked=true,finishX=2700,finishTime=0,safeX=90,falls={},earlyWarned=false,done=false;
 const VO=k=>CFG&&CFG.vo?CFG.vo[k]:null;
 
-let hudWas={};
-function hud(){ const st=CFG.stages[stage];
-  $('#stageLabel').textContent='पड़ाव '+(stage+1)+' / '+CFG.stages.length;
-  $('#goal').innerHTML='<b>'+st.cat+'</b> · '+count+' / 3';
-  $('#total').textContent='कार्ड '+total+' / '+CFG.stages.reduce((n,s)=>n+s.cards.filter(c=>c.ok).length,0);
-  $('#coins').innerHTML='<i></i>'+coins;
-  if(hudWas.stage===stage){ if(hudWas.count!==count) bump('#goal'); if(hudWas.total!==total) bump('#total'); if(hudWas.coins!==coins) bump('#coins'); }
-  hudWas={stage,count,total,coins}; }
+function updateProgress(){
+  $('#fill').style.width=(100*total/Math.max(1,cardTarget))+'%';
+  $('#progress').setAttribute('aria-valuemax',cardTarget);
+  $('#progress').setAttribute('aria-valuenow',total);
+}
 function init(){
   const st=CFG.stages[stage], co=COURSE[stage]||COURSE[COURSE.length-1];
   $('main').dataset.theme=theme();
-  speed=0;buffer=0;grace=0;x=90;y=ground;v=0;cam=0;count=0;keys={};finishTime=0;earlyWarned=false;falls={};safeX=90;
+  speed=0;buffer=0;grace=0;airT=0;face=1;x=90;y=ground;v=0;cam=0;count=0;keys={};finishTime=0;earlyWarned=false;falls={};safeX=90;
   items=st.cards.map((a,i)=>({word:a.word,img:a.img,emoji:a.emoji,ok:a.ok,vo:a.vo,x:760+i*280,yy:(CARD_Y[stage]||CARD_Y[0])[i]||300,done:false,inside:false,shake:0}));
   finishX=items[items.length-1].x+520;
   logs=co.logs.map(lx=>({x:lx,w:70})); pits=co.pits.map(p=>({x:p[0],w:p[1]})); plats=co.plats.map(p=>({x:p[0],w:p[1],h:p[2]}));
+  blocks=[...logs.map(log=>({...log,top:ground-52})),
+          ...plats.map(platform=>({...platform,top:ground-platform.h}))];
   coinList=[];
   logs.forEach(l=>[[l.x-40,430],[l.x+35,385],[l.x+110,430]].forEach(q=>coinList.push({x:q[0],y:q[1],done:false})));
   pits.forEach(p=>[[p.x-20,430],[p.x+p.w/2,380],[p.x+p.w+20,430]].forEach(q=>coinList.push({x:q[0],y:q[1],done:false})));
   plats.forEach(p=>[[p.x+p.w/2,ground-p.h-70]].forEach(q=>coinList.push({x:q[0],y:q[1],done:false})));
   items.slice(0,-1).forEach(o=>coinList.push({x:o.x+140,y:470,done:false}));
-  $('#fill').style.width='0%'; hud();
+  updateProgress();
   locked=false;
-  if(stage>0){ instrId=st.instr; vo(st.instr); }
+  if(stage>0) vo(st.instr);
 }
 
 /* ---------------------------------------------------------------- tutorial (stage 1 only) */
 const cue=$('#tutorialCue');
 function guide(n){
   tutorial=n; for(const b of document.querySelectorAll('.guide')) b.classList.remove('guide'); cue.style.display='none';
-  if(n===1||n===2){ const b=$(n===1?'#right':'#jump'); b.classList.add('guide'); cue.dataset.side=n===1?'left':'right'; cue.textContent=n===1?'👇':'👇'; cue.style.display='block'; }
-  if(n===1){ instrId=VO('tut_move'); vo(VO('tut_move')); }
-  if(n===2){ instrId=VO('tut_jump'); vo(VO('tut_jump')); }
-  if(n===3){ instrId=VO('tut_guide2'); vo(VO('tut_collect')); vo(VO('tut_guide')); vo(VO('tut_guide2')); }
+  if(n===1||n===2){ const b=$(n===1?'#right':'#jump'); b.classList.add('guide'); cue.dataset.side=n===1?'left':'right'; cue.textContent='👇'; cue.style.display='block'; }
+  if(n===1) vo(VO('tut_move'),{retryOnGesture:true});
+  if(n===2) vo(VO('tut_jump'));
+  if(n===3){ vo(VO('tut_collect')); vo(VO('tut_guide')); vo(VO('tut_guide2')); }
 }
-/* ---------------------------------------------------------------- title card  [HI02H11 port]
-   Same contract as the lesson cover: the instruction plays first and ▶ stays greyed until it ends,
-   then goes live and pulses. The speaker replays it; while any VO speaks the speaker is dead, and on a
-   replay ▶ stays visible but cannot be pressed until the line ends. A blocked/missing clip ends at
-   once (vo() falls through), and a 12s backstop means ▶ can never stay dead. */
-let titleVoOn=false, titleStarted=false;
-const TITLE_VO=()=>(CFG&&CFG.stages&&CFG.stages[0]&&CFG.stages[0].instr)||null;
-let beginShown=false;
-/* first time: hidden until the line ends. Once it has been seen, a replay only makes it unpressable
-   (it does not vanish again) - the same rule as the HI02H11 cover (QA BUG_01). */
-function setBeginReady(on){ const b=$('#begin'); if(!b) return; b.disabled=!on;
-  if(on){ beginShown=true; b.classList.remove('waiting'); } else if(!beginShown) b.classList.add('waiting'); }
-function playTitle(){ if(titleStarted||titleVoOn) return; const id=TITLE_VO();
-  if(!id){ setBeginReady(true); return; }
-  titleVoOn=true; setBeginReady(false);
-  vo(id,{replace:true,cb:()=>{ titleVoOn=false; if(!titleStarted) setBeginReady(true); }}); }
-function titleIntro(){ playTitle(); setTimeout(function back(){ if(titleStarted) return; if(titleVoOn&&voCur){ setTimeout(back,1000); return; } titleVoOn=false; setBeginReady(true); },12000); }
-$('#titleVo').onclick=e=>{ e.stopPropagation(); if(voCur||titleStarted) return; playTitle(); };
-setInterval(()=>{ const t=$('#titleVo'); if(t) t.disabled=!CFG||!!voCur; },120);
-$('#begin').onclick=()=>{ if(!CFG) return; titleStarted=true; sfx('sfx_pop'); BED.start(); $('#tutorialStart').style.display='none'; keys={}; $('#begin').blur(); post('started'); intro(); guide(1); };
-
 /* ---------------------------------------------------------------- controls */
-function jump(){ if(!locked&&!paused&&!voPause&&tutorial!==0) buffer=8; }
+function jump(){ if(!locked&&!voPause&&tutorial!==0) buffer=8; }
 onkeydown=e=>{ if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','w'].includes(e.key)){ e.preventDefault(); keys[e.key]=true; if(['ArrowUp',' ','w'].includes(e.key)&&!e.repeat) jump(); } };
 onkeyup=e=>keys[e.key]=false; onblur=()=>{ keys={}; };
 for(const [id,k] of [['left','ArrowLeft'],['right','ArrowRight']]){ const b=document.getElementById(id);
   b.onpointerdown=e=>{ b.setPointerCapture(e.pointerId); keys[k]=true; }; b.onpointerup=b.onpointercancel=()=>keys[k]=false; b.onlostpointercapture=()=>keys[k]=false; }
 $('#jump').onpointerdown=jump;
-$('#audio').onclick=()=>{ if(instrId) vo(instrId,{replace:true}); };
-$('#pause').onclick=()=>{ if(tutorial===0||done) return; paused=true; keys={}; if(voCur) try{voCur.a.pause()}catch(e){} if(GS) GS.globalTimeline.pause(); $('#pausePanel').style.display='grid'; };
-$('#resume').onclick=()=>{ paused=false; keys={}; $('#pausePanel').style.display='none'; if(GS) GS.globalTimeline.resume(); if(voCur) try{voCur.a.play()}catch(e){} };
 $('#replay').onclick=()=>location.reload();
-$('#next').onclick=()=>{ sfx('sfx_tap'); post('complete',{cards:total,stages:CFG.stages.length,errors,coins}); $('#next').disabled=true; };
-
 function burst(px,py,col){ for(let i=0;i<18;i++) particles.push({x:px,y:py,vx:(Math.random()-.5)*12,vy:-Math.random()*9,life:45,col:col||'#ffdf64'}); }
 const overPit=px=>pits.find(p=>px>p.x+12&&px<p.x+p.w-12);
-const platAt=px=>plats.find(p=>px>p.x-14&&px<p.x+p.w+14);
+const BODY_HALF=40;
+const overlaps=(atX,block)=>atX+BODY_HALF>block.x&&atX-BODY_HALF<block.x+block.w;
+function surfaceBelow(atX,feet){
+  let surface=overPit(atX)?Infinity:ground;
+  for(const block of blocks){
+    if(feet<=block.top&&overlaps(atX,block)) surface=Math.min(surface,block.top);
+  }
+  return surface;
+}
 
 /* ---------------------------------------------------------------- one physics step */
 function step(dt){
-  if(tutorial===0||paused||!CFG) return;
+  if(tutorial===0||!CFG) return;
   if(locked) return;
   const ctl=!voPause;
   let dx=ctl?((keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)):0;
   if(dx) face=dx;
   speed+=(dx*6.5-speed)*Math.min(1,.25*dt); if(Math.abs(speed)<.08) speed=0;
-  const pl=platAt(x), top=pl?ground-pl.h:null;
-  const standing=(y===ground&&!overPit(x))||(pl&&Math.abs(y-top)<.5);
+  const standing=y===surfaceBelow(x,y);
   grace=standing?6:Math.max(0,grace-dt);
-  if(buffer>0&&grace>0){ v=-19; grace=0; buffer=0; snd(440,.12,.06); squash('jump'); }
+  if(buffer>0&&grace>0){
+    v=-19; grace=0; buffer=0; sfx('jump'); squash('jump');
+  }
   buffer=Math.max(0,buffer-dt);
-  /* horizontal: walls of logs and platform sides; the tutorial holds the bird before दादी */
   const dadi=items[0];
   const cap=(stage===0&&tutorial===3&&dadi&&!dadi.done)?dadi.x+60:finishX+60;
   let nx=Math.max(40,Math.min(cap,x+speed*dt));
-  for(const l of logs) if(y>ground-56&&nx+24>l.x&&nx-24<l.x+l.w){ if(speed>0&&x<l.x){nx=l.x-25;speed=0} if(speed<0&&x>l.x+l.w){nx=l.x+l.w+25;speed=0} }
-  for(const p of plats){ const tp=ground-p.h; if(y>tp+4&&nx+18>p.x&&nx-18<p.x+p.w){ if(x<=p.x){nx=p.x-19;speed=0} else if(x>=p.x+p.w){nx=p.x+p.w+19;speed=0} } }
+  const prevY=y;
+  v+=.85*dt;
+  const ny=prevY+v*dt;
+  // Sweep sides using the same bounds as the art. A descending character lands on a top
+  // only after its feet have cleared that top while moving across the side.
+  for(const block of blocks){
+    if(prevY<=block.top||ny<=block.top) continue;
+    const left=block.x-BODY_HALF, right=block.x+block.w+BODY_HALF;
+    if(x<=left&&nx>left){ nx=left; speed=0; }
+    if(x>=right&&nx<right){ nx=right; speed=0; }
+  }
   x=nx;
-  /* vertical: gravity, platform tops, ground (none over a gap) */
-  const prevY=y; v+=.85*dt; y+=v*dt;
-  const pl2=platAt(x);
-  if(pl2){ const tp=ground-pl2.h; if(v>=0&&prevY<=tp+1&&y>=tp){ y=tp; v=0; } }
-  if(!overPit(x)&&y>=ground){ y=ground; v=0; }
-  /* [v5] landing squash: the first frame back on a surface after real air time */
-  { const onTop=(v===0)&&((y===ground&&!overPit(x))||(pl2&&Math.abs(y-(ground-pl2.h))<.5));
-    if(onTop&&airT>8) squash('land'); airT=onTop?0:airT+dt; }
+  const surface=surfaceBelow(x,prevY);
+  const onTop=v>=0&&ny>=surface;
+  if(onTop){ y=surface; v=0; }
+  else { y=ny; }
+  if(onTop&&airT>8){ squash('land'); sfx('land'); }
+  airT=onTop?0:airT+dt;
   if(y===ground&&!overPit(x)&&!pits.some(p=>x>p.x-60&&x<p.x+p.w+10)) safeX=x;
   if(y>650){ const pit=pits.find(p=>x>p.x-20&&x<p.x+p.w+20); const k=pit?pits.indexOf(pit):-1;
-    x=pit?pit.x-70:safeX; y=ground; v=0; speed=0; keys={};
+    x=safeX; y=ground; v=0; speed=0; airT=0; keys={}; sfx('fall');
     falls[k]=(falls[k]||0)+1; vo(VO('fall'),{replace:false});
     if(falls[k]>=2){ const b=$('#jump'); b.classList.add('guide'); setTimeout(()=>{ if(tutorial!==2) b.classList.remove('guide'); },2600); }
     post('fall',{stage:stage+1}); }
@@ -346,7 +325,7 @@ function step(dt){
   if(stage===0&&tutorial===1&&x>245) guide(2);
   if(stage===0&&tutorial===2&&x>670) guide(3);
   /* coins (optional; never count towards the names) */
-  for(const o of coinList) if(!o.done&&Math.abs(x-o.x)<34&&Math.abs(y-45-o.y)<44){ o.done=true; coins++; hud(); snd(760,.14,.05); burst(o.x,o.y);
+  for(const o of coinList) if(!o.done&&Math.abs(x-o.x)<34&&Math.abs(y-45-o.y)<44){ o.done=true; coins++; sfx('coin'); burst(o.x,o.y);
     if(FX){ o.pop={s:1,a:1,dy:0}; GS.to(o.pop,{s:1.9,a:0,dy:-40,duration:.4,ease:'power2.out'}); } }
   /* cards: one event per contact ENTRY; nothing scores while a VO that pauses play is speaking */
   for(const o of items){
@@ -356,14 +335,13 @@ function step(dt){
     o.inside=true;
     if(o.ok){
       const guided=(stage===0&&tutorial===3);
-      o.done=true; count++; total++; hud(); burst(o.x,o.yy+40,'#c99cf0'); snd(950,.2,.07);
-      const fl={word:o.word,img:o.img,emoji:o.emoji,sx:o.x-cam,sy:o.yy,t:0,k:0}; flyers.push(fl);
-      if(FX) GS.to(fl,{k:1,duration:.75,ease:'power2.inOut',onComplete:()=>{ fl.t=99; }});
-      if(guided){ guide(4); instrId=CFG.stages[0].instr; }
+      o.done=true; count++; total++; updateProgress(); burst(o.x,o.yy+40,'#c99cf0'); sfx('correct');
+      if(guided) guide(4);
       vo(o.vo,{pause:true});
+      if(guided) vo(CFG.stages[0].instr);
       post('card_correct',{stage:stage+1,word:o.word,guided});
     } else {
-      o.shake=time+520; errors++; snd(210,.2,.06);
+      o.shake=time+520; errors++; sfx('wrong');
       if(FX){ o.shake=0; GS.fromTo(o,{dx:-16},{dx:0,duration:.6,ease:'elastic.out(1.2,.25)'}); }
       vo(CFG.stages[stage].wrong,{pause:true});
       post('card_wrong',{stage:stage+1,word:o.word,category:CFG.stages[stage].cat});
@@ -373,24 +351,22 @@ function step(dt){
   if(x<finishX-300) earlyWarned=false;
   if(x>finishX-45){
     if(items.filter(o=>o.ok&&!o.done).length===0){
-      locked=true; finishTime=time; speed=0; keys={}; burst(finishX,220); burst(finishX+55,290); snd(1040,.3,.08);
+      locked=true; finishTime=time; speed=0; keys={}; burst(finishX,220); burst(finishX+55,290); sfx('stage');
       post('stage_complete',{stage:stage+1});
       const lastStage=(stage===CFG.stages.length-1);
       vo(VO('stage_done'),{cb:()=>{ if(lastStage) endGame(); else setTimeout(()=>{
         const n=stage+1, nx=CFG.stages[n], toMela=(n===CFG.stages.length-1);
         curtain('पड़ाव '+(n+1), nx?nx.cat:'', toMela, ()=>{ stage++; init(); });
       },350); }});
-    } else { x=finishX-45; speed=0; if(!earlyWarned){ earlyWarned=true; vo(VO('early')); } }
+    } else { x=finishX-45; speed=0; if(!earlyWarned){ earlyWarned=true; sfx('wrong'); vo(VO('early')); } }
   }
   cam+=(Math.max(0,Math.min(finishX-680,x-350))-cam)*.1*dt;
-  $('#fill').style.width=(100*Math.min(1,x/finishX))+'%';
 }
 function endGame(){
   done=true;
-  const n=CFG.stages.reduce((a,s)=>a+s.cards.filter(c=>c.ok).length,0);
-  $('#endStats').textContent=total+' / '+n+' कार्ड · '+CFG.stages.length+' / '+CFG.stages.length+' पड़ाव';
-  /* [HI02H11 port] no आगे: when the game is complete it moves on by itself once the final line ends,
-     with a hard cap so a clip that never ends cannot strand the child. Standalone keeps ↻ only. */
+  sfx('finish');
+  $('#endStats').textContent=total+' / '+cardTarget+' कार्ड · '+CFG.stages.length+' / '+CFG.stages.length+' पड़ाव';
+  // After the final line, the embedded game returns automatically to the lesson.
   setTimeout(()=>{ $('#end').style.display='grid';
     if(!EMBED){ vo(VO('final')); return; }
     $('#end .row').style.display='none';
@@ -398,32 +374,46 @@ function endGame(){
     vo(VO('final'),{cb:()=>setTimeout(go,700)}); setTimeout(go,9000); },1400);
 }
 
-/* ---------------------------------------------------------------- drawing  [clean platform look]
-   The river and fair retain their warm colors with simplified, low-detail distant backdrops so the
-   play lane reads clearly. Raised block platforms use the existing collision geometry; the ground,
-   hurdles, cards and Swiftee move 1:1. Distant layers repeat every 1280 px. */
+/* ---------------------------------------------------------------- drawing */
 const theme=()=>(CFG&&stage===CFG.stages.length-1)?'mela':'river';
-const PAR={sky:.04,far:.15,mid:.35,near:.6};
 const INK='#5b3a29';
-function R(x,y,w,h,r,col){g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function roundedRect(x,y,w,h,r){
+  g.beginPath();
+  const radius=Math.min(r,w/2,h/2);
+  if(radius===0){ g.rect(x,y,w,h); return; }
+  g.moveTo(x+radius,y);
+  g.arcTo(x+w,y,x+w,y+h,radius);
+  g.arcTo(x+w,y+h,x,y+h,radius);
+  g.arcTo(x,y+h,x,y,radius);
+  g.arcTo(x,y,x+w,y,radius);
+  g.closePath();
+}
+function R(x,y,w,h,r,col){g.fillStyle=col;roundedRect(x,y,w,h,r);g.fill()}
 function E(x,y,a,b,col){g.fillStyle=col;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()}
-function P(pts,col){g.fillStyle=col;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}
+function P(pts,col,stroke){
+  g.fillStyle=col;
+  g.beginPath();
+  pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));
+  g.closePath();
+  g.fill();
+  if(stroke){ g.strokeStyle=stroke; g.lineWidth=2.5; g.lineJoin='round'; g.stroke(); }
+}
 const FONT=()=>theme()==='river'?'700 %spx Kalam, "Nirmala UI", Mangal, sans-serif':'800 %spx "Nirmala UI", Mangal, sans-serif';
 function T(t,x,y,s,col='#173d59'){g.font=FONT().replace('%s',s);g.textAlign='center';g.fillStyle=col;g.fillText(t,x,y)}
-const PC={}; const PT=d=>PC[d]||(PC[d]=new Path2D(d));          /* cached SVG paths */
-function F(d,col,stroke,lw){ const p=PT(d); if(col){g.fillStyle=col;g.fill(p)} if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||2.5;g.lineJoin='round';g.lineCap='round';g.stroke(p)} }
-function RS(x,y,w,h,r,col,stroke,lw){g.beginPath();g.roundRect(x,y,w,h,r);if(col){g.fillStyle=col;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||2.5;g.lineJoin='round';g.stroke()}}
+function RS(x,y,w,h,r,col,stroke,lw){roundedRect(x,y,w,h,r);if(col){g.fillStyle=col;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||2.5;g.lineJoin='round';g.stroke()}}
 function line(x1,y1,x2,y2,col,lw){g.strokeStyle=col;g.lineWidth=lw;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
-/* draw fn once per 1280-wide tile that is on screen, scrolled by k·cam, with the tile's top at y0 */
-function tiles(k,y0,fn){ const off=-(((cam*k)%1280)+1280)%1280; for(let ox=off;ox<W;ox+=1280){ g.save(); g.translate(ox,y0); fn(ox); g.restore(); } }
+function drawBackdrop(image, fallback){
+  g.fillStyle=fallback;
+  g.fillRect(0,0,W,H);
+  if(!image.complete||!image.naturalWidth) return;
+  const pan=CALM?0:124;
+  const scale=Math.max((W+pan)/image.naturalWidth,H/image.naturalHeight);
+  const width=image.naturalWidth*scale, height=image.naturalHeight*scale;
+  // Bring the painted river or fair above the playable ground, which covers the lower canvas.
+  g.drawImage(image,-Math.min(pan,cam*.06),ground+80-height,width,height);
+}
 
 /* ============================================================ river: storybook riverside */
-function bgRiver(){
-  const sky=g.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#cfe9ed');sky.addColorStop(1,'#f2f0d9');g.fillStyle=sky;g.fillRect(0,0,W,H);
-  const sx=980-cam*PAR.sky;g.globalAlpha=.75;E(sx,132,54,54,'#f4c978');g.globalAlpha=1;
-  for(let i=0;i<3;i++){const q=((i*560-cam*.06-time*.006)%1700+1700)%1700-140,yy=115+(i%2)*42;g.globalAlpha=.7;E(q,yy,68,17,'#fff');E(q-22,yy-12,34,25,'#fff');E(q+20,yy-11,38,27,'#fff');g.globalAlpha=1}
-  tiles(PAR.far,365,()=>{F('M0 220 L0 155 Q250 90 520 145 Q850 205 1080 125 Q1190 95 1280 130 L1280 220Z','#c3dfc0');F('M0 220 Q280 170 600 205 Q930 230 1280 175 L1280 240 L0 240Z','#a9d0aa')});
-}
 function groundRiver(a,b){ const w=b-a; if(w<=0) return;
   RS(a,ground+30,w,H-ground,0,'#a98563',INK,2.5);
   RS(a,ground,w,30,0,'#c99a64',INK,2.5);
@@ -434,15 +424,16 @@ function pitRiver(p){ g.fillStyle='#7fbcc0'; g.fillRect(p.x,ground+6,p.w,H-groun
   g.globalAlpha=.9; for(let i=0;i<3;i++){ const yy=ground+30+i*26, o=Math.sin(time/500+i)*6; line(p.x+12+o+(i%2)*14,yy,p.x+12+o+(i%2)*14+Math.min(40,p.w-30),yy,'#dff3ef',3); } g.globalAlpha=1; }
 function hurdleRiver(l){ const y0=ground-52; RS(l.x,y0,l.w,52,6,'#d7a86c',INK,2.5);
   line(l.x+2,y0+17,l.x+l.w-2,y0+17,INK,2.5); line(l.x+2,y0+35,l.x+l.w-2,y0+35,INK,2.5); line(l.x+5,y0+4,l.x+l.w-5,y0+48,INK,2.5); }
-function platRiver(p){ const tp=ground-p.h; RS(p.x,tp+8,p.w,p.h-8,4,'#a98563',INK,2.5);
+function platRiver(p){ const tp=ground-p.h; RS(p.x,tp,p.w,p.h,4,'#a98563',INK,2.5);
   for(let i=p.x+24;i<p.x+p.w-10;i+=44){ g.fillStyle='#8b6a4b'; g.fillRect(i,tp+10,10,p.h-12); }
-  RS(p.x-6,tp-8,p.w+12,20,6,'#c99a64',INK,2.5); line(p.x+p.w*.35,tp-6,p.x+p.w*.35,tp+10,'#7d5636',2); line(p.x+p.w*.7,tp-6,p.x+p.w*.7,tp+10,'#7d5636',2); }
+  RS(p.x,tp,p.w,14,5,'#e0b171',INK,2.5); line(p.x+p.w*.35,tp+2,p.x+p.w*.35,tp+12,'#7d5636',2); line(p.x+p.w*.7,tp+2,p.x+p.w*.7,tp+12,'#7d5636',2); }
 function coinRiver(){ g.beginPath(); g.arc(0,0,16,0,7); g.fillStyle='#f0bd4f'; g.fill(); g.strokeStyle=INK; g.lineWidth=2.5; g.stroke();
   g.beginPath(); g.arc(0,0,8,0,7); g.strokeStyle='#a06d1c'; g.lineWidth=2; g.stroke(); }
-const TORN='M0 0 H146 V118 L132 126 L118 118 L104 127 L90 119 L76 127 L62 119 L48 127 L34 119 L18 127 L0 118Z';
+const TORN=[[0,0],[146,0],[146,118],[132,126],[118,118],[104,127],[90,119],
+            [76,127],[62,119],[48,127],[34,119],[18,127],[0,118]];
 function cardRiver(o,sx,yy){ g.save(); g.translate(sx,yy+62); g.rotate(Math.sin(time/700+o.x)*.035); g.translate(-73,-62);
-  g.globalAlpha=.25; g.save(); g.translate(4,6); F(TORN,INK); g.restore(); g.globalAlpha=1;
-  F(TORN,'#fffaf0',INK,2.5); RS(12,8,122,72,6,'#e3efe6','#8a6248',1.5);
+  g.globalAlpha=.25; g.save(); g.translate(4,6); P(TORN,INK); g.restore(); g.globalAlpha=1;
+  P(TORN,'#fffaf0',INK); RS(12,8,122,72,6,'#e3efe6','#8a6248',1.5);
   pic(o,73,10,89,67); T(o.word,73,108,30,'#3a2418'); g.restore(); }
 function flagRiver(gx,fy,open){ RS(gx-40,ground-15,80,15,5,'#c99a64',INK,2.5); RS(gx-5,205,10,ground-205,4,'#8b6a4b',INK,2);
   g.beginPath(); g.arc(gx,201,12,0,7); g.fillStyle=open?'#7fbf7a':'#f3b65a'; g.fill(); g.strokeStyle=INK; g.lineWidth=2.5; g.stroke();
@@ -451,12 +442,6 @@ function flagRiver(gx,fy,open){ RS(gx-40,ground-15,80,15,5,'#c99a64',INK,2.5); R
   g.fillStyle=(finishTime||open)?'#9ed39a':'#f3b65a'; g.fill(); g.strokeStyle=INK; g.lineWidth=2.5; g.stroke(); T('★',gx+48,fy+46,34,'#fffaf0'); }
 
 /* ============================================================ mela: sunset fair */
-function bgMela(){
-  const sky=g.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#8f79b4');sky.addColorStop(.55,'#ed9b8b');sky.addColorStop(1,'#ffd28e');g.fillStyle=sky;g.fillRect(0,0,W,H);
-  const sx=930-cam*PAR.sky;g.globalAlpha=.65;E(sx,408,94,94,'#ffd78b');g.globalAlpha=1;
-  tiles(PAR.far,235,()=>{F('M0 340 L0 270 Q260 210 520 275 Q850 330 1080 245 Q1190 220 1280 258 L1280 365 L0 365Z','#a76583')});
-  for(let i=0;i<5;i++){const x=((i*280-cam*PAR.mid)%1400+1400)%1400;g.globalAlpha=.65+.35*Math.abs(Math.sin(time/850+i));E(x,118+(i%2)*32,2.5,2.5,'#fff0c4')}g.globalAlpha=1;
-}
 function groundMela(a,b){ const w=b-a; if(w<=0) return;
   g.fillStyle='#b5553c'; g.fillRect(a,ground,w,H-ground); R(a,ground-7,w,16,4,'#d9774f');
   g.strokeStyle='#8c3b2b'; g.lineWidth=3; g.beginPath();
@@ -465,12 +450,9 @@ function groundMela(a,b){ const w=b-a; if(w<=0) return;
   g.stroke(); }
 function pitMela(p){ g.fillStyle='#3a6f9a'; g.fillRect(p.x,ground+6,p.w,H-ground);
   g.globalAlpha=.7; for(let i=0;i<3;i++){ const yy=ground+28+i*30, o=Math.sin(time/500+i)*6; line(p.x+14+o+(i%2)*12,yy,p.x+14+o+(i%2)*12+Math.min(40,p.w-30),yy,'#ffd98c',4); } g.globalAlpha=1; }
-function hurdleMela(l){ R(l.x,ground-52,l.w,52,18,'#5e3426'); R(l.x+3,ground-52,l.w-9,44,15,'#8a4f33'); E(l.x+l.w-13,ground-26,16,24,'#d99a63'); E(l.x+l.w-13,ground-26,9,15,'#a8693f'); }
-function platMela(p){ const tp=ground-p.h; R(p.x,tp,p.w,p.h,8,'#8c3b2b'); R(p.x-4,tp-8,p.w+8,14,6,'#d9774f');
+function hurdleMela(l){ R(l.x,ground-52,l.w,52,18,'#5e3426'); R(l.x+3,ground-52,l.w-9,44,15,'#8a4f33'); E(l.x+l.w-15,ground-26,14,24,'#d99a63'); E(l.x+l.w-13,ground-26,9,15,'#a8693f'); }
+function platMela(p){ const tp=ground-p.h; R(p.x,tp,p.w,p.h,8,'#8c3b2b'); R(p.x,tp,p.w,12,5,'#eea16b');
   for(let i=p.x+12;i<p.x+p.w-6;i+=22){ g.globalAlpha=.6+.4*Math.abs(Math.sin(time/400+i)); E(i,tp+14,4,4,'#ffd166'); } g.globalAlpha=1; }
-function coinMela(){ g.globalAlpha=.3; E(0,-8,18,18,'#ffd27a'); g.globalAlpha=1;
-  F('M-16 2 Q0 18 16 2Z','#b5553c','#5a2018',1.5);
-  const f=1+Math.sin(time/90)*.12; g.save(); g.scale(1,f); F('M0 0 Q-7 -10 0 -22 Q7 -10 0 0Z','#ffcf3f'); g.restore(); }
 function cardMela(o,sx,yy){ g.save(); g.shadowColor='#ffd27acc'; g.shadowBlur=26; R(sx-73,yy,146,125,20,'#ffffff'); g.restore();
   R(sx-73,yy,146,125,20,'#ffffff'); R(sx-63,yy+8,126,74,12,'#fff1e0'); pic(o,sx,yy+9,89,67); T(o.word,sx,yy+110,30,'#4a2a5e'); }
 function flagMela(gx,fy,open){ R(gx-40,ground-15,80,15,5,'#d9774f'); R(gx-5,205,10,ground-205,5,'#ffd58a');
@@ -480,23 +462,44 @@ function flagMela(gx,fy,open){ R(gx-40,ground-15,80,15,5,'#d9774f'); R(gx-5,205,
   g.fillStyle=(finishTime||open)?'#61c67c':'#ff9f1c'; g.fill(); T('★',gx+48,fy+46,34,'#fff'); }
 
 /* ============================================================ shared: Swiftee, pictures, the frame */
-function bird(x,y){g.save();g.translate(x,y);g.scale(face*SQ.sx,SQ.sy);let walk=Math.abs(speed)>.5&&grace>0?Math.sin(time/75)*9:0;g.translate(0,grace>0?-Math.abs(walk)*.35:0);g.rotate(grace>0?speed*.009:-.07);E(-13+walk,-4,13,6,'#e99b36');E(14-walk,-4,13,6,'#e99b36');E(0,-37,28,30,'#e4a62c');E(2,-40,27,28,'#ffca46');R(-27,-52,53,9,4,'#e3a430');E(-23,-33,12,18,'#fff6dc');E(0,-76,31,30,'#fdf9e9');P([[-13,-99],[-7,-116],[6,-101],[11,-111],[18,-99]],'#fdf9e9');E(5,-78,10,13,'#c6e8ef');E(-13,-63,6,3,'#f0b9a4');E(7,-78,7,10,'#1c465c');E(9,-82,2.5,3,'white');E(-16,-77,8,11,'#c6e8ef');E(-15,-77,5,8,'#1c465c');E(-14,-80,2,2,'white');P([[12,-68],[39,-61],[15,-52]],'#ee9b27');E(12,-63,4,2,'#cf761e');g.strokeStyle='#946031';g.lineWidth=7;g.beginPath();g.moveTo(-19,-54);g.lineTo(20,-15);g.stroke();R(9,-36,25,25,7,'#a9733c');R(11,-36,22,8,3,'#d7a15b');E(23,-25,3,3,'#f4d388');g.restore()}
+const RUN_FRAMES=[1,2,3,4,5,3];
+function bird(x,y){
+  if(!art.swifty.complete||!art.swifty.naturalWidth){ fallbackBird(x,y); return; }
+  let pose=0;
+  if(airT>0) pose=v<-.5?6:7;
+  else if(Math.abs(speed)>.5) pose=RUN_FRAMES[Math.floor(time/78)%RUN_FRAMES.length];
+  const fw=88, fh=112;
+  g.save();
+  g.translate(x,y);
+  g.scale(face*Math.min(1.05,SQ.sx),SQ.sy);
+  g.drawImage(art.swifty,(pose%4)*fw,Math.floor(pose/4)*fh,fw,fh,-fw/2,1-fh,fw,fh);
+  g.restore();
+}
+function fallbackBird(x,y){g.save();g.translate(x,y);g.scale(face*SQ.sx,SQ.sy);let walk=Math.abs(speed)>.5&&grace>0?Math.sin(time/75)*9:0;g.translate(0,grace>0?-Math.abs(walk)*.35:0);g.rotate(grace>0?speed*.009:-.07);E(-13+walk,-4,13,6,'#e99b36');E(14-walk,-4,13,6,'#e99b36');E(0,-37,28,30,'#e4a62c');E(2,-40,27,28,'#ffca46');R(-27,-52,53,9,4,'#e3a430');E(-23,-33,12,18,'#fff6dc');E(0,-76,31,30,'#fdf9e9');P([[-13,-99],[-7,-116],[6,-101],[11,-111],[18,-99]],'#fdf9e9');E(5,-78,10,13,'#c6e8ef');E(-13,-63,6,3,'#f0b9a4');E(7,-78,7,10,'#1c465c');E(9,-82,2.5,3,'white');E(-16,-77,8,11,'#c6e8ef');E(-15,-77,5,8,'#1c465c');E(-14,-80,2,2,'white');P([[12,-68],[39,-61],[15,-52]],'#ee9b27');E(12,-63,4,2,'#cf761e');g.strokeStyle='#946031';g.lineWidth=7;g.beginPath();g.moveTo(-19,-54);g.lineTo(20,-15);g.stroke();R(9,-36,25,25,7,'#a9733c');R(11,-36,22,8,3,'#d7a15b');E(23,-25,3,3,'#f4d388');g.restore()}
 function pic(o,cx,top,mw,mh){const im=imgs[o.img];if(im&&im.complete&&im.naturalWidth){const sc=Math.min(mw/im.width,mh/im.height);g.drawImage(im,cx-im.width*sc/2,top+(mh-im.height*sc)/2,im.width*sc,im.height*sc)}else T(o.emoji||'❓',cx,top+mh-8,mh*.8)}
 function render(){
   const river=theme()==='river';
-  if(river) bgRiver(); else bgMela();
+  if(river) drawBackdrop(art.river,'#cfe9ed');
+  else drawBackdrop(art.mela,'#b28caa');
   g.save(); g.translate(-cam,0);
   /* ground in segments between the gaps; water in every gap */
   const ps=pits.slice().sort((a,b)=>a.x-b.x); let a=-200;
   for(const p of ps) river?pitRiver(p):pitMela(p);
   for(const p of ps){ river?groundRiver(a,p.x):groundMela(a,p.x); a=p.x+p.w; } river?groundRiver(a,finishX+900):groundMela(a,finishX+900);
+  // The category is a sign beside the course, so it is visible even when audio is muted.
+  RS(118,ground-166,10,114,3,'#a67447',INK,2);
+  RS(68,ground-200,110,56,12,'#fff5cc',INK,2.5);
+  T(CFG.stages[stage].cat,123,ground-164,27,'#4c3026');
   for(const l of logs) river?hurdleRiver(l):hurdleMela(l);
   for(const p of plats) river?platRiver(p):platMela(p);
   for(const o of coinList){
     const pop=o.pop&&o.pop.a>0.01?o.pop:null; if(o.done&&!pop) continue;
     g.save(); g.translate(o.x,o.y+Math.sin(time/260+o.x)*2+(pop?pop.dy:0));
-    if(pop){ g.globalAlpha=pop.a; g.scale(pop.s,pop.s); } else if(river) g.scale(.72+.28*Math.abs(Math.sin(time/180+o.x)),1);
-    river?coinRiver():coinMela(); g.restore(); }
+    if(pop){ g.globalAlpha=pop.a; g.scale(pop.s,pop.s); }
+    else if(!CALM) g.scale(.56+.44*Math.abs(Math.cos(time/220+o.x*.022)),1);
+    if(art.coin.complete&&art.coin.naturalWidth) g.drawImage(art.coin,-21,-21,42,42);
+    else coinRiver();
+    g.restore(); }
   for(const o of items){
     if(o.done){E(o.x,425,27,6,river?'#5b3a2922':'#ffd27a55');continue}
     let yy=o.yy+Math.sin(time/450+o.x)*4, sx=o.x+(o.dx||0)+(time<o.shake?Math.sin(time/22)*7:0);
@@ -508,25 +511,28 @@ function render(){
   const gx=finishX, open=count>=3, fy=finishTime?210+Math.min(1,(time-finishTime)/1100)*205:210;
   river?flagRiver(gx,fy,open):flagMela(gx,fy,open);
   if(stage===CFG.stages.length-1){let cx=gx+105;if(!river){g.globalAlpha=.3+.15*Math.sin(time/400);E(cx,ground-45,80,60,'#ffd27a');g.globalAlpha=1}R(cx-47,ground-55,94,55,9,'#8a4c2c');R(cx-47,ground-80,94,38,12,'#c67b35');R(cx-47,ground-53,94,9,3,'#ffcf60');R(cx-35,ground-76,8,76,3,'#eab64f');R(cx+27,ground-76,8,76,3,'#eab64f');R(cx-10,ground-58,20,24,4,'#ffda72');if(finishTime){R(cx-47,ground-80,94,38,12,'#f6cd67');R(cx-47,ground-105,94,24,9,'#a86a35');E(cx,ground-83,35,20,'#ffeb8c');T('✦',cx,ground-80,40,'#fff')}}
-  E(x,(platAt(x)?ground-platAt(x).h:ground)+3,Math.max(12,29-(ground-y)*.055),6,river?'#5b3a2944':'#2a0e0855'); bird(x,y);
+  const shadow=surfaceBelow(x,y);
+  if(Number.isFinite(shadow)) E(x,shadow+3,Math.max(12,29-(shadow-y)*.055),6,river?'#5b3a2944':'#2a0e0855');
+  bird(x,y);
   for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.25;p.life--;g.globalAlpha=Math.max(0,p.life/45);E(p.x,p.y,4,4,p.col)}
   g.globalAlpha=1; particles=particles.filter(p=>p.life>0);
   g.restore();
-  /* a collected card flies up to the counter (GSAP eases k; without it, a fixed 40-frame flight) */
-  for(const f of flyers){ if(!FX) f.t+=1; const k=FX?f.k:Math.min(1,f.t/40), ex=300, ey=40, fx=f.sx+(ex-f.sx)*k, fy2=f.sy+(ey-f.sy)*k-Math.sin(k*Math.PI)*60, s=1-.55*k;
-    g.save(); g.translate(fx,fy2); g.scale(s,s); g.rotate(Math.sin(k*Math.PI)*.15);
-    if(river){ RS(-60,0,120,100,10,'#fffaf0',INK,2.5); } else R(-60,0,120,100,16,'#fffefd');
-    pic(f,0,6,70,52); T(f.word,0,88,24,river?'#3a2418':'#4a2a5e'); g.restore(); }
-  flyers=flyers.filter(f=>FX?f.t<99:f.t<40);
 }
 function loop(t){ time=t; let dt=Math.min(2,(t-last)/16.67||1); last=t; if(CFG){ for(let i=0,n=Math.ceil(dt);i<n;i++) step(dt/n); render(); } requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 
-/* START-UP LAST. boot() runs init(), which uses stage/items/etc. declared further up with let; asking the
-   lesson before those lines ran threw 'Cannot access stage before initialization' and stopped the
-   whole script, so ▶ stayed disabled. */
+// Give the containing lesson first choice of the card. The built-in copy also works in a
+// local-file preview, where both direct frame access and fetching card.json can be blocked.
 if(EMBED){
-  fromParent(); post('ready');
-  let tries=0; const ask=setInterval(()=>{ if(CFG||++tries>25){ clearInterval(ask); return; } fromParent(); if(!CFG) post('ready'); if(tries===5&&!CFG) loadCard(); if(tries===8&&!CFG) boot(EMBEDDED_CFG); },400);
-} else { loadCard(); setTimeout(()=>{ if(!CFG) boot(EMBEDDED_CFG); },1500); }
+  fromParent();
+  if(!CFG){
+    post('ready');
+    setTimeout(()=>boot(EMBEDDED_CFG),500);
+  }
+} else if(location.protocol==='file:'){
+  boot(EMBEDDED_CFG);
+} else {
+  loadCard();
+  setTimeout(()=>boot(EMBEDDED_CFG),500);
+}
 </script>

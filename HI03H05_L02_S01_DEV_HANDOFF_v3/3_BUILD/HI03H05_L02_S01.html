@@ -3893,22 +3893,31 @@ html.no-anim .bal-say.show{ animation:none; opacity:1; transform:translateX(-50%
 /* --- the rope --- */
 .rp-rope{ position:relative; width:100%; height:80px; flex:0 0 auto; }
 .rp-svg{ position:absolute; left:0; top:0; width:100%; height:80px; overflow:visible; }
-.rp-guide{ fill:none; stroke:#E7D3A6; stroke-width:5; stroke-dasharray:2 12; stroke-linecap:round; opacity:.9; }
-.rp-line{ fill:none; stroke:#C08A3E; stroke-width:6; stroke-linecap:round; stroke-dasharray:1000;
-  stroke-dashoffset:0; transition:stroke-dashoffset .55s ease; filter:drop-shadow(0 2px 1px rgba(110,70,20,.25)); }
+.rp-line{ fill:none; stroke:white; stroke-width:16; stroke-dasharray:1000;
+  stroke-dashoffset:0; transition:stroke-dashoffset .55s ease; }
 .rp-rope.rp-seq-hidden-line .rp-line{ stroke-dashoffset:1000 !important; }
-.rp-knot{ position:absolute; top:5px; width:18px; height:18px; border-radius:50%; background:#A8732E;
-  box-shadow:inset -2px -3px 0 rgba(0,0,0,.18); }
-.rp-knot-l{ left:-6px; } .rp-knot-r{ right:-6px; }
+.rp-strands{ fill:none; stroke-linecap:round; filter:drop-shadow(0 3px 2px #70431445); }
+.rp-rope-edge{ stroke:#9C612B; stroke-width:10; }
+.rp-rope-fibre{ stroke:#DEA858; stroke-width:7; transform:translateY(-.7px); }
+.rp-rope-twist{ stroke:#FFE0A2; stroke-width:2.25; stroke-dasharray:4 8; opacity:.78; transform:translateY(-1.8px); }
+.rp-rope-shine{ fill:none; stroke:#FFF0BC; stroke-width:2; stroke-linecap:round; opacity:.35;
+  transform:translateY(-2px); }
+.rp-knot{ position:absolute; top:3px; width:22px; height:22px; border-radius:50%;
+  background:radial-gradient(circle at 32% 25%,#F3C579,#C38A42 52%,#875023 100%);
+  border:1px solid #9D632F; box-shadow:inset 0 1px 1px #FFE2A590,0 2px 3px #70431445; }
+.rp-knot-l{ left:-11px; } .rp-knot-r{ right:-11px; }
 .rp-ropelabel{ position:absolute; left:50%; top:-46px; transform:translateX(-50%); padding:4px 22px;
   border-radius:999px; background:#FFF4D6; border:3px solid #E7B95A; font-family:var(--font-hi);
   font-size:26px; font-weight:800; color:#7A4E0E; white-space:nowrap; }
 .rp-slot{ position:absolute; width:0; display:flex; flex-direction:column; align-items:center; }
-.rp-clip{ position:relative; z-index:3; width:20px; height:34px; border-radius:6px; margin-top:-8px;
-  background:linear-gradient(90deg,#D9A35A 0 46%,#B9833C 46% 54%,#D9A35A 54%);
-  box-shadow:0 2px 3px rgba(90,55,15,.35); flex:0 0 auto; }
-.rp-clip i{ position:absolute; left:50%; top:9px; width:8px; height:8px; margin-left:-4px; border-radius:50%;
-  background:#8C5A1E; }
+.rp-clip{ position:relative; z-index:3; width:24px; height:34px; border-radius:7px; margin-top:-8px;
+  background:linear-gradient(110deg,#FFE1A3 0%,#E6AD62 41%,#C98A44 100%);
+  border:1px solid #B97937; box-shadow:inset 0 1px 1px #FFF0CA, inset 0 -3px 0 #9F632D38, 0 3px 5px #70431450; flex:0 0 auto; }
+.rp-clip::before{ content:""; position:absolute; left:calc(50% - 1px); top:2px; bottom:2px; width:2px;
+  border-radius:2px; background:#9F602E66; box-shadow:1px 0 #FFF1C65C; }
+.rp-clip i{ position:absolute; left:50%; top:8px; width:10px; height:10px; margin-left:-5px; border-radius:50%;
+  background:radial-gradient(circle at 32% 25%,#F7D892,#AA7339 55%,#7D4B22);
+  border:1px solid #98602F; box-shadow:0 1px 1px #FFF0CA77; }
 .rp-cliplabel{ position:absolute; top:-44px; padding:2px 16px; border-radius:999px; white-space:nowrap;
   background:#FFF4D6; border:3px solid #E7B95A; font-family:var(--font-hi); font-size:24px; font-weight:800; color:#7A4E0E; }
 .rp-hang{ position:relative; margin-top:-10px; display:flex; justify-content:center; gap:10px; }
@@ -3958,7 +3967,7 @@ html.no-anim .bal-say.show{ animation:none; opacity:1; transform:translateX(-50%
 /* --- WORD_HUNT (Pages 3, 4, 7, 10) --- */
 .wh-stage{ position:relative; width:100%; display:flex; flex-direction:column; align-items:center; gap:10px; }
 .wh-stage .rp-hunt{ width:min(940px,96%); height:150px; margin-top:4px; }
-.wh-rcard{ padding:4px 14px 6px; border-radius:14px; }
+.wh-rcard{ padding:10px 14px 6px; border-radius:14px; }
 .wh-rcard .rp-word{ font-size:27px; }
 .wh-rcard .rp-cat{ font-size:16px; }
 .rp-n5 .rp-ghost-on:not(.rp-full) .rp-hang::before{ width:112px; }
@@ -3997,6 +4006,10 @@ html.no-anim .bal-say.show{ animation:none; opacity:1; transform:translateX(-50%
 .stage.tut .wh-cat{ font-size:16px; }
 .stage.tut .wh-simg{ width:176px; height:176px; }
 .wh-multi .wh-simg{ width:250px; height:250px; }
+.wh-side .wh-body{ flex-direction:row; justify-content:center; align-items:center; gap:24px; }
+.wh-side.wh-single .wh-simg{ width:240px; height:240px; }
+.stage:not(.no-head):not(.tut) .wh-stage .rp-hunt{ height:122px; margin-top:0; }
+.stage:not(.no-head):not(.tut) .wh-multi .wh-simg{ width:230px; height:230px; }
 
 /* --- ROPE_TAP (Pages 5, 6) --- */
 .rt-stage{ width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; }
@@ -4060,8 +4073,12 @@ html.no-anim .bal-say.show{ animation:none; opacity:1; transform:translateX(-50%
 
 /* --- PLATFORM_GAME (round 3) --- */
 .pg-box{ position:absolute; inset:0; z-index:70; background:#153d46; }
-.pg-frame{ width:100%; height:100%; border:0; display:block; animation:gameSessionArrive .38s ease-out both; }
-@keyframes gameSessionArrive{from{opacity:0}to{opacity:1}}
+.pg-frame{ width:100%; height:100%; border:0; display:block; }
+.pg-retry{ position:absolute; inset:0; display:grid; place-content:center; gap:12px; text-align:center;
+  color:#fff; background:#153d46; font:700 26px var(--font-hi); }
+.pg-retry[hidden]{ display:none; }
+.pg-retry button{ justify-self:center; padding:8px 24px; border:0; border-radius:999px;
+  background:#ffca45; color:#123e8c; font:inherit; cursor:pointer; }
 .stage.game-on .mascot-wrap, .stage.game-on .header-row, .stage.game-on .nav-btn{ display:none !important; }
 
 .sc-opt.sc-tap{ cursor:pointer; }
@@ -5064,7 +5081,7 @@ html.no-anim .bal-say.show{ animation:none; opacity:1; transform:translateX(-50%
           }
         ],
         "after": [],
-        "no_heading": true,
+        "no_heading": false,
         "scene_img": "scn_bandar_baag",
         "scene_emoji": "🐒",
         "gate_before": true
@@ -5200,7 +5217,7 @@ html.no-anim .bal-say.show{ animation:none; opacity:1; transform:translateX(-50%
           }
         ],
         "hint3_hand": true,
-        "no_heading": true,
+        "no_heading": false,
         "scene_img": "scn_raju_khet",
         "scene_emoji": "🐄"
       }
@@ -5283,7 +5300,7 @@ html.no-anim .bal-say.show{ animation:none; opacity:1; transform:translateX(-50%
       },
       "data": {
         "hint3_hand": true,
-        "no_heading": true,
+        "no_heading": false,
         "clips": [
           {
             "key": "vyakti",
@@ -5461,7 +5478,7 @@ html.no-anim .bal-say.show{ animation:none; opacity:1; transform:translateX(-50%
           }
         ],
         "hint3_hand": true,
-        "no_heading": true,
+        "no_heading": false,
         "scene_img": "scn_seema_billi",
         "scene_emoji": "🐈"
       }
@@ -16193,15 +16210,24 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
   /* A quadratic rope across the box: y(t) = top + 4·sag·t(1−t), x(t) = t (linear for a symmetric
      control point), so a clip at x sits exactly on the drawn line. */
   const ROPE_TOP = 14;
+  const ROPE_CLIP_MARKUP = '<span class="rp-clip" aria-hidden="true"><i></i></span>';
   const ropeY = (t, sag)=> ROPE_TOP + 4 * sag * t * (1 - t);
+  let ropeMaskCount = 0;
   function buildRope(host, opts){
     const n = opts.n || 0, sag = (opts.sag != null) ? opts.sag : 22;
     const xs = opts.xs || Array.from({ length: n }, (_, i) => (i + 0.5) / n);
     const el = document.createElement("div");
     el.className = "rp-rope" + (opts.cls ? " " + opts.cls : "");
     const d = "M0 " + ROPE_TOP + " Q500 " + (ROPE_TOP + 2 * sag) + " 1000 " + ROPE_TOP;
+    const mask = "rp-draw-" + (++ropeMaskCount);
+    // The rope stays visible on every screen. Word hunts reveal its highlight as cards are found.
     el.innerHTML = '<svg class="rp-svg" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path class="rp-guide" d="' + d + '"/><path class="rp-line" pathLength="1000" d="' + d + '"/></svg>' +
+      '<defs><mask id="' + mask + '" maskUnits="userSpaceOnUse" x="-14" y="-14" width="1028" height="108">' +
+      '<path class="rp-line" pathLength="1000" d="' + d + '"/></mask></defs>' +
+      '<g class="rp-strands">' +
+      '<path class="rp-rope-edge" d="' + d + '"/><path class="rp-rope-fibre" d="' + d + '"/>' +
+      '<path class="rp-rope-twist" d="' + d + '"/></g>' +
+      '<g mask="url(#' + mask + ')"><path class="rp-rope-shine" d="' + d + '"/></g></svg>' +
       '<span class="rp-knot rp-knot-l"></span><span class="rp-knot rp-knot-r"></span>';
     if(opts.label){
       const lb = document.createElement("div");
@@ -16216,14 +16242,13 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
       s.style.top = (ropeY(x, sag) - 10) + "px";
       s.innerHTML = (opts.clipLabels && opts.clipLabels[i]
                       ? '<span class="rp-cliplabel"><span class="ink-glyph">' + opts.clipLabels[i] + "</span></span>" : "") +
-                    '<span class="rp-clip" aria-hidden="true"><i></i></span>' +
-                    '<div class="rp-hang"></div>';
+                    ROPE_CLIP_MARKUP + '<div class="rp-hang"></div>';
       el.appendChild(s);
       return { el: s, hang: s.querySelector(".rp-hang"), x: x };
     });
     host.appendChild(el);
     const line = el.querySelector(".rp-line");
-    /* how much of the rope is DRAWN (0..1) — hunts grow it clip by clip; others draw it in full */
+    /* Word hunts move the rope's highlight forward one clip at a time. */
     function setProgress(f){ line.style.strokeDashoffset = String(Math.round(1000 * (1 - Math.max(0, Math.min(1, f))))); }
     setProgress(opts.progress != null ? opts.progress : 1);
     return { el, slots, xs, sag, setProgress, line };
@@ -16305,7 +16330,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
         f.style.setProperty("--fx", (fin[i] * 100) + "%");  f.style.setProperty("--fy", (ropeY(fin[i], SAG) - 10) + "px");
         f.style.setProperty("--wx", (work[i] * 100) + "%"); f.style.setProperty("--wy", (ropeY(work[i], SAG) - 10) + "px");
         f.style.setProperty("--ox", (FOCUS * 100) + "%");   f.style.setProperty("--oy", (ropeY(FOCUS, SAG) - 10) + "px");
-        f.innerHTML = '<span class="rp-clip" aria-hidden="true"><i></i></span>';
+        f.innerHTML = ROPE_CLIP_MARKUP;
         const card = ropeCard({ word: c.word, img: c.img, emoji: c.emoji, cat: c.cat, cls: "nm-card" });
         f.appendChild(card);
         rope.el.appendChild(f);
@@ -16361,7 +16386,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
   /* ================================================================ WORD_HUNT (rope) */
   /* Pages 3, 4, 7, 10. The collection rope is at the TOP with one empty clip per naming word;
      the sentence/story sits below it and the picture under the sentence (or beside a multi-line
-     story). The rope is drawn clip by clip as words are found; a COPY of each found word flies up
+     story). The rope lights up clip by clip as words are found; a COPY of each found word flies up
      and hangs on the next clip — the word itself stays in the sentence, highlighted.
 
        data: { tokens:[{w, t?, cat?, audio?, why?, reveal?} | {br:true}], scene_img?, scene_emoji?,
@@ -16375,7 +16400,10 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
       const d = slide.data, a = slide.audio || {};
       const lines = d.tokens.filter(t => t.br).length + 1;
       const wrap = document.createElement("div");
-      wrap.className = "wh-stage" + (lines > 1 ? " wh-multi" : " wh-single");
+      /* with the instruction heading on there is no room for the picture under the sentence:
+         put it to the LEFT of the sentence (the Page 9 layout) */
+      const side = lines > 1 || !d.no_heading;
+      wrap.className = "wh-stage" + (lines > 1 ? " wh-multi" : " wh-single") + (side ? " wh-side" : "");
       host.appendChild(wrap);
       const targets = d.tokens.map((t, i) => (t.t ? i : -1)).filter(i => i >= 0);
       const nT = targets.length;
@@ -16406,7 +16434,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
         scene.className = "wh-scene";
         scene.innerHTML = imgOrEmoji(d.scene_img, d.scene_emoji, "wh-simg", "wh-semoji");
       }
-      if(lines > 1 && scene){ body.appendChild(scene); body.appendChild(card); }
+      if(side && scene){ body.appendChild(scene); body.appendChild(card); }
       else { body.appendChild(card); if(scene) body.appendChild(scene); }
 
       state.ownsAudio = true;
@@ -16836,7 +16864,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
   /* After «अब आपकी बारी!»: the run-and-jump game (Game.html) fills the whole stage in an iframe.
      The lesson card is the single source of its words, pictures and VO: when the game says
      "ready" it gets slide.data by postMessage. The game reports its events (correct/wrong cards,
-     falls, stages) as SwiftPAL signals; «आगे» inside the game sends "complete", which completes
+     falls, stages) as SwiftPAL signals; after the final voice-over the game sends "complete", which completes
      this slide and opens the celebration. */
   SlideModules.PLATFORM_GAME = {
     mount(host, slide){
@@ -16857,16 +16885,30 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
       fr.className = "pg-frame";
       fr.title = "खेल";
       fr.setAttribute("allow", "autoplay");
-      fr.src = d.src + "?embed=1";
-      box.appendChild(fr);
-      st.appendChild(box);
+      const retry = document.createElement("div");
+      retry.className = "pg-retry";
+      retry.hidden = true;
+      retry.innerHTML = '<span role="status">खेल लोड नहीं हो सका।</span><button type="button">फिर से कोशिश करें</button>';
+      let loadTimer;
+      const openGame = ()=>{
+        retry.hidden = true;
+        fr.src = d.src || "Game.html";
+        clearTimeout(loadTimer);
+        loadTimer = setTimeout(()=>{ if(box.isConnected) retry.hidden = false; }, 6500);
+      };
+      retry.querySelector("button").onclick = openGame;
       /* the game can also read this directly (same origin) if a postMessage goes missing */
       window.__pgConfig = d;
       const send = ()=>{ try { fr.contentWindow.postMessage({ type: "swiftpal-game-config", config: d }, "*"); } catch(e){} };
       window.__pgMsg = (e)=>{
         const m = e.data;
-        if(!m || m.type !== "swiftpal-game" || state.idx !== mine) return;
+        if(e.source !== fr.contentWindow || !m || m.type !== "swiftpal-game" || state.idx !== mine) return;
         if(m.event === "ready"){ send(); return; }
+        if(m.event === "started"){
+          clearTimeout(loadTimer);
+          retry.hidden = true;
+          fr.focus();
+        }
         const p = Object.assign({ slide_id: slide.id, phase: slide.phase }, m); delete p.type;
         SwiftPAL.emit("game_" + m.event, p);
         if(m.event === "complete"){
@@ -16877,8 +16919,10 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
         }
       };
       window.addEventListener("message", window.__pgMsg);
-      /* resend a few times after load: the game ignores repeats once it has booted */
-      fr.addEventListener("load", ()=>{ send(); [300, 900, 2000].forEach(t => setTimeout(()=>{ if(state.idx === mine) send(); }, t)); });
+      fr.addEventListener("load", send);
+      openGame();
+      box.append(fr, retry);
+      st.appendChild(box);
     }
   };
 
@@ -16903,7 +16947,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
       f.style.left = (x * 100) + "%";
       f.style.top = (ropeY(x, 16) - 10) + "px";
       f.style.animationDelay = (0.35 + i * 0.65) + "s";
-      f.innerHTML = '<span class="rp-clip" aria-hidden="true"><i></i></span>';
+      f.innerHTML = ROPE_CLIP_MARKUP;
       f.appendChild(ropeCard({ word: c.word, img: c.img, emoji: c.emoji, cls: "lr-card" }));
       rope.el.appendChild(f);
     });

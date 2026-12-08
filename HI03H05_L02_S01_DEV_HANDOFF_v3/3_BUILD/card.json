@@ -884,7 +884,7 @@
           }
         ],
         "after": [],
-        "no_heading": true,
+        "no_heading": false,
         "scene_img": "scn_bandar_baag",
         "scene_emoji": "🐒",
         "gate_before": true
@@ -1020,7 +1020,7 @@
           }
         ],
         "hint3_hand": true,
-        "no_heading": true,
+        "no_heading": false,
         "scene_img": "scn_raju_khet",
         "scene_emoji": "🐄"
       }
@@ -1103,7 +1103,7 @@
       },
       "data": {
         "hint3_hand": true,
-        "no_heading": true,
+        "no_heading": false,
         "clips": [
           {
             "key": "vyakti",
@@ -1281,7 +1281,7 @@
           }
         ],
         "hint3_hand": true,
-        "no_heading": true,
+        "no_heading": false,
         "scene_img": "scn_seema_billi",
         "scene_emoji": "🐈"
       }
