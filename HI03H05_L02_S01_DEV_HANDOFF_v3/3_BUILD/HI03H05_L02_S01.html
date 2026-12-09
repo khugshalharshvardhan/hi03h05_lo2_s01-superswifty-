@@ -3921,8 +3921,10 @@ html.no-anim .bal-say.show{ animation:none; opacity:1; transform:translateX(-50%
 .rp-cliplabel{ position:absolute; top:-44px; padding:2px 16px; border-radius:999px; white-space:nowrap;
   background:#FFF4D6; border:3px solid #E7B95A; font-family:var(--font-hi); font-size:24px; font-weight:800; color:#7A4E0E; }
 .rp-hang{ position:relative; margin-top:-10px; display:flex; justify-content:center; gap:10px; }
-.rp-ghost-on:not(.rp-full) .rp-hang::before{ content:""; display:block; width:132px; height:70px; border-radius:16px;
-  border:3px dashed #D9C9A4; background:rgba(255,255,255,.5); }
+.rp-ghost-on:not(.rp-full) .rp-hang::before, .rp-seq-hidden-slot .rp-hang::before{
+  content:""; display:block; width:132px; height:70px; border-radius:16px;
+  border:3px dashed #D9C9A4; background:rgba(255,255,255,.5); pointer-events:none; }
+.rp-seq-hidden-slot .rp-hang::before{ position:absolute; top:0; left:50%; transform:translateX(-50%); }
 
 /* --- cards --- */
 .rp-card{ position:relative; display:flex; flex-direction:column; align-items:center; gap:4px;
@@ -4031,6 +4033,13 @@ html.no-anim .bal-say.show{ animation:none; opacity:1; transform:translateX(-50%
 .rs-zone.is-nudge{ box-shadow:0 0 0 6px rgba(255,206,46,.75),0 0 20px 6px rgba(252,188,24,.4); }
 .rs-pt{ min-width:118px; min-height:146px; display:flex; justify-content:center; align-items:flex-start; border-radius:16px; }
 .rs-pt:empty{ border:3px dashed #D9C9A4; background:rgba(255,255,255,.55); }
+.rp-ghost-on:not(.rp-full) .rp-hang::before, .rp-seq-hidden-slot .rp-hang::before, .rs-pt:empty, .sc-blank:not(.filled){
+  animation:blankSlotIn .48s ease-out backwards;
+  animation-delay:calc(.1s + .09s * var(--slot-index, 0)); }
+@keyframes blankSlotIn{
+  from{ border-color:transparent; background-color:transparent; }
+  55%{ border-color:#E7B95A; background-color:#FFF4D6; box-shadow:0 0 0 4px #F5CE7A55; }
+}
 .rs-tray{ display:flex; gap:16px; justify-content:center; flex-wrap:nowrap; }
 .rs-cell{ width:126px; height:156px; display:flex; justify-content:center; align-items:flex-start; }
 .rs-card{ width:118px; padding:8px 8px 8px; cursor:grab; touch-action:none; user-select:none; }
@@ -4044,19 +4053,39 @@ html.no-anim .bal-say.show{ animation:none; opacity:1; transform:translateX(-50%
 .rs-n3 .rs-cell{ width:114px; height:146px; }
 
 /* --- the rope LANDING (deck slide 3) --- */
+.sg-card.lr-cover{ border-radius:35px; background:#E2F4DE url("assets/UI/mint_watercolor.jpg") center/100% 100% no-repeat;
+  box-shadow:0 0 0 7px #FFF,0 12px 32px #21564838; }
 .sg-content.lr-content{ max-width:880px; gap:6px; margin-bottom:140px; }
 .sg-title.lr-title{ font-size:64px; color:#123E8C; letter-spacing:.5px;
-  text-shadow:0 3px 0 #FFFFFF, 0 6px 0 rgba(18,62,140,.18), 0 10px 18px rgba(18,62,140,.18); }
-.sg-title.lr-title::before, .sg-title.lr-title::after{ content:"✦"; font-size:28px; color:#F5B731; vertical-align:middle; margin:0 14px; text-shadow:none; }
+  text-shadow:0 3px 0 #FFFFFF,0 6px 0 #123E8C22;
+  animation:lrTitleIn .56s ease-out .14s both; }
+.sg-title.lr-title::after{ content:""; display:block; width:54%; height:4px; margin:0 auto;
+  border-radius:50%; background:#C67D29; transform:rotate(-1deg); opacity:.85; }
 .sg-art.lr-show{ display:block; width:100%; margin-top:2px; }
 .lr-box{ width:820px; margin:0 auto; }
 .lr-box .rp-landing{ height:206px; }
+.rp-landing .rp-svg{ animation:lrRopeIn .52s ease-out .36s both; }
+.rp-landing .rp-knot{ animation:lrPegIn .2s ease-out .34s both; }
+.rp-landing .rp-knot-l{ animation-delay:.79s; }
 .lr-float{ position:absolute; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center;
-  animation:lrEnter .6s cubic-bezier(.3,.7,.3,1) both; }
-.lr-float > .rp-card{ margin-top:-10px; width:150px; animation:rpSwing .9s ease-out both; animation-delay:inherit; }
+  animation:lrEnter .5s cubic-bezier(.2,.7,.3,1) both;
+  animation-delay:calc(1s + .34s * var(--card-index)); }
+.lr-float > .rp-card{ margin-top:-10px; width:150px; animation:rpSwing .66s ease-out both;
+  animation-delay:inherit; animation-play-state:inherit; }
+.sg-title.lr-title, .rp-landing .rp-svg, .rp-landing .rp-knot, .lr-float{ animation-play-state:paused; }
+body.loaded:not(.rot-blocked) .sg-title.lr-title,
+body.loaded:not(.rot-blocked) .rp-landing .rp-svg,
+body.loaded:not(.rot-blocked) .rp-landing .rp-knot,
+body.loaded:not(.rot-blocked) .lr-float{ animation-play-state:running; }
 .lr-card .rp-img{ width:104px; height:104px; }
 .lr-card .rp-word{ font-size:32px; }
-@keyframes lrEnter{ from{ opacity:0; transform:translateX(calc(-50% - 70px)); } to{ opacity:1; transform:translateX(-50%); } }
+@keyframes lrRopeIn{ from{ clip-path:inset(-12px -12px -12px 100%); } to{ clip-path:inset(-12px -12px); } }
+@keyframes lrTitleIn{ from{ opacity:0; transform:translateY(20px); } }
+@keyframes lrPegIn{ from{ opacity:0; transform:scale(.7); } to{ opacity:1; transform:scale(1); } }
+@keyframes lrEnter{
+  from{ opacity:0; transform:translate(calc(-50% + 42px), -14px) rotate(5deg); }
+  to{ opacity:1; transform:translateX(-50%); }
+}
 /* [v4 ref-UI] the play button is the reference lesson's (HI02H11_L01_S01): round supplied art,
    invisible while the greeting plays, then a pop-in and a steady pulse until it is tapped. */
 .sg-btn.lr-play{ bottom:30px; width:140px; height:140px; min-width:0; padding:0; box-sizing:border-box;
@@ -4069,11 +4098,17 @@ html.no-anim .bal-say.show{ animation:none; opacity:1; transform:translateX(-50%
   animation:ltPlayIn .45s cubic-bezier(.34,1.4,.6,1) both, ltPlayPulse 1.3s ease-in-out .45s infinite; }
 .sg-btn.lr-play:not(.sg-waiting):not(:disabled):active{ animation:none; transform:translateX(-50%) translateY(4px); }
 @media (prefers-reduced-motion:reduce){ .sg-btn.lr-play:not(.sg-waiting):not(:disabled){ animation:none; } }
-@media (prefers-reduced-motion:reduce){ .lr-float, .lr-float > .rp-card{ animation:none; } }
+@media (prefers-reduced-motion:reduce){
+  .sg-title.lr-title, .rp-landing .rp-svg, .rp-landing .rp-knot, .lr-float, .lr-float > .rp-card,
+  .rp-ghost-on .rp-hang::before, .rs-pt:empty, .sc-blank{ animation:none; }
+}
+html.no-anim .sg-title.lr-title, html.no-anim .rp-landing .rp-svg, html.no-anim .rp-landing .rp-knot, html.no-anim .lr-float,
+html.no-anim .lr-float > .rp-card, html.no-anim .rp-ghost-on .rp-hang::before,
+html.no-anim .rs-pt:empty, html.no-anim .sc-blank{ animation:none; }
 
 /* --- PLATFORM_GAME (round 3) --- */
 .pg-box{ position:absolute; inset:0; z-index:70; background:#153d46; }
-.pg-frame{ width:100%; height:100%; border:0; display:block; }
+.pg-view{ position:absolute; inset:0; }
 .pg-retry{ position:absolute; inset:0; display:grid; place-content:center; gap:12px; text-align:center;
   color:#fff; background:#153d46; font:700 26px var(--font-hi); }
 .pg-retry[hidden]{ display:none; }
@@ -4194,6 +4229,1104 @@ html.no-anim .bal-say.show{ animation:none; opacity:1; transform:translateX(-50%
 </div>
 
 <!-- ============ CARD DATA (embedded; in prod the compiler does this) ============ -->
+<!-- BEGIN BUNDLED PLATFORM GAME -->
+<!-- Generated from Game.html by 4_SOURCE/scripts/sync_platform_game.py. -->
+<script async src="assets/js/gsap.min.js"></script>
+<style>
+@font-face{font-family:Kalam;font-weight:700;font-display:swap;src:url(assets/fonts/kalam_deva.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Kalam;font-weight:700;font-display:swap;src:url(assets/fonts/kalam_latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2122,U+2190-2193,U+FEFF,U+FFFD}
+</style>
+<template id="platformGameTemplate">
+<style>
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#153d46;display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden;font-family:'Nirmala UI','Mangal',system-ui,sans-serif;touch-action:none;user-select:none}
+main{width:min(100vw,177.78vh);width:min(100vw,177.78dvh);aspect-ratio:16/9;position:relative;overflow:hidden;background:#c4edff;container-type:inline-size}
+canvas{width:100%;height:100%;display:block}
+button{cursor:pointer;touch-action:none;border:3px solid white;background:#f7fcff;color:#214c69;font:800 3cqw system-ui;box-shadow:0 5px #20495d55;min-width:6.4cqw;min-height:5.8cqw;border-radius:22%;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+button:hover:not(:disabled){filter:brightness(1.04);transform:translateY(-2px)}
+button:active{transform:translateY(4px);box-shadow:none}
+button:focus-visible{outline:4px solid #163f70;outline-offset:3px}
+footer{position:absolute;bottom:2.8%;left:3%;right:3%;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+footer button{pointer-events:auto;width:7.1cqw;height:7.1cqw;min-width:42px;min-height:42px;padding:0;
+  border:0;border-radius:28%;color:#15384C;box-shadow:none;
+  background:#8BD2BB url("assets/UI/runner_move_button.png") center/100% 100% no-repeat;
+  filter:drop-shadow(0 5px 4px #1C42395C)}
+footer button:hover:not(:disabled){filter:drop-shadow(0 6px 5px #1C42395C) brightness(1.06)}
+footer button:active{transform:translateY(4px) scale(.97);filter:drop-shadow(0 2px 2px #1C423966)}
+#jump{width:8.2cqw;height:8.2cqw;border-radius:50%;color:#543316;
+  background:#FFBF38 url("assets/UI/runner_jump_button.png") center/100% 100% no-repeat}
+@media (prefers-reduced-motion:reduce){article,button{animation:none!important;transition:none!important}}
+button.guide{outline:5px solid #ffdf51;animation:guidePulse .8s infinite alternate}
+@keyframes guidePulse{to{outline-offset:8px;box-shadow:0 0 22px #ffde4f}}
+#tutorialCue{position:absolute;bottom:17%;transform:translateX(-50%);display:none;pointer-events:none;font-size:4cqw;z-index:3;animation:cueBob .7s infinite alternate}
+@keyframes cueBob{to{transform:translate(-50%,-14%)}}
+#tutorialCue[data-side=right]{left:91%}#tutorialCue[data-side=left]{left:14%}
+.overlay{position:absolute;inset:0;display:none;place-items:center;background:#153d4666;backdrop-filter:blur(3px);z-index:6}
+article{background:#fff8df;border:5px solid white;border-radius:30px;padding:3%;text-align:center;color:#16446b;font-size:2.4cqw;box-shadow:0 15px 50px #12394f66}
+article{animation:panelArrive .48s cubic-bezier(.2,.8,.25,1.15) both}
+@keyframes panelArrive{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+article h1{margin:.2em;font-size:4cqw}
+#end article{width:52%}
+#end .row{display:flex;gap:2cqw;justify-content:center;margin-top:.6em}
+#end button{border-radius:18px;background:#ffca45;padding:0 1em;font-size:2.8cqw}
+/* ================================================================ [v5 look] two themes, chosen per stage
+   river = «नदी किनारे» storybook riverside (stages 1-3): cream paper, brown-ink outlines, Kalam hand-lettering
+   mela  = «शाम का मेला» sunset fair (last stage, the treasure): warm white pills with a marigold rim
+   Kalam ships with the game (assets/fonts, Devanagari + Latin subsets): no network at run time.   */
+button svg{width:2.4cqw;height:2.4cqw;display:block;margin:auto;pointer-events:none}
+footer button svg{width:2.75cqw;height:2.75cqw}
+#jump svg{width:3.15cqw;height:3.15cqw}
+main[data-theme=river]{--ink:#5b3a29;--paper:#fffaf0;--hl:#8a3f6b;font-family:Kalam,'Nirmala UI',Mangal,sans-serif}
+main[data-theme=river] #end button{border:2.5px solid var(--ink);background:var(--paper);color:var(--ink);box-shadow:3px 5px 0 #5b3a2940;border-radius:28% 34% 26% 32%}
+main[data-theme=mela]{--ink:#4a2a5e;--hl:#b8336a}
+main[data-theme=mela] #end button{border:3px solid #ffd58a;background:#fffaf2;color:#4a2a5e;box-shadow:0 5px 0 #4a2a5e59}
+main[data-theme=river] article{background:#fffaf0;border:3px solid #5b3a29;color:#3a2418;font-family:Kalam,'Nirmala UI',sans-serif}
+main[data-theme=mela] article{background:#fffaf2;border:4px solid #ffd58a;color:#4a2a5e}
+#flightLabel{position:absolute;z-index:4;left:4%;top:4%;pointer-events:none;padding:.8cqw 1.6cqw .6cqw;
+  border:2px solid #fff3d6;border-radius:18px;background:#fff4ddeb;color:#603b4e;
+  box-shadow:0 4px 15px #59385629;font:700 clamp(14px,2.4cqw,33px) Kalam,'Nirmala UI',sans-serif}
+.balloon-flight footer{visibility:hidden}
+#farewellFade{position:absolute;inset:0;z-index:8;opacity:0;pointer-events:none;background:#fff4dd;
+  transition:opacity .6s ease-in-out}
+main.leaving #farewellFade{opacity:1}
+@media(prefers-reduced-motion:reduce){#farewellFade{transition:none}}
+:host{display:block;height:100%;font-family:'Nirmala UI','Mangal',system-ui,sans-serif;touch-action:none;user-select:none}
+main{width:100%;height:100%;aspect-ratio:auto}
+</style>
+<main data-theme="river" tabindex="-1"><canvas width="1280" height="720"></canvas>
+<footer><div><button id="left" aria-label="बाएँ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button> <button id="right" aria-label="दाएँ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><button id="jump" aria-label="कूदिए"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button></footer>
+<div id="flightLabel" role="status" hidden></div>
+<div id="farewellFade" aria-hidden="true"></div>
+<div id="tutorialCue" aria-hidden="true"></div>
+<div id="end" class="overlay"><article><div style="font-size:7cqw">🏆</div><h1>खज़ाना मिल गया!</h1><p id="endStats"></p>
+  <div class="row"><button id="replay" aria-label="फिर से खेलिए">↻</button></div></article></div>
+</main>
+</template>
+<script>
+function mountSwiftpalPlatform(root,config,notify){
+  "use strict";
+  const W=1280,H=720,ground=535;
+  const $=selector=>root.querySelector(selector);
+  const main=$('main'), g=$('canvas').getContext('2d');
+  if(!g) throw new Error('The platform game needs a 2D canvas');
+  const EMBED=typeof notify==='function';
+  const post=(event,data)=>{ if(EMBED&&!disposed) notify(event,data); };
+  let disposed=false, raf;
+  const timers=new Set(), unlisten=[], effects=new Set();
+  function later(fn,delay){
+    const id=setTimeout(()=>{ timers.delete(id); if(!disposed) fn(); },delay);
+    timers.add(id);
+    return id;
+  }
+  function listen(target,type,fn){
+    target.addEventListener(type,fn);
+    unlisten.push(()=>target.removeEventListener(type,fn));
+  }
+
+  // Keep a flat approach below each picture box and put the obstacles between boxes.
+  const COURSE=[
+    {logs:[355], pits:[[550,86]], plats:[[932,114,74],[1372,120,104]], patrols:[[1830,1960],[2680,2770]]},
+    {logs:[355,1378], pits:[[1820,94]], plats:[[500,108,70],[932,120,90],[2265,108,110]], patrols:[[1510,1550],[2690,2780]], diamondAbove:'obj_kalam'},
+    {logs:[355,1828], pits:[[958,85],[2265,90]], plats:[[500,112,64],[1370,120,104],[2690,116,78]], patrols:[[1530,1560],[3080,3150]]},
+    {logs:[355,1389,2270], pits:[[940,100],[1825,94]], plats:[[500,112,72],[2690,120,114],[3140,114,92]], patrols:[[838,878],[2420,2475],[3300,3348]]}
+  ];
+  const BOX_HALF=62, BOX_BOTTOM=ground-163, BOX_TOP=BOX_BOTTOM-114;
+  const PLAYER_HEIGHT=116, BODY_HALF=40, COIN_RADIUS=21;
+  const FOOT_HALF=11, PIT_EDGE=12, RAVINE_SLOW_DEPTH=24;
+  const JUMP_SPEED=19, DIAMOND_JUMP_SPEED=23;
+  const TURTLE_HALF=31, TURTLE_HEIGHT=43, HURT_TIME=650;
+  const TURTLE_PATROL=.72, TURTLE_CHASE=3.05, TURTLE_RETREAT=660;
+  const CHECKPOINTS=[90,1200,2080];
+
+  /* ---------------------------------------------------------------- config (from the lesson card) */
+  let CFG=null, cardTarget=0;
+  const imgs={};
+  const art={
+    mela:new Image(), swifty:new Image(), swifty_wave:new Image(), swifty_fall:new Image(),
+    swifty_bonk:new Image(), sandstone:new Image(), marigold:new Image(), coin:new Image(),
+    crate:new Image(), ledge:new Image(), turtle_atlas:new Image(), trail:new Image(), category_sign:new Image()
+  };
+  for(const [name,image] of Object.entries(art)){
+    const extension=name==='mela'||name==='trail'?'jpg':'png';
+    image.src='assets/UI/runner_'+name+'.'+extension;
+  }
+  function boot(cfg){
+    if(disposed||CFG||!cfg||!cfg.stages?.length) return; CFG=cfg;
+    for(const st of CFG.stages) for(const cd of st.cards){ if(cd.img&&!imgs[cd.img]){ const im=new Image(); im.src='assets/Images/'+cd.img+'.png'; imgs[cd.img]=im; } }
+    cardTarget=CFG.stages.reduce((n,st)=>n+st.cards.filter(c=>c.ok).length,0);
+    init();
+    render();
+    main.dataset.gameReady='true';
+    post('started');
+    BED.play();
+    guide(1);
+  }
+  function loadCard(){ fetch('card.json').then(r=>r.json()).then(cd=>{ const s=cd.slides.find(x=>x.type==='PLATFORM_GAME'); if(s) boot(s.data); }).catch(()=>{}); }
+  /* The built-in platform card keeps file previews playable when the containing lesson
+     or card.json cannot supply the words, pictures and voice-over references. */
+  const EMBEDDED_CFG={"src":"Game.html","stages":[{"cat":"व्यक्ति","cards":[{"word":"दादी","img":"obj_dadi","emoji":"👵","ok":true,"vo":"vo_gm_ok_1_dadi"},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"किसान","img":"obj_kisan","emoji":"👨‍🌾","ok":true,"vo":"vo_gm_ok_1_kisan"},{"word":"स्कूल","img":"obj_school","emoji":"🏫","ok":false},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":true,"vo":"vo_gm_ok_1_meena"},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":false}],"instr":"vo_gm_instr_1","wrong":"vo_gm_wrong_1"},{"cat":"जानवर","cards":[{"word":"कलम","img":"obj_kalam","emoji":"🖊️","ok":false},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":true,"vo":"vo_gm_ok_2_kutta"},{"word":"गाय","img":"obj_gaay","emoji":"🐄","ok":true,"vo":"vo_gm_ok_2_gaay"},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"तोता","img":"obj_tota","emoji":"🦜","ok":true,"vo":"vo_gm_ok_2_tota"}],"instr":"vo_gm_instr_2","wrong":"vo_gm_wrong_2"},{"cat":"चीज़","cards":[{"word":"गाँव","img":"scn_gaon","emoji":"🏘️","ok":false},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":true,"vo":"vo_gm_ok_3_gend"},{"word":"छाता","img":"obj_chhata","emoji":"☂️","ok":true,"vo":"vo_gm_ok_3_chhata"},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":false},{"word":"कलम","img":"obj_kalam","emoji":"🖊️","ok":true,"vo":"vo_gm_ok_3_kalam"},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false}],"instr":"vo_gm_instr_3","wrong":"vo_gm_wrong_3"},{"cat":"जगह","cards":[{"word":"स्कूल","img":"obj_school","emoji":"🏫","ok":true,"vo":"vo_gm_ok_4_school"},{"word":"बिल्ली","img":"obj_billi","emoji":"🐈","ok":false},{"word":"गाँव","img":"scn_gaon","emoji":"🏘️","ok":true,"vo":"vo_gm_ok_4_gaon"},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false},{"word":"लखनऊ","img":"scn_lucknow","emoji":"🕌","ok":true,"vo":"vo_gm_ok_4_lucknow"}],"instr":"vo_gm_instr_4","wrong":"vo_gm_wrong_4"}],"vo":{"tut_move":"vo_gm_tut_move","tut_jump":"vo_gm_tut_jump","tut_collect":"vo_gm_tut_collect","tut_guide":"vo_gm_tut_guide","tut_guide2":"vo_gm_tut_guide2","fall":"vo_gm_fall","early":"vo_gm_early","stage_done":"vo_gm_stage_done","final":"vo_gm_final"},"no_heading":true,"gate_before":true};
+
+  /* ---------------------------------------------------------------- recorded VO, queued */
+  let voQ=[],voCur=null,voPause=false,openingVoiceBlocked=false;
+  function vo(id,opt){ opt=opt||{}; if(!id){ if(opt.cb) opt.cb(); return; }
+    voQ.push({id,pause:!!opt.pause,cb:opt.cb,retryOnGesture:opt.retryOnGesture}); if(!voCur) nextVO(); }
+  function nextVO(){
+    const it=voQ.shift(); if(!it){ voCur=null; voPause=false; return; }
+    const a=new Audio('assets/Audio/'+it.id+'.ogg'); voCur={a,it}; voPause=it.pause;
+    let ended=false;
+    const finish=()=>{
+      if(ended||disposed) return;
+      ended=true;
+      clearTimeout(timeout); timers.delete(timeout);
+      a.pause();
+      voCur=null;
+      voPause=false;
+      if(it.cb) it.cb();
+      if(!voCur) nextVO();
+    };
+    const timeout=later(finish,12000);
+    a.onended=finish;
+    a.onerror=finish;
+    Promise.resolve(a.play()).catch(error=>{
+      if(it.retryOnGesture&&error.name==='NotAllowedError') openingVoiceBlocked=true;
+      finish();
+    });
+  }
+  /* The browser can block audio on a direct visit. Controls stay live and retry audio on input. */
+  const BED={
+    audio:new Audio('assets/Audio/runner_music.wav'),
+    play(){
+      if(disposed||document.hidden||this.playing||!this.audio.paused) return;
+      this.audio.loop=true;
+      this.playing=true;
+      Promise.resolve(this.audio.play()).catch(()=>{}).finally(()=>{ this.playing=false; });
+    }
+  };
+  BED.audio.volume=0;
+  const bedTimer=setInterval(()=>{
+    const target=document.hidden ? 0 : (voCur ? .045 : .22);
+    BED.audio.volume+=(target-BED.audio.volume)*.22;
+  },55);
+  listen(document,'visibilitychange',()=>{
+    if(document.hidden) BED.audio.pause();
+    else if(CFG) BED.play();
+  });
+  function enableGameAudio(){
+    if(!CFG) return;
+    BED.play();
+    if(openingVoiceBlocked){
+      openingVoiceBlocked=false;
+      if(tutorial===1) vo(VO('tut_move'));
+    }
+  }
+  listen(main,'pointerdown',enableGameAudio);
+  listen(document,'keydown',enableGameAudio);
+  function sfx(id){
+    const audio=new Audio('assets/Audio/runner_'+id+'.wav');
+    audio.volume=.48;
+    effects.add(audio);
+    const release=()=>effects.delete(audio);
+    audio.onended=release;
+    audio.onerror=release;
+    Promise.resolve(audio.play()).catch(release);
+  }
+
+  /* ---------------------------------------------------------------- [v5 look] GSAP motion
+     The optional GSAP bundle animates Swifty’s squash and stretch. */
+  const CALM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const useMotion=()=>!CALM&&window.gsap;
+  const SQ={sx:1,sy:1};                       /* Swiftee squash & stretch, read by bird() */
+  function squash(kind){ const GS=useMotion(); if(!GS) return;
+    if(kind==='jump') GS.fromTo(SQ,{sx:.86,sy:1.14},{sx:1,sy:1,duration:.32,ease:'power2.out',overwrite:true});
+    else GS.fromTo(SQ,{sx:1.2,sy:.8},{sx:1,sy:1,duration:.45,ease:'elastic.out(1,.4)',overwrite:true}); }
+  /* ---------------------------------------------------------------- state */
+  let stage=0,total=0,coins=0,errors=0,x=90,y=ground,v=0,speed=0,buffer=0,grace=0,face=1,cam=0,keys={};
+  let items=[],coinList=[],logs=[],pits=[],plats=[],blocks=[],turtles=[],particles=[],time=0,last=0;
+  let diamond=null;
+  let fallReaction=null, recoveryDust=null;
+  let airT=0, jumpActive=false, checkpoint=90, hitsTaken=0, hurtUntil=0;
+  let tutorial=0,locked=true,finishX=2700,safeX=90,falls={},earlyWarned=false,done=false;
+  let ride=null;
+  const BALLOON_ARRIVAL_X=228, BALLOON_SKY=650, BALLOON_ENTRY_X=340;
+  const flightLabel=$('#flightLabel');
+  const VO=k=>CFG&&CFG.vo?CFG.vo[k]:null;
+
+  function init(announce=true){
+    const st=CFG.stages[stage], co=COURSE[stage]||COURSE[COURSE.length-1];
+    main.dataset.theme=theme();
+    speed=0;buffer=0;grace=0;airT=0;jumpActive=false;face=1;x=90;y=ground;v=0;cam=0;keys={};earlyWarned=false;falls={};safeX=90;
+    items=st.cards.map((card,i)=>({...card,x:760+i*440,done:false,wrongEnd:0}));
+    finishX=items[items.length-1].x+520;
+    logs=co.logs.map(lx=>({x:lx,w:70})); pits=co.pits.map(p=>({x:p[0],w:p[1]})); plats=co.plats.map(p=>({x:p[0],w:p[1],h:p[2]}));
+    blocks=[...logs.map(log=>({...log,top:ground-52})),
+            ...plats.map(platform=>({...platform,top:ground-platform.h}))];
+    const diamondCard=co.diamondAbove&&items.find(card=>card.img===co.diamondAbove);
+    const launchRock=diamondCard&&blocks.find(block=>block.h&&block.x+block.w<diamondCard.x);
+    diamond=launchRock?{x:diamondCard.x-13,y:BOX_TOP-62,launchRock,collected:false}:null;
+    checkpoint=CHECKPOINTS[0]; hitsTaken=0; hurtUntil=0;
+    fallReaction=null; recoveryDust=null;
+    turtles=co.patrols.map(([start,end])=>makeTurtle(start,end));
+    coinList=[];
+    for(const log of logs){
+      addCoin(log.x-35,ground-72);
+      addCoin(log.x+log.w/2,ground-139);
+      addCoin(log.x+log.w+35,ground-72);
+    }
+    for(const pit of pits){
+      addCoin(pit.x-26,ground-64);
+      addCoin(pit.x+pit.w/2,ground-136);
+      addCoin(pit.x+pit.w+26,ground-64);
+    }
+    for(const platform of plats) addCoin(platform.x+platform.w/2,ground-platform.h-60);
+    for(const card of items.slice(0,-1)) addCoin(card.x+220,ground-66);
+    locked=false;
+    if(stage>0&&announce) vo(st.instr);
+  }
+
+  /* ---------------------------------------------------------------- tutorial (stage 1 only) */
+  const cue=$('#tutorialCue');
+  function guide(n){
+    tutorial=n; for(const b of root.querySelectorAll('.guide')) b.classList.remove('guide'); cue.style.display='none';
+    if(n===1||n===2){ const b=$(n===1?'#right':'#jump'); b.classList.add('guide'); cue.dataset.side=n===1?'left':'right'; cue.textContent='👇'; cue.style.display='block'; }
+    if(n===1) vo(VO('tut_move'),{retryOnGesture:true});
+    if(n===2) vo(VO('tut_jump'));
+    if(n===3){ vo(VO('tut_collect')); vo(VO('tut_guide')); vo(VO('tut_guide2')); }
+  }
+  /* ---------------------------------------------------------------- controls */
+  function jump(){ if(!locked&&!voPause&&tutorial!==0) buffer=8; }
+  listen(document,'keydown',e=>{ if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','w'].includes(e.key)){ e.preventDefault(); keys[e.key]=true; if(['ArrowUp',' ','w'].includes(e.key)&&!e.repeat) jump(); } });
+  listen(document,'keyup',e=>{ keys[e.key]=false; });
+  listen(window,'blur',()=>{ keys={}; });
+  for(const [id,k] of [['left','ArrowLeft'],['right','ArrowRight']]){ const b=$('#'+id);
+    b.onpointerdown=e=>{ b.setPointerCapture(e.pointerId); keys[k]=true; }; b.onpointerup=b.onpointercancel=()=>keys[k]=false; b.onlostpointercapture=()=>keys[k]=false; }
+  $('#jump').onpointerdown=jump;
+  $('#replay').onclick=()=>location.reload();
+  function burst(px,py,col){ for(let i=0;i<18;i++) particles.push({x:px,y:py,vx:(Math.random()-.5)*12,vy:-Math.random()*9,life:45,col:col||'#ffdf64'}); }
+  const overPit=px=>pits.find(p=>px>p.x+PIT_EDGE&&px<p.x+p.w-PIT_EDGE);
+  function addCoin(cx,cy){
+    const pad=COIN_RADIUS+5; // Allow for the bob and a visible gap around each coin.
+    if(cy+pad>=ground) return;
+    if(blocks.some(b=>cx+pad>b.x&&cx-pad<b.x+b.w&&cy+pad>b.top)) return;
+    if(items.some(o=>Math.abs(cx-o.x)<BOX_HALF+pad&&cy+pad>BOX_TOP&&cy-pad<BOX_BOTTOM)) return;
+    if(coinList.some(o=>Math.hypot(cx-o.x,cy-o.y)<2*pad)) return;
+    coinList.push({x:cx,y:cy,done:false});
+  }
+  const coinY=coin=>coin.y+(CALM||coin.drop?0:Math.sin(time/260+coin.x)*2);
+  const REWARD_DURATION=560;
+  function dropRewardCoins(box){
+    // Same-height landing spots on the clear grass beneath every picture box.
+    for(const [index,offset] of [56,0,-56].entries()){
+      coinList.push({x:box.x+offset,y:ground-24,done:false,
+        drop:{start:time+index*105,fromX:box.x+72,fromY:BOX_BOTTOM-38}});
+    }
+  }
+  function rewardPosition(coin){
+    if(time>=coin.drop.start+REWARD_DURATION) return {x:coin.x,y:coin.y};
+    const t=Math.max(0,(time-coin.drop.start)/REWARD_DURATION);
+    return {
+      x:coin.drop.fromX+(coin.x-coin.drop.fromX)*t,
+      y:coin.drop.fromY+(coin.y-coin.drop.fromY)*t*t-35*Math.sin(Math.PI*t)
+    };
+  }
+
+  const overlapsBox=(atX,box)=>Math.abs(atX-box.x)<BOX_HALF+BODY_HALF;
+
+  function surfaceBelow(atX,feet,footHalf=FOOT_HALF){
+    let surface=overPit(atX)?Infinity:ground;
+    for(const block of blocks){
+      if(feet<=block.top&&atX+footHalf>block.x&&atX-footHalf<block.x+block.w)
+        surface=Math.min(surface,block.top);
+    }
+    if(feet<=BOX_TOP&&items.some(box=>!box.done&&Math.abs(atX-box.x)<BOX_HALF+footHalf))
+      surface=Math.min(surface,BOX_TOP);
+    return surface;
+  }
+
+  function placeAt(px){
+    x=px; y=ground; v=0; speed=0; airT=0; buffer=0; grace=0; jumpActive=false; keys={};
+    fallReaction=null;
+  }
+  function makeTurtle(start,end){
+    let low=Math.max(55,start-170), high=Math.min(finishX-100,end+170);
+    for(const obstacle of [...blocks,...pits]){
+      const right=obstacle.x+obstacle.w;
+      if(right<=start) low=Math.max(low,right+TURTLE_HALF+6);
+      if(obstacle.x>=end) high=Math.min(high,obstacle.x-TURTLE_HALF-6);
+    }
+    return {x:start,start,end,low,high,direction:1,speed:0,stride:0,mode:'patrol',alertUntil:0,touching:false};
+  }
+  function moveTurtle(turtle,dt){
+    const delta=x-turtle.x, distance=Math.abs(delta);
+    const inLane=x>turtle.low-TURTLE_HALF&&x<turtle.high+TURTLE_HALF;
+    const canSee=inLane&&y>=ground-126&&y<=ground+5;
+    if(turtle.mode==='patrol'&&canSee&&distance<260&&(delta*turtle.direction>=0||distance<115)){
+      turtle.mode='alert';
+      turtle.alertUntil=time+210;
+    }
+    if(turtle.mode==='alert'&&time>=turtle.alertUntil) turtle.mode='chase';
+    if(turtle.mode==='chase'&&(!inLane||distance>375)) turtle.mode='patrol';
+    if(turtle.mode==='patrol'){
+      if(turtle.x>=turtle.end) turtle.direction=-1;
+      else if(turtle.x<=turtle.start) turtle.direction=1;
+    } else if(distance>8){
+      turtle.direction=Math.sign(delta);
+    }
+    let target=0;
+    if(turtle.mode==='patrol') target=turtle.direction*TURTLE_PATROL;
+    if(turtle.mode==='chase'&&distance>14) target=turtle.direction*TURTLE_CHASE;
+    turtle.speed+=(target-turtle.speed)*Math.min(1,.14*dt);
+    const next=Math.max(turtle.low,Math.min(turtle.high,turtle.x+turtle.speed*dt));
+    if(next===turtle.low||next===turtle.high) turtle.speed=0;
+    turtle.stride+=Math.abs(next-turtle.x);
+    turtle.x=next;
+  }
+  function runTurtles(dt,prevY){
+    for(const turtle of turtles){
+      if(turtle.mode==='gone') continue;
+      if(turtle.mode==='retreat'){
+        if(time>=turtle.retreat.start+TURTLE_RETREAT) turtle.mode='gone';
+        continue;
+      }
+      moveTurtle(turtle,dt);
+      const top=ground-TURTLE_HEIGHT;
+      const overlap=Math.abs(x-turtle.x)<BODY_HALF+TURTLE_HALF;
+      if(overlap&&v>0&&jumpActive&&prevY<=top&&y>=top){
+        const away=Math.sign(turtle.x-x)||face;
+        turtle.mode='retreat';
+        turtle.retreat={start:time,from:turtle.x,to:Math.max(turtle.low,Math.min(turtle.high,turtle.x+away*105))};
+        y=top; v=-9.5;
+        burst(turtle.x,top,'#F2D896');
+        sfx('land');
+        post('turtle_stomp',{stage:stage+1});
+        continue;
+      }
+      const contact=overlap&&y>top&&y-PLAYER_HEIGHT<ground;
+      if(contact&&!turtle.touching&&time>=hurtUntil){
+        hitsTaken++;
+        hurtUntil=time+HURT_TIME;
+        speed*=.35;
+        sfx('wrong');
+        post('turtle_hit',{stage:stage+1,hits:hitsTaken});
+        if(hitsTaken===3){
+          placeAt(checkpoint);
+          safeX=checkpoint;
+          cam=Math.max(0,checkpoint-350);
+          hitsTaken=0;
+          post('checkpoint_restart',{stage:stage+1,checkpoint});
+        }
+      }
+      turtle.touching=contact;
+    }
+  }
+
+  /* ---------------------------------------------------------------- one physics step */
+  function step(dt){
+    if(tutorial===0||!CFG) return;
+    if(locked) return;
+    const ctl=!voPause;
+    let dx=ctl?((keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)):0;
+    if(dx) face=dx;
+    speed+=(dx*6.5-speed)*Math.min(1,.25*dt); if(Math.abs(speed)<.08) speed=0;
+    const standing=y===surfaceBelow(x,y);
+    grace=standing?6:Math.max(0,grace-dt);
+    if(ctl&&buffer>0&&grace>0){
+      const rock=diamond?.launchRock;
+      const onLaunchRock=rock&&y===rock.top&&x+FOOT_HALF>rock.x&&x-FOOT_HALF<rock.x+rock.w;
+      v=-(onLaunchRock?DIAMOND_JUMP_SPEED:JUMP_SPEED);
+      grace=0; buffer=0; jumpActive=true; sfx('jump'); squash('jump');
+    }
+    buffer=Math.max(0,buffer-dt);
+    let nx=Math.max(40,Math.min(finishX+60,x+speed*dt));
+    const prevY=y;
+    const fallDepth=prevY-ground-RAVINE_SLOW_DEPTH;
+    const deepFall=fallReaction&&fallDepth>0;
+    if(deepFall){
+      const pit=fallReaction.pit;
+      const inset=PIT_EDGE+1;
+      nx=Math.max(pit.x+inset,Math.min(pit.x+pit.w-inset,nx));
+    }
+    v+=.85*dt;
+    // Give the falling poses time to read once Swifty is below the ledge.
+    if(deepFall) v=Math.min(v,.88+fallDepth*.0045);
+    let ny=prevY+v*dt;
+    // Sweep sides using the same bounds as the art. A descending character lands on a top
+    // only after its feet have cleared that top while moving across the side.
+    for(const block of blocks){
+      if(nx===x) break;
+      const wall=nx>x?block.x-BODY_HALF:block.x+block.w+BODY_HALF;
+      const crossesWall=nx>x ? x<=wall&&nx>wall : x>=wall&&nx<wall;
+      if(!crossesWall) continue;
+      const feetAtWall=prevY+(ny-prevY)*(wall-x)/(nx-x);
+      if(feetAtWall>block.top){ nx=wall; speed=0; }
+    }
+    // The sides stop a running or airborne character. Only an upward crossing of
+    // the underside after activating Jump can select a picture.
+    for(const box of items){
+      if(box.done||nx===x) continue;
+      const side=box.x+Math.sign(x-nx)*(BOX_HALF+BODY_HALF);
+      const crossesSide=nx>x ? x<=side&&nx>side : x>=side&&nx<side;
+      if(!crossesSide) continue;
+      const atWall=prevY+(ny-prevY)*(side-x)/(nx-x);
+      if(atWall>BOX_TOP&&atWall-PLAYER_HEIGHT<=BOX_BOTTOM){ nx=side; speed=0; }
+    }
+    let selected=null;
+    const bumpY=BOX_BOTTOM+PLAYER_HEIGHT;
+    if(v<0&&prevY>=bumpY&&ny<bumpY){
+      const bumpX=x+(nx-x)*(prevY-bumpY)/(prevY-ny);
+      const box=items.find(item=>!item.done&&overlapsBox(bumpX,item));
+      if(box){
+        ny=bumpY;
+        v=0;
+        if(jumpActive&&ctl&&Math.abs(bumpX-box.x)<=BOX_HALF-12) selected=box;
+        jumpActive=false;
+      }
+    }
+    x=nx;
+    const surface=surfaceBelow(x,prevY);
+    const onTop=v>=0&&ny>=surface;
+    if(onTop){ y=surface; v=0; jumpActive=false; }
+    else { y=ny; }
+    if(onTop&&airT>8){ squash('land'); sfx('land'); }
+    airT=onTop?0:airT+dt;
+    if(y===ground&&!overPit(x)){
+      if(!pits.some(p=>x>p.x-60&&x<p.x+p.w+10)) safeX=x;
+      for(const marker of CHECKPOINTS){
+        if(marker>checkpoint&&Math.abs(x-marker)<32){
+          checkpoint=marker;
+          post('checkpoint',{stage:stage+1,checkpoint});
+        }
+      }
+    }
+    runTurtles(dt,prevY);
+    if(y<=ground) fallReaction=null;
+    else if(!fallReaction&&v>0&&y>ground+3){
+      const pit=overPit(x);
+      if(pit) fallReaction={pit,start:time};
+    }
+    if(y>650){ const pit=fallReaction?.pit||pits.find(p=>x>p.x-20&&x<p.x+p.w+20); const k=pit?pits.indexOf(pit):-1;
+      placeAt(safeX);
+      recoveryDust={x,start:time};
+      sfx('fall');
+      falls[k]=(falls[k]||0)+1; vo(VO('fall'),{replace:false});
+      if(falls[k]>=2){ const b=$('#jump'); b.classList.add('guide'); later(()=>{ if(tutorial!==2) b.classList.remove('guide'); },2600); }
+      post('fall',{stage:stage+1}); }
+    /* tutorial progression */
+    if(stage===0&&tutorial===1&&x>245) guide(2);
+    if(stage===0&&tutorial===2&&x>670) guide(3);
+    if(diamond&&!diamond.collected&&Math.abs(x-diamond.x)<=48&&
+       y<=BOX_TOP&&y-PLAYER_HEIGHT<diamond.y+15&&y>diamond.y-22){
+      diamond.collected=true;
+      sfx('coin');
+      burst(diamond.x,diamond.y,'#99FFF2');
+    }
+    // Coin pickup follows its drawn center and a torso-sized pickup area.
+    for(const coin of coinList){
+      const cy=coinY(coin);
+      if(coin.done||(coin.drop&&time<coin.drop.start+REWARD_DURATION)||Math.abs(x-coin.x)>BODY_HALF-13+COIN_RADIUS||
+         cy<y-PLAYER_HEIGHT+20-COIN_RADIUS||cy>y-8+COIN_RADIUS) continue;
+      coin.done=true;
+      coins++;
+      sfx('coin');
+      burst(coin.x,cy);
+    }
+    if(selected){
+      if(selected.ok){
+        const guided=stage===0&&tutorial===3&&selected===items[0];
+        selected.done=true;
+        dropRewardCoins(selected);
+        total++;
+        burst(selected.x,BOX_BOTTOM-40,'#f9d463');
+        sfx('correct');
+        if(guided) guide(4);
+        vo(selected.vo);
+        if(guided) vo(CFG.stages[0].instr);
+        post('card_correct',{stage:stage+1,word:selected.word,guided});
+      } else {
+        selected.wrongEnd=time+450;
+        errors++;
+        sfx('wrong');
+        vo(CFG.stages[stage].wrong);
+        post('card_wrong',{stage:stage+1,word:selected.word,category:CFG.stages[stage].cat});
+      }
+    }
+    /* Boarding opens after all matching cards are collected. */
+    if(x<finishX-300) earlyWarned=false;
+    if(x>finishX-45){
+      if(finishReady()) startBalloonRide();
+      else { x=finishX-45; speed=0; if(!earlyWarned){ earlyWarned=true; sfx('wrong'); vo(VO('early')); } }
+    }
+    cam+=(Math.max(0,Math.min(finishX-680,x-350))-cam)*.1*dt;
+  }
+  const finishReady=()=>items.every(card=>!card.ok||card.done);
+  function startBalloonRide(){
+    locked=true;
+    speed=0; keys={}; face=1;
+    main.classList.add('balloon-flight');
+    ride={phase:'board',start:time,fromStage:stage,cx:finishX+32,base:ground,fromX:x,fromY:y};
+    burst(ride.cx,ground-235,'#FFE69D');
+    sfx('stage');
+    vo(VO('stage_done'));
+    post('stage_complete',{stage:stage+1});
+  }
+  function setRidePhase(phase){
+    ride.phase=phase;
+    ride.start=time;
+  }
+  function advanceBalloonRide(){
+    if(!ride) return;
+    const progress=duration=>Math.min(1,(time-ride.start)/duration);
+    const smooth=t=>t*t*(3-2*t);
+    switch(ride.phase){
+      case 'board': {
+        const t=progress(CALM?180:680);
+        x=ride.fromX+(ride.cx-ride.fromX)*smooth(t);
+        y=ride.fromY+(ground-8-ride.fromY)*t-(CALM?0:76*Math.sin(Math.PI*t));
+        airT=CALM||t===1?0:1; v=t<.5?-1:1;
+        if(t===1){
+          if(stage===CFG.stages.length-1) ride.waveStart=time;
+          setRidePhase('rise');
+        }
+        break;
+      }
+      case 'rise': {
+        const t=progress(CALM?250:1550);
+        ride.cx=finishX+32+(CALM?0:80*smooth(t));
+        ride.base=ground-(CALM?0:BALLOON_SKY*smooth(t));
+        x=ride.cx; y=ride.base-8;
+        if(t<1) break;
+        if(stage<CFG.stages.length-1){
+          const next=stage+1;
+          flightLabel.textContent='पड़ाव '+(next+1)+' · '+CFG.stages[next].cat;
+          flightLabel.hidden=false;
+        }
+        ride.airStartX=ride.cx-cam;
+        setRidePhase('flight');
+        break;
+      }
+      case 'flight': {
+        const t=progress(CALM?500:1700);
+        const finalStage=stage===CFG.stages.length-1;
+        const airEndX=finalStage?W*.51:BALLOON_ENTRY_X;
+        const screenX=CALM?ride.airStartX:ride.airStartX+(airEndX-ride.airStartX)*smooth(t);
+        ride.cx=cam+screenX;
+        ride.base=ground-(CALM?0:BALLOON_SKY+12*Math.sin(Math.PI*t));
+        x=ride.cx; y=ride.base-8;
+        if(t<1) break;
+        if(finalStage){
+          setRidePhase('finished');
+          endGame();
+          break;
+        }
+        stage++; init(false); locked=true; particles=[];
+        ride.cx=CALM?BALLOON_ARRIVAL_X:BALLOON_ENTRY_X;
+        x=ride.cx;
+        setRidePhase('land');
+        break;
+      }
+      case 'land': {
+        const t=progress(CALM?250:1550);
+        ride.cx=BALLOON_ARRIVAL_X+(CALM?0:(BALLOON_ENTRY_X-BALLOON_ARRIVAL_X)*(1-smooth(t)));
+        ride.base=ground-(CALM?0:BALLOON_SKY*(1-smooth(t)));
+        x=ride.cx; y=ride.base-8;
+        if(t===1){
+          flightLabel.hidden=true;
+          setRidePhase('exit');
+        }
+        break;
+      }
+      case 'exit': {
+        const t=progress(CALM?180:720);
+        x=ride.cx+(90-ride.cx)*smooth(t);
+        y=ground-8*(1-t)-(CALM?0:67*Math.sin(Math.PI*t));
+        face=-1; airT=CALM||t===1?0:1; v=t<.5?-1:1;
+        if(t===1){
+          placeAt(90); face=1; locked=false;
+          main.classList.remove('balloon-flight');
+          vo(CFG.stages[stage].instr);
+          if(CALM) ride=null;
+          else setRidePhase('drift');
+        }
+        break;
+      }
+      case 'drift': {
+        const t=progress(1700);
+        ride.cx=BALLOON_ARRIVAL_X+95*smooth(t);
+        ride.base=ground-BALLOON_SKY*smooth(t);
+        if(t===1) ride=null;
+        break;
+      }
+    }
+  }
+  function endGame(){
+    done=true;
+    sfx('finish');
+    $('#endStats').textContent=total+' / '+cardTarget+' कार्ड · '+CFG.stages.length+' / '+CFG.stages.length+' पड़ाव';
+    if(!EMBED){
+      later(()=>{ $('#end').style.display='grid'; vo(VO('final')); },1400);
+      return;
+    }
+    let leaving=false;
+    const go=()=>{
+      if(leaving) return;
+      leaving=true;
+      main.classList.add('leaving');
+      later(()=>post('complete',{cards:total,stages:CFG.stages.length,errors,coins}),CALM?0:600);
+    };
+    vo(VO('final'),{cb:()=>later(go,350)});
+    later(go,9000);
+  }
+
+  /* ---------------------------------------------------------------- drawing */
+  const theme=()=>(CFG&&stage===CFG.stages.length-1)?'mela':'river';
+  const INK='#5b3a29';
+  function roundedRect(x,y,w,h,r){
+    g.beginPath();
+    const radius=Math.min(r,w/2,h/2);
+    if(radius===0){ g.rect(x,y,w,h); return; }
+    g.moveTo(x+radius,y);
+    g.arcTo(x+w,y,x+w,y+h,radius);
+    g.arcTo(x+w,y+h,x,y+h,radius);
+    g.arcTo(x,y+h,x,y,radius);
+    g.arcTo(x,y,x+w,y,radius);
+    g.closePath();
+  }
+  function R(x,y,w,h,r,col){g.fillStyle=col;roundedRect(x,y,w,h,r);g.fill()}
+  function E(x,y,a,b,col){g.fillStyle=col;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()}
+  function P(pts,col,stroke){
+    g.fillStyle=col;
+    g.beginPath();
+    pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));
+    g.closePath();
+    g.fill();
+    if(stroke){ g.strokeStyle=stroke; g.lineWidth=2.5; g.lineJoin='round'; g.stroke(); }
+  }
+  const FONT=()=>theme()==='river'?'700 %spx Kalam, "Nirmala UI", Mangal, sans-serif':'800 %spx "Nirmala UI", Mangal, sans-serif';
+  function T(t,x,y,s,col='#173d59'){g.font=FONT().replace('%s',s);g.textAlign='center';g.fillStyle=col;g.fillText(t,x,y)}
+  function RS(x,y,w,h,r,col,stroke,lw){roundedRect(x,y,w,h,r);if(col){g.fillStyle=col;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||2.5;g.lineJoin='round';g.stroke()}}
+  function line(x1,y1,x2,y2,col,lw){g.strokeStyle=col;g.lineWidth=lw;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
+  function drawBackdrop(image, lift){
+    const offset=lift*.8;
+    g.save();
+    g.globalAlpha=1-Math.min(1,lift/410);
+    if(lift===0||!image.complete||!image.naturalWidth){
+      g.fillStyle='#B28CAA';
+      g.fillRect(0,offset,W,H);
+    }
+    if(!image.complete||!image.naturalWidth){ g.restore(); return; }
+    const pan=CALM?0:124;
+    const scale=Math.max((W+pan)/image.naturalWidth,H/image.naturalHeight);
+    const width=image.naturalWidth*scale, height=image.naturalHeight*scale;
+    // Bring the painted river or fair above the playable ground, which covers the lower canvas.
+    g.drawImage(image,-Math.min(pan,cam*.06),ground+80-height+offset,width,height);
+    g.restore();
+  }
+
+  const FLIGHT_CLOUDS=[
+    [108,174,.68,.48], [500,96,.46,.40], [875,170,.73,.53], [1280,221,.94,.54],
+    [170,498,1.10,.70], [580,590,1.35,.72], [1040,490,1.16,.63], [1370,628,1.6,.76]
+  ];
+  function drawFlightSky(lift){
+    const sunset=g.createLinearGradient(0,0,0,H);
+    sunset.addColorStop(0,'#866294');
+    sunset.addColorStop(.47,'#D890AA');
+    sunset.addColorStop(.8,'#F6B5A1');
+    sunset.addColorStop(1,'#FFD597');
+    g.fillStyle=sunset;
+    g.fillRect(0,0,W,H);
+    const clock=time-(ride.flightCloudStart??=time);
+    const drift=(speed,wrap)=>(clock*speed%wrap+wrap)%wrap;
+    for(const [origin,level,scale,opacity] of FLIGHT_CLOUDS){
+      const px=(origin+340-drift(scale*.088,W+680)+W+680)%(W+680)-340;
+      g.save();
+      g.translate(px,level+(lift-560)*.34);
+      g.scale(scale,scale);
+      g.globalAlpha=opacity*Math.min(1,lift/410);
+      const cloud=g.createLinearGradient(0,-72,0,41);
+      cloud.addColorStop(0,'#FFF2E3');
+      cloud.addColorStop(.66,'#FCE3DA');
+      cloud.addColorStop(1,'#EBACBC00');
+      g.fillStyle=cloud;
+      g.beginPath();
+      g.moveTo(-190,26);
+      g.bezierCurveTo(-172,7,-133,4,-102,6);
+      g.bezierCurveTo(-80,-24,-54,-15,-36,-16);
+      g.bezierCurveTo(-16,-66,38,-75,67,-24);
+      g.bezierCurveTo(103,-38,130,-12,130,4);
+      g.bezierCurveTo(162,4,205,10,214,25);
+      g.bezierCurveTo(141,44,-117,47,-190,26);
+      g.fill();
+      g.restore();
+    }
+  }
+
+  /* ============================================================ river: storybook riverside */
+  function grassPath(a,b){
+    const left=Math.max(a,cam-1), right=Math.min(b,cam+W+1);
+    if(right<=left) return;
+    const height=H-ground;
+    g.fillStyle='#A95833';
+    g.fillRect(left,ground,right-left,height);
+    const texture=art.trail;
+    if(!texture.complete||!texture.naturalWidth){
+      g.fillStyle='#9DBF68';
+      g.fillRect(left,ground,right-left,22);
+      return;
+    }
+    // Mirror alternate tiles so the painted edges meet without a visible seam.
+    const tileWidth=640;
+    g.save();
+    g.beginPath();
+    g.rect(left,ground,right-left,height);
+    g.clip();
+    for(let index=Math.floor(left/tileWidth);index*tileWidth<right;index++){
+      g.save();
+      const mirrored=index%2!==0;
+      g.translate((index+(mirrored?1:0))*tileWidth,ground);
+      if(mirrored) g.scale(-1,1);
+      g.drawImage(texture,0,0,tileWidth,height);
+      g.restore();
+    }
+    g.restore();
+  }
+  function drawCategorySign(label){
+    const cx=146, width=152, height=172, base=ground+4;
+    const top=base-height, sign=art.category_sign;
+    E(cx,ground+2,15,4,'#55482E55');
+    if(sign.complete&&sign.naturalWidth){
+      g.drawImage(sign,cx-width/2,top,width,height);
+    } else {
+      RS(cx-6,top+37,12,height-37,3,'#A67447',INK,2);
+      RS(cx-64,top,128,60,11,'#FFF4CC',INK,2);
+    }
+    g.save();
+    g.textBaseline='middle';
+    T(label,cx,top+31,28,'#3F3028');
+    g.restore();
+  }
+  function drawObstacle(x,y,w,h,image,fallback){
+    if(image.complete&&image.naturalWidth) g.drawImage(image,x,y,w,h);
+    else RS(x,y,w,h,8,fallback,INK,2);
+  }
+  function drawDiamond(cx,cy){
+    g.save();
+    g.translate(cx,cy+(CALM?0:Math.sin(time/240)*3));
+    const halo=g.createRadialGradient(0,0,3,0,0,31);
+    halo.addColorStop(0,'#FFF5B5BB');
+    halo.addColorStop(1,'#FFF5B500');
+    E(0,0,31,31,halo);
+    P([[-17,-6],[-9,-14],[9,-14],[17,-6],[0,16]],'#3DBFBE','#235D71');
+    P([[-15,-6],[-5,-6],[0,14]],'#1995A7');
+    P([[5,-6],[15,-6],[0,14]],'#68D8CB');
+    P([[-9,-13],[9,-13],[5,-6],[-5,-6]],'#C3F8E6');
+    line(-15,-6,15,-6,'#E5FFF6',1.4);
+    g.globalAlpha=CALM?1:.75+.25*Math.sin(time/180);
+    P([[21,-20],[22.5,-15],[27,-13.5],[22.5,-12],[21,-7],[19.5,-12],[15,-13.5],[19.5,-15]],'#FFFDEF');
+    P([[-20,8],[-19,11.5],[-15.5,12.5],[-19,13.5],[-20,17],[-21,13.5],[-24.5,12.5],[-21,11.5]],'#FFFDEF');
+    g.restore();
+  }
+  function drawTurtle(turtle){
+    const mode=turtle.mode;
+    if(mode==='gone') return;
+    const retreat=mode==='retreat', w=TURTLE_HALF*2, h=TURTLE_HEIGHT;
+    const t=retreat?Math.min(1,(time-turtle.retreat.start)/TURTLE_RETREAT):0;
+    const eased=1-(1-t)*(1-t);
+    const cx=retreat&&!CALM?turtle.retreat.from+(turtle.retreat.to-turtle.retreat.from)*eased:turtle.x;
+    const lift=retreat&&!CALM?Math.sin(Math.PI*t)*11:0;
+    let frame=CALM?0:Math.floor(turtle.stride/7)%2;
+    if(mode==='alert') frame=2;
+    if(mode==='chase'&&!CALM) frame=3+Math.floor(turtle.stride/10)%2;
+    if(retreat) frame=5;
+    g.save();
+    if(retreat) g.globalAlpha=Math.min(1,(1-t)*1.6);
+    E(cx,ground+2,w*.41,4,'#50392248');
+    g.translate(cx,ground-lift);
+    g.scale(turtle.direction,1);
+    const atlas=art.turtle_atlas;
+    if(atlas.complete&&atlas.naturalWidth){
+      const fw=atlas.naturalWidth/3, fh=atlas.naturalHeight/2;
+      g.drawImage(atlas,(frame%3)*fw,Math.floor(frame/3)*fh,fw,fh,-w/2,-h,w,h);
+    } else {
+      E(0,-h*.48,w*.35,h*.47,'#9B923C');
+      if(!retreat) E(w*.34,-h*.37,w*.15,h*.19,'#72A557');
+    }
+    g.restore();
+  }
+  function coinRiver(){ g.beginPath(); g.arc(0,0,16,0,7); g.fillStyle='#f0bd4f'; g.fill(); g.strokeStyle=INK; g.lineWidth=2.5; g.stroke();
+    g.beginPath(); g.arc(0,0,8,0,7); g.strokeStyle='#a06d1c'; g.lineWidth=2; g.stroke(); }
+  function pictureBox(box, river){
+    const shake=Math.max(0,(box.wrongEnd-time)/450);
+    const dx=CALM?0:Math.sin(shake*7*Math.PI)*shake*6;
+    const top=BOX_TOP, left=box.x-BOX_HALF+dx;
+    const isWrong=shake>0;
+    const rim=isWrong?'#C66C45':river?'#527F70':'#62518A';
+    const light=isWrong?'#FFEDE0':river?'#D5F0D6':'#F0E0FA';
+    R(left+4,top+5,BOX_HALF*2,BOX_BOTTOM-BOX_TOP,13,'#263E4B38');
+    RS(left,top,BOX_HALF*2,BOX_BOTTOM-BOX_TOP,12,rim,'#25453B',2.2);
+    R(left+5,top+5,BOX_HALF*2-10,BOX_BOTTOM-BOX_TOP-12,8,light);
+    RS(left+12,top+10,BOX_HALF*2-24,70,7,'#FFFDF0',rim,1.4);
+    pic(box,box.x+dx,top+12,94,65);
+    T(box.word,box.x+dx,top+105,26,'#213F42');
+    E(left+7,top+12,1.7,1.7,'#FFF8C5');
+    E(left+BOX_HALF*2-7,top+12,1.7,1.7,'#FFF8C5');
+  }
+  function drawRavine(pit){
+    const {x,w}=pit;
+    if(x+w<cam||x>cam+W) return;
+    const image=art.sandstone;
+    if(image.complete&&image.naturalWidth){
+      g.drawImage(image,x,ground,w,H-ground);
+      return;
+    }
+    const shade=g.createLinearGradient(0,ground,0,H);
+    shade.addColorStop(0,'#A7664550');
+    shade.addColorStop(.22,'#A05944');
+    shade.addColorStop(1,'#573449');
+    g.fillStyle=shade;
+    g.fillRect(x,ground,w,H-ground);
+  }
+  function drawRecoveryDust(){
+    if(!recoveryDust) return;
+    const progress=(time-recoveryDust.start)/(CALM?220:450);
+    if(progress>=1){ recoveryDust=null; return; }
+    const spread=CALM?.22:progress;
+    g.save();
+    g.globalAlpha=.72*(1-progress);
+    for(let i=0;i<5;i++){
+      const dx=(i-2)*(10+spread*11), dy=8+(i%2)*7;
+      E(recoveryDust.x+dx,ground-4-spread*dy,4+spread*5,3+spread*4,'#FBE5B2');
+    }
+    g.restore();
+  }
+  function drawFallReaction(){
+    const {pit,start}=fallReaction, sheet=art.swifty_fall;
+    g.save();
+    // Swifty can extend above the ledge while the cliff faces hide her below it.
+    g.beginPath();
+    g.rect(cam,0,W,ground);
+    g.rect(pit.x,ground,pit.w,H-ground);
+    g.clip();
+    if(sheet.complete&&sheet.naturalWidth){
+      const frame=CALM?1:Math.floor((time-start)/130)%6;
+      const width=sheet.naturalWidth/3, height=sheet.naturalHeight/2;
+      const shake=CALM?0:Math.sin((time-start)/24)*3;
+      const depth=Math.min(1,(y-ground)/46);
+      const center=x+(pit.x+pit.w/2-x)*depth;
+      g.translate(center+shake,y);
+      g.scale(face,1);
+      g.drawImage(sheet,(frame%3)*width,Math.floor(frame/3)*height,width,height,-52,-116,104,116);
+    }else bird(x,y);
+    g.restore();
+  }
+  function drawTurtleReaction(){
+    const elapsed=HURT_TIME-(hurtUntil-time);
+    const wobble=CALM?0:Math.sin(elapsed/25)*Math.max(0,1-elapsed/340);
+    const image=art.swifty_bonk;
+    g.save();
+    g.translate(x-wobble*7*face,y);
+    if(image.complete&&image.naturalWidth){
+      g.rotate(wobble*.065);
+      g.scale(face,1);
+      g.drawImage(image,-48,-110,96,110);
+    } else bird(0,0);
+    g.restore();
+    g.save();
+    g.globalAlpha=Math.min(1,(hurtUntil-time)/165);
+    g.beginPath();
+    g.ellipse(x,y-118,37,10,0,0,Math.PI*2);
+    g.strokeStyle='#FFE4A6AA';
+    g.lineWidth=1.6;
+    g.stroke();
+    for(let i=0;i<3;i++){
+      const angle=i*Math.PI*2/3+(CALM?0:elapsed/49);
+      const cx=x+37*Math.cos(angle), cy=y-118+10*Math.sin(angle);
+      const tip=6.3+1.5*Math.sin(angle);
+      const vertices=Array.from({length:10},(_,j)=>{
+        const a=j*Math.PI/5-Math.PI/2, r=tip*(j%2?.46:1);
+        return [cx+r*Math.cos(a),cy+r*Math.sin(a)];
+      });
+      P(vertices,'#FFDF62','#A45E2F');
+    }
+    g.restore();
+  }
+  function drawBalloon(cx,base,ready,passenger=false,lift=0){
+    if(cx+85<cam||cx-85>cam+W||base+lift<0) return;
+    if(base>ground-220) E(cx,ground+2,45-(ground-base)*.10,5,'#4F36295A');
+    const sprite=art.marigold;
+    if(sprite.complete&&sprite.naturalWidth){
+      const width=166, height=302, basketHeight=51;
+      const left=cx-width/2, top=base-height, rim=base-basketHeight;
+      if(passenger){
+        // The basket front draws over the live sprite, including the final wave.
+        const basketRow=798;
+        g.drawImage(sprite,0,0,sprite.naturalWidth,basketRow,left,top,width,height-basketHeight);
+        bird(x,y,ride.waveStart);
+        g.drawImage(sprite,0,basketRow,sprite.naturalWidth,sprite.naturalHeight-basketRow,
+          left,rim,width,basketHeight);
+      } else {
+        g.drawImage(sprite,left,top,width,height);
+      }
+      if(ready) E(cx,base-26,5,5,'#DCFFBAA8');
+      return;
+    }
+    g.save();
+    g.translate(cx,base);
+    const silk=g.createLinearGradient(-65,-272,60,-170);
+    silk.addColorStop(0,'#FFD18B'); silk.addColorStop(.5,'#F6A459'); silk.addColorStop(1,'#CA6658');
+    E(0,-231,68,68,'#96534E');
+    E(0,-232,65,65,silk);
+    g.beginPath();
+    g.moveTo(-14,-295); g.bezierCurveTo(-53,-283,-52,-203,-19,-169);
+    g.lineTo(19,-169); g.bezierCurveTo(52,-203,53,-283,14,-295);
+    g.closePath();
+    const coral=g.createLinearGradient(-45,-270,45,-174);
+    coral.addColorStop(0,'#F7AB92'); coral.addColorStop(.6,'#ED8276'); coral.addColorStop(1,'#CC655F');
+    g.fillStyle=coral; g.fill();
+    const gold=g.createLinearGradient(-15,-290,16,-170);
+    gold.addColorStop(0,'#FFF2B2'); gold.addColorStop(1,'#F0B85D');
+    E(0,-232,17,63,gold);
+    line(-49,-266,-57,-249,'#FFE2A7',3);
+    P([[0,-245],[10,-234],[0,-221],[-10,-234]],'#FFF6CA','#D38E59');
+    RS(-21,-173,42,12,3,'#AC6650','#733E40',2);
+    line(-17,-161,-43,-43,'#704A3C',2.5);
+    line(17,-161,43,-43,'#704A3C',2.5);
+    line(-8,-161,-22,-46,'#A06F4D',1.7);
+    line(8,-161,22,-46,'#A06F4D',1.7);
+    RS(-44,-52,88,19,6,'#633D39','#613A35',2);
+    g.restore();
+    // Draw Swifty between the back and front of the basket.
+    if(passenger) bird(x,y,ride.waveStart);
+    g.save();
+    g.translate(cx,base);
+    const wicker=g.createLinearGradient(0,-49,0,0);
+    wicker.addColorStop(0,'#CE8C55'); wicker.addColorStop(1,'#97543D');
+    P([[-46,-43],[46,-43],[32,-2],[-32,-2]],wicker,'#6C4539');
+    for(let i=0;i<4;i++){
+      line(-41+i*3,-33+i*8,41-i*3,-33+i*8,'#E2AA6E',2);
+    }
+    RS(-48,-49,96,9,4,'#EAB77F','#774D3F',1.8);
+    E(0,-23,9,8,'#81504B');
+    E(0,-24,5.5,5.5,ready?'#DCFFBA':'#E3AD78');
+    if(ready) E(-1.7,-26,2,1.8,'#FFF9C4');
+    g.restore();
+  }
+
+  /* ============================================================ shared: Swiftee, pictures, the frame */
+  const RUN_FRAMES=[1,2,3,4,5,3];
+  const WAVE_FRAMES=[0,1,2,3,2,1];
+  function bird(x,y,waveStart){
+    const wave=art.swifty_wave;
+    if(waveStart!==undefined&&wave.complete&&wave.naturalWidth){
+      const index=CALM?2:WAVE_FRAMES[Math.floor((time-waveStart)/120)%WAVE_FRAMES.length];
+      const width=wave.naturalWidth/4;
+      g.drawImage(wave,index*width,0,width,wave.naturalHeight,x-55,y-118,110,120);
+      return;
+    }
+    if(!art.swifty.complete||!art.swifty.naturalWidth){ fallbackBird(x,y); return; }
+    let pose=0;
+    if(airT>0) pose=v<-.5?6:7;
+    else if(Math.abs(speed)>.5) pose=RUN_FRAMES[Math.floor(time/78)%RUN_FRAMES.length];
+    const fw=88, fh=112;
+    g.save();
+    g.translate(x,y);
+    g.scale(face*Math.min(1.05,SQ.sx),SQ.sy);
+    g.drawImage(art.swifty,(pose%4)*fw,Math.floor(pose/4)*fh,fw,fh,-fw/2,1-fh,fw,fh);
+    g.restore();
+  }
+  function fallbackBird(x,y){g.save();g.translate(x,y);g.scale(face*Math.min(1.05,SQ.sx),Math.min(1,SQ.sy));let walk=Math.abs(speed)>.5&&grace>0?Math.sin(time/75)*9:0;g.translate(0,grace>0?-Math.abs(walk)*.35:0);g.rotate(grace>0?speed*.009:-.07);E(-13+walk,-4,13,6,'#e99b36');E(14-walk,-4,13,6,'#e99b36');E(0,-37,28,30,'#e4a62c');E(2,-40,27,28,'#ffca46');R(-27,-52,53,9,4,'#e3a430');E(-23,-33,12,18,'#fff6dc');E(0,-76,31,30,'#fdf9e9');P([[-13,-99],[-7,-116],[6,-101],[11,-111],[18,-99]],'#fdf9e9');E(5,-78,10,13,'#c6e8ef');E(-13,-63,6,3,'#f0b9a4');E(7,-78,7,10,'#1c465c');E(9,-82,2.5,3,'white');E(-16,-77,8,11,'#c6e8ef');E(-15,-77,5,8,'#1c465c');E(-14,-80,2,2,'white');P([[12,-68],[39,-61],[15,-52]],'#ee9b27');E(12,-63,4,2,'#cf761e');g.strokeStyle='#946031';g.lineWidth=7;g.beginPath();g.moveTo(-19,-54);g.lineTo(20,-15);g.stroke();R(9,-36,25,25,7,'#a9733c');R(11,-36,22,8,3,'#d7a15b');E(23,-25,3,3,'#f4d388');g.restore()}
+  function pic(o,cx,top,mw,mh){const im=imgs[o.img];if(im&&im.complete&&im.naturalWidth){const sc=Math.min(mw/im.width,mh/im.height);g.drawImage(im,cx-im.width*sc/2,top+(mh-im.height*sc)/2,im.width*sc,im.height*sc)}else T(o.emoji||'❓',cx,top+mh-8,mh*.8)}
+  function render(){
+    const river=theme()==='river';
+    const travelling=ride&&ride.phase!=='drift';
+    const lift=travelling?Math.max(0,ground-ride.base-90):0;
+    if(lift>0) drawFlightSky(lift);
+    drawBackdrop(art.mela,lift);
+    g.save(); g.translate(-cam,lift);
+    /* Ground and visible rock faces share the gap edges. */
+    const ps=pits.slice().sort((a,b)=>a.x-b.x); let a=-200;
+    for(const pit of ps) drawRavine(pit);
+    for(const p of ps){ grassPath(a,p.x); a=p.x+p.w; }
+    grassPath(a,finishX+900);
+    drawCategorySign(CFG.stages[stage].cat);
+    for(const log of logs) drawObstacle(log.x,ground-52,log.w,52,art.crate,'#B38755');
+    for(const platform of plats)
+      drawObstacle(platform.x,ground-platform.h,platform.w,platform.h,art.ledge,'#9D8893');
+    for(const turtle of turtles) drawTurtle(turtle);
+    for(const coin of coinList){
+      if(coin.done||(coin.drop&&time<coin.drop.start)) continue;
+      const position=coin.drop&&!CALM ? rewardPosition(coin) : {x:coin.x,y:coinY(coin)};
+      g.save();
+      g.translate(position.x,position.y);
+      if(!CALM) g.scale(.7+.3*Math.abs(Math.cos(time/220+coin.x*.022)),1);
+      if(art.coin.complete&&art.coin.naturalWidth)
+        g.drawImage(art.coin,-COIN_RADIUS,-COIN_RADIUS,2*COIN_RADIUS,2*COIN_RADIUS);
+      else coinRiver();
+      g.restore();
+    }
+    for(const box of items){
+      if(box.done) continue;
+      pictureBox(box,river);
+      line(box.x-22,ground+4,box.x+22,ground+4,'#FFF0A0',2.4);
+      if(stage===0&&tutorial===3&&box===items[0]){
+        const tip=BOX_TOP-12+(CALM?0:Math.sin(time/160)*4);
+        P([[box.x-13,tip-16],[box.x+13,tip-16],[box.x,tip]],'#D78426');
+      }
+    }
+    if(diamond&&!diamond.collected) drawDiamond(diamond.x,diamond.y);
+    const departing=ride?.fromStage===stage;
+    if(!departing) drawBalloon(finishX+32,ground,finishReady());
+    if(ride) drawBalloon(ride.cx,ride.base,true,travelling,lift);
+    if(!travelling){
+      const shadow=surfaceBelow(x,y,0);
+      if(Number.isFinite(shadow)) E(x,shadow+3,Math.max(12,29-(shadow-y)*.055),6,river?'#5b3a2944':'#2a0e0855');
+      drawRecoveryDust();
+      if(fallReaction) drawFallReaction();
+      else if(time<hurtUntil) drawTurtleReaction();
+      else bird(x,y);
+    }
+    for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.25;p.life--;g.globalAlpha=Math.max(0,p.life/45);E(p.x,p.y,4,4,p.col)}
+    g.globalAlpha=1; particles=particles.filter(p=>p.life>0);
+    g.restore();
+  }
+  function loop(t){
+    if(disposed) return;
+    time=t;
+    const dt=Math.min(2,(t-last)/16.67||1);
+    last=t;
+    if(CFG){
+      advanceBalloonRide();
+      for(let i=0,n=Math.ceil(dt);i<n;i++) step(dt/n);
+      render();
+    }
+    raf=requestAnimationFrame(loop);
+  }
+  function dispose(){
+    if(disposed) return;
+    disposed=true;
+    cancelAnimationFrame(raf);
+    clearInterval(bedTimer);
+    for(const timer of timers) clearTimeout(timer);
+    unlisten.forEach(remove=>remove());
+    BED.audio.pause();
+    if(voCur) voCur.a.pause();
+    effects.forEach(audio=>audio.pause());
+    window.gsap?.killTweensOf(SQ);
+  }
+
+  try {
+    if(config?.stages?.length) boot(config);
+    else if(EMBED){ post('ready'); later(()=>boot(EMBEDDED_CFG),500); }
+    else if(location.protocol==='file:') boot(EMBEDDED_CFG);
+    else { loadCard(); later(()=>boot(EMBEDDED_CFG),500); }
+    main.focus({preventScroll:true});
+    raf=requestAnimationFrame(loop);
+  } catch(error){
+    dispose();
+    throw error;
+  }
+  return {start:boot, dispose};
+}
+
+</script>
+<!-- END BUNDLED PLATFORM GAME -->
 <script type="application/json" id="cardData">
 {
   "version": "0.2",
@@ -16188,13 +17321,15 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
     const s = CARD.slides[i], st = document.getElementById("stage");
     if(st) st.classList.toggle("no-head", !!(s && s.data && s.data.no_heading));
   }
-  /* the platform game overlay belongs to ONE slide; any mount removes it */
+  let platformGame = null;
   function gameTeardown(){
-    document.querySelectorAll(".pg-box").forEach(b => b.remove());
-    const st = document.getElementById("stage"); if(st) st.classList.remove("game-on");
-    if(window.__pgMsg){ window.removeEventListener("message", window.__pgMsg); window.__pgMsg = null; }
-    /* [v4 ref-UI] the lesson's music bed comes back after the game (it steps aside while it runs) */
-    try{ if(typeof BG_MUSIC !== "undefined") BG_MUSIC.resume(); }catch(e){}
+    if(platformGame){ platformGame.dispose(); platformGame = null; }
+    document.querySelectorAll(".pg-box").forEach(box => box.remove());
+    const stage = document.getElementById("stage");
+    if(stage?.classList.contains("game-on")){
+      stage.classList.remove("game-on");
+      if(typeof BG_MUSIC !== "undefined") BG_MUSIC.resume();
+    }
   }
   (function wrapMount(){
     try {
@@ -16238,6 +17373,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
     const slots = xs.map((x, i) => {
       const s = document.createElement("div");
       s.className = "rp-slot" + (opts.ghost ? " rp-ghost-on" : "");
+      if(opts.ghost) s.style.setProperty("--slot-index", i);
       s.style.left = (x * 100) + "%";
       s.style.top = (ropeY(x, sag) - 10) + "px";
       s.innerHTML = (opts.clipLabels && opts.clipLabels[i]
@@ -16480,6 +17616,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
         targets.forEach((ti, k) => {
           const rc = ropeCard({ word: d.tokens[ti].w.replace(/[।,?!]/g, ""), cat: d.tokens[ti].cat, cls: "wh-rcard rp-seq-hidden-card" });
           hang(rope.slots[k], rc, false);
+          rope.slots[k].el.classList.add("rp-seq-hidden-slot");
         });
         rope.setProgress(1); rope.el.classList.add("rp-seq-hidden-line");
         const preHung = rope.slots.map(s => s.hang.firstChild);
@@ -16505,6 +17642,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
               const kk = pk;
               if(kk === 1){ rope.el.classList.remove("rp-seq-hidden-line"); rope.setProgress(0); }
               flyCopy(wrap, c, slotEl, d.tokens[s.i].w.replace(/[।,?!]/g, ""), ()=>{
+                slotEl.classList.remove("rp-seq-hidden-slot");
                 rc.classList.remove("rp-seq-hidden-card"); rc.classList.remove("rp-swing"); void rc.offsetWidth; rc.classList.add("rp-swing");
                 rope.setProgress(ropeAt(kk)); pop(); });
             }
@@ -16743,12 +17881,16 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
       host.appendChild(wrap);
       const rope = buildRope(wrap, { n: d.clips.length, sag: 14, label: d.rope_label,
         clipLabels: d.clips.map(c => c.label || ""), cls: "rp-sort" + (d.rope_label ? " rp-labelled" : "") });
+      let slotIndex = 0;
       const zones = rope.slots.map((s, i) => {
         const z = s.hang;
         z.classList.add("dd-zone", "rs-zone");
         z.dataset.key = d.clips[i].key; z.dataset.cap = String(d.clips[i].cap || 1);
         for(let p = 0; p < (d.clips[i].cap || 1); p++){
-          const pt = document.createElement("div"); pt.className = "rs-pt"; z.appendChild(pt);
+          const pt = document.createElement("div");
+          pt.className = "rs-pt";
+          pt.style.setProperty("--slot-index", slotIndex++);
+          z.appendChild(pt);
         }
         return z;
       });
@@ -16861,74 +18003,60 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
 
 
   /* ================================================================ PLATFORM_GAME (round 3) */
-  /* After «अब आपकी बारी!»: the run-and-jump game (Game.html) fills the whole stage in an iframe.
-     The lesson card is the single source of its words, pictures and VO: when the game says
-     "ready" it gets slide.data by postMessage. The game reports its events (correct/wrong cards,
-     falls, stages) as SwiftPAL signals; after the final voice-over the game sends "complete", which completes
-     this slide and opens the celebration. */
+  /* The platform game is bundled with this lesson so a preview can open it without an iframe. */
   SlideModules.PLATFORM_GAME = {
     mount(host, slide){
       noHeadSync(state.idx);
       gameTeardown();
-      const d = slide.data, mine = state.idx;
+      const mine = state.idx;
       state.ownsAudio = true; state.demoRunning = true; setNavActive(false);
       $("navBtn").style.display = "none";
-      if(typeof stopAudio === "function") try { stopAudio(); } catch(e){}
-      /* [v4 ref-UI] as in the reference lesson's balloon game: the game has its OWN music, so the
-         lesson bed steps aside (fades and pauses) and resumes where it was afterwards */
-      try{ if(typeof BG_MUSIC !== "undefined") BG_MUSIC.suspend(); }catch(e){}
-      const st = document.getElementById("stage");
-      st.classList.add("game-on");
+      if(typeof stopAudio === "function") stopAudio();
+      if(typeof BG_MUSIC !== "undefined") BG_MUSIC.suspend();
+
+      const stage = document.getElementById("stage");
       const box = document.createElement("div");
       box.className = "pg-box";
-      const fr = document.createElement("iframe");
-      fr.className = "pg-frame";
-      fr.title = "खेल";
-      fr.setAttribute("allow", "autoplay");
-      const retry = document.createElement("div");
-      retry.className = "pg-retry";
-      retry.hidden = true;
-      retry.innerHTML = '<span role="status">खेल लोड नहीं हो सका।</span><button type="button">फिर से कोशिश करें</button>';
-      let loadTimer;
-      const openGame = ()=>{
-        retry.hidden = true;
-        fr.src = d.src || "Game.html";
-        clearTimeout(loadTimer);
-        loadTimer = setTimeout(()=>{ if(box.isConnected) retry.hidden = false; }, 6500);
-      };
-      retry.querySelector("button").onclick = openGame;
-      /* the game can also read this directly (same origin) if a postMessage goes missing */
-      window.__pgConfig = d;
-      const send = ()=>{ try { fr.contentWindow.postMessage({ type: "swiftpal-game-config", config: d }, "*"); } catch(e){} };
-      window.__pgMsg = (e)=>{
-        const m = e.data;
-        if(e.source !== fr.contentWindow || !m || m.type !== "swiftpal-game" || state.idx !== mine) return;
-        if(m.event === "ready"){ send(); return; }
-        if(m.event === "started"){
-          clearTimeout(loadTimer);
-          retry.hidden = true;
-          fr.focus();
-        }
-        const p = Object.assign({ slide_id: slide.id, phase: slide.phase }, m); delete p.type;
-        SwiftPAL.emit("game_" + m.event, p);
-        if(m.event === "complete"){
+      stage.classList.add("game-on");
+      stage.appendChild(box);
+
+      const event = (name, data)=>{
+        if(state.idx !== mine || !box.isConnected) return;
+        try { SwiftPAL.emit("game_" + name, { slide_id: slide.id, phase: slide.phase, event:name, ...data }); }
+        catch(error){ console.warn("Platform game event could not be recorded", error); }
+        if(name === "complete"){
           state.demoRunning = false;
           gameTeardown();
           $("navBtn").style.display = "";
+          platformArrivalSlide = mine+1;
           completeSlide(true);
         }
       };
-      window.addEventListener("message", window.__pgMsg);
-      fr.addEventListener("load", send);
-      openGame();
-      box.append(fr, retry);
-      st.appendChild(box);
+      const view = document.createElement("div");
+      view.className = "pg-view";
+      box.appendChild(view);
+      const start = ()=>{
+        try {
+          const root = view.shadowRoot || view.attachShadow({ mode:"open" });
+          root.textContent = "";
+          root.appendChild($("platformGameTemplate").content.cloneNode(true));
+          platformGame = mountSwiftpalPlatform(root, slide.data, event);
+        } catch(error){
+          console.error("Platform game could not start", error);
+          const retry = document.createElement("div");
+          retry.className = "pg-retry";
+          retry.innerHTML = '<span role="status">खेल लोड नहीं हो सका।</span><button type="button">फिर से कोशिश करें</button>';
+          retry.querySelector("button").onclick = ()=>{ retry.remove(); start(); };
+          box.appendChild(retry);
+        }
+      };
+      start();
     }
   };
 
   /* ================================================================ the rope LANDING */
   /* SME brief (deck slide 3): one title «नाम वाले शब्द»; a golden rope; four picture cards
-     (मीना → कुत्ता → गेंद → स्कूल) arrive one by one from the left, settle with one small swing;
+     (स्कूल → गेंद → कुत्ता → मीना) arrive one by one from the right, settle with one small swing;
      a round yellow-orange ▶ play button, usable at once, labelled «पाठ शुरू करें». Reduced motion:
      the cards are simply there. */
   function renderRopeLanding(){
@@ -16946,13 +18074,15 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
       f.className = "lr-float";
       f.style.left = (x * 100) + "%";
       f.style.top = (ropeY(x, 16) - 10) + "px";
-      f.style.animationDelay = (0.35 + i * 0.65) + "s";
+      f.style.setProperty("--card-index", cells.length - 1 - i);
       f.innerHTML = ROPE_CLIP_MARKUP;
       f.appendChild(ropeCard({ word: c.word, img: c.img, emoji: c.emoji, cls: "lr-card" }));
       rope.el.appendChild(f);
     });
     el.appendChild(box);
     el.classList.add("show", "lr-show");
+    const frame = el.closest(".sg-card");
+    if(frame) frame.classList.add("lr-cover");
     const content = el.closest && el.closest(".sg-content");
     if(content) content.classList.add("has-hero", "lr-content");
     const t = document.getElementById("sgTitle"); if(t) t.classList.add("lr-title");
@@ -17111,7 +18241,10 @@ function clearHost(){
   stopAudio();
 }
 
+let platformArrivalSlide = -1;
 function mountSlide(idx){
+  const fromBalloon = idx === platformArrivalSlide;
+  platformArrivalSlide = -1;
   state.idx = idx;
   state.slideStart = Date.now();
   state.attempts = 0; state.selectedKey = null; state.locked = false;
@@ -17125,6 +18258,9 @@ function mountSlide(idx){
   state.demoRunning = false;  // [24a N8] true while a self-driving teach chain runs (blocks the replay chips)
   const slide = CARD.slides[idx];
   clearHost();
+  if(fromBalloon && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+    $("stage").animate?.([{opacity:0},{opacity:1}],{duration:620,easing:"ease-out"});
+  }
 
   // header prompt
   $("promptText").textContent = slide.prompt_hi || "";
