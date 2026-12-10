@@ -14,7 +14,7 @@
             hints.wrong("_", el);
           };
         });
-        const readOpts = (done)=> sequence([...optRow.children].map(el => ({ clip: clip(el.dataset.audio), el: el })),
+        const readOpts = (done)=> liveSeq([...optRow.children].map(el => ({ clip: clip(el.dataset.audio), el: el })),
           (it)=> it.el.classList.add("is-reading"), done);
         say(A(slide, "prompt"), ()=> say(A(slide, "line_pre"), ()=> setTimeout(()=> say(A(slide, "line_post"),
           ()=> readOpts(()=>{ armed = true; hints.arm(); })), 650)));

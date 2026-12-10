@@ -133,6 +133,10 @@ SC_ANCHOR = '''      [...optRow.children].forEach(el => {
         el.onclick = ()=>{ hints.touch();'''
 rep(SC_ANCHOR, io.open(os.path.join(D, "tapfill_snippet.js"), encoding="utf-8").read() + SC_ANCHOR)
 
+# Keep the same tray lock when a replay highlights a word card.
+rep("  function sayLocked(host, src, cb){", "  function sayLocked(host, src, cb, wordCard){")
+rep("    say(src, release);", "    if(wordCard) sayCardWord(src, wordCard, release);\n    else say(src, release);")
+
 css += r'''
 
 /* ============================================================== «भाषा के मोती» (G3 grammar) */

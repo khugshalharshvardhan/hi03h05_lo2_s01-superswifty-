@@ -13,34 +13,45 @@
     * a correct card speaks «दादी, व्यक्ति का नाम।»; input pauses while it speaks; landing still resolves
     * a wrong card: soft cue + shake + «यह व्यक्ति का नाम नहीं है।» — one error per contact, never removed
     * stage-specific hurdles (logs, gaps, a raised platform), every pit/platform drawn and collided
-    * fall → nearest safe checkpoint, «फिर से कोशिश कीजिए।», progress kept; repeated falls pulse जंप
+    * ravine fall → return to the last safe spot with «फिर से कोशिश कीजिए।»
+    * turtle contact → brief dizzy reaction at the current spot
     * the balloon opens only at 3/3; early → «अभी कुछ सही कार्ड बाकी हैं…», walk back freely
     * recorded Hindi VO remains queued during play
     * end: Swifty waves from the balloon before the lesson resumes
 -->
 <style>
-*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#153d46;display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden;font-family:'Nirmala UI','Mangal',system-ui,sans-serif;touch-action:none;user-select:none}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#ed9c7d url("assets/UI/runner_mela.webp") center 57%/cover no-repeat;display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden;font-family:'Nirmala UI','Mangal',system-ui,sans-serif;touch-action:none;user-select:none}
+body.pg-airborne{background:linear-gradient(#866294,#D890AA 47%,#F6B5A1 80%,#FFD597)}
 main{width:min(100vw,177.78vh);width:min(100vw,177.78dvh);aspect-ratio:16/9;position:relative;overflow:hidden;background:#c4edff;container-type:inline-size}
 canvas{width:100%;height:100%;display:block}
 button{cursor:pointer;touch-action:none;border:3px solid white;background:#f7fcff;color:#214c69;font:800 3cqw system-ui;box-shadow:0 5px #20495d55;min-width:6.4cqw;min-height:5.8cqw;border-radius:22%;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
 button:hover:not(:disabled){filter:brightness(1.04);transform:translateY(-2px)}
 button:active{transform:translateY(4px);box-shadow:none}
 button:focus-visible{outline:4px solid #163f70;outline-offset:3px}
-footer{position:absolute;bottom:2.8%;left:3%;right:3%;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
-footer button{pointer-events:auto;width:7.1cqw;height:7.1cqw;min-width:42px;min-height:42px;padding:0;
-  border:0;border-radius:28%;color:#15384C;box-shadow:none;
-  background:#8BD2BB url("assets/UI/runner_move_button.png") center/100% 100% no-repeat;
-  filter:drop-shadow(0 5px 4px #1C42395C)}
-footer button:hover:not(:disabled){filter:drop-shadow(0 6px 5px #1C42395C) brightness(1.06)}
-footer button:active{transform:translateY(4px) scale(.97);filter:drop-shadow(0 2px 2px #1C423966)}
-#jump{width:8.2cqw;height:8.2cqw;border-radius:50%;color:#543316;
-  background:#FFBF38 url("assets/UI/runner_jump_button.png") center/100% 100% no-repeat}
+canvas{touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
 @media (prefers-reduced-motion:reduce){article,button{animation:none!important;transition:none!important}}
-button.guide{outline:5px solid #ffdf51;animation:guidePulse .8s infinite alternate}
-@keyframes guidePulse{to{outline-offset:8px;box-shadow:0 0 22px #ffde4f}}
-#tutorialCue{position:absolute;bottom:17%;transform:translateX(-50%);display:none;pointer-events:none;font-size:4cqw;z-index:3;animation:cueBob .7s infinite alternate}
-@keyframes cueBob{to{transform:translate(-50%,-14%)}}
-#tutorialCue[data-side=right]{left:91%}#tutorialCue[data-side=left]{left:14%}
+#tutorialCue{
+  position:absolute;z-index:3;left:50%;bottom:4%;transform:translateX(-50%);pointer-events:none;
+  display:flex;align-items:center;gap:1.15cqw;padding:.55cqw 1.45cqw .4cqw;
+  border:2px solid #FFE8BA;border-radius:999px;background:#fff6e8f0;color:#5B3A29;
+  box-shadow:0 4px 12px #54291760;font:700 clamp(12px,2.15cqw,26px) Kalam,'Nirmala UI',sans-serif;
+  white-space:nowrap;
+}
+#tutorialCue[hidden],.balloon-flight #tutorialCue{display:none}
+.gesture-demo{position:relative;display:grid;place-items:center;width:clamp(46px,8cqw,90px);
+  height:clamp(25px,4.7cqw,56px);font:700 clamp(19px,3.5cqw,44px) system-ui,sans-serif;}
+.gesture-demo b{color:#936023}
+.gesture-demo i{position:absolute;top:24%;left:38%;font:normal clamp(17px,3cqw,37px) system-ui,sans-serif;
+  filter:drop-shadow(0 2px 2px #85492B72);}
+#tutorialCue[data-gesture=drag] .gesture-demo i{animation:demoDrag 1.6s ease-in-out infinite}
+#tutorialCue[data-gesture=swipe] .gesture-demo i{animation:demoSwipe 1.4s ease-out infinite}
+#tutorialCue kbd{font:700 clamp(10px,1.2cqw,15px) system-ui,sans-serif;color:#694B3D;
+  background:#F2DAB5;border-radius:7px;padding:.2em .55em;}
+@media (pointer:coarse){#tutorialCue kbd{display:none}}
+@media (prefers-reduced-motion:reduce){.gesture-demo i{display:none}}
+@keyframes demoDrag{0%,100%{transform:translate(-85%,8%)}50%{transform:translate(80%,8%)}}
+@keyframes demoSwipe{0%{transform:translate(13%,35%);opacity:.5}55%,78%{transform:translate(13%,-50%);opacity:1}100%{transform:translate(13%,-50%);opacity:0}}
 .overlay{position:absolute;inset:0;display:none;place-items:center;background:#153d4666;backdrop-filter:blur(3px);z-index:6}
 article{background:#fff8df;border:5px solid white;border-radius:30px;padding:3%;text-align:center;color:#16446b;font-size:2.4cqw;box-shadow:0 15px 50px #12394f66}
 article{animation:panelArrive .48s cubic-bezier(.2,.8,.25,1.15) both}
@@ -56,8 +67,6 @@ article h1{margin:.2em;font-size:4cqw}
 @font-face{font-family:Kalam;font-weight:700;font-display:swap;src:url(assets/fonts/kalam_deva.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
 @font-face{font-family:Kalam;font-weight:700;font-display:swap;src:url(assets/fonts/kalam_latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2122,U+2190-2193,U+FEFF,U+FFFD}
 button svg{width:2.4cqw;height:2.4cqw;display:block;margin:auto;pointer-events:none}
-footer button svg{width:2.75cqw;height:2.75cqw}
-#jump svg{width:3.15cqw;height:3.15cqw}
 main[data-theme=river]{--ink:#5b3a29;--paper:#fffaf0;--hl:#8a3f6b;font-family:Kalam,'Nirmala UI',Mangal,sans-serif}
 main[data-theme=river] #end button{border:2.5px solid var(--ink);background:var(--paper);color:var(--ink);box-shadow:3px 5px 0 #5b3a2940;border-radius:28% 34% 26% 32%}
 main[data-theme=mela]{--ink:#4a2a5e;--hl:#b8336a}
@@ -67,7 +76,6 @@ main[data-theme=mela] article{background:#fffaf2;border:4px solid #ffd58a;color:
 #flightLabel{position:absolute;z-index:4;left:4%;top:4%;pointer-events:none;padding:.8cqw 1.6cqw .6cqw;
   border:2px solid #fff3d6;border-radius:18px;background:#fff4ddeb;color:#603b4e;
   box-shadow:0 4px 15px #59385629;font:700 clamp(14px,2.4cqw,33px) Kalam,'Nirmala UI',sans-serif}
-.balloon-flight footer{visibility:hidden}
 #farewellFade{position:absolute;inset:0;z-index:8;opacity:0;pointer-events:none;background:#fff4dd;
   transition:opacity .6s ease-in-out}
 main.leaving #farewellFade{opacity:1}
@@ -77,10 +85,11 @@ main.leaving #farewellFade{opacity:1}
 </head>
 <body>
 <main data-theme="river" tabindex="-1"><canvas width="1280" height="720"></canvas>
-<footer><div><button id="left" aria-label="बाएँ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button> <button id="right" aria-label="दाएँ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><button id="jump" aria-label="कूदिए"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button></footer>
 <div id="flightLabel" role="status" hidden></div>
 <div id="farewellFade" aria-hidden="true"></div>
-<div id="tutorialCue" aria-hidden="true"></div>
+<div id="tutorialCue" role="status" hidden>
+  <span class="gesture-demo" aria-hidden="true"><b></b><i>👆</i></span><span class="gesture-label"></span><kbd></kbd>
+</div>
 <div id="end" class="overlay"><article><div style="font-size:7cqw">🏆</div><h1>खज़ाना मिल गया!</h1><p id="endStats"></p>
   <div class="row"><button id="replay" aria-label="फिर से खेलिए">↻</button></div></article></div>
 </main>
@@ -90,11 +99,12 @@ function mountSwiftpalPlatform(root,config,notify){
   "use strict";
   const W=1280,H=720,ground=535;
   const $=selector=>root.querySelector(selector);
-  const main=$('main'), g=$('canvas').getContext('2d');
+  const main=$('main'), canvas=$('canvas'), g=canvas.getContext('2d');
+  const backdropHost=root.host||document.body;
   if(!g) throw new Error('The platform game needs a 2D canvas');
   const EMBED=typeof notify==='function';
   const post=(event,data)=>{ if(EMBED&&!disposed) notify(event,data); };
-  let disposed=false, raf;
+  let disposed=false, raf, backdropAirborne=false;
   const timers=new Set(), unlisten=[], effects=new Set();
   function later(fn,delay){
     const id=setTimeout(()=>{ timers.delete(id); if(!disposed) fn(); },delay);
@@ -113,12 +123,16 @@ function mountSwiftpalPlatform(root,config,notify){
     {logs:[355,1828], pits:[[958,85],[2265,90]], plats:[[500,112,64],[1370,120,104],[2690,116,78]], patrols:[[1530,1560],[3080,3150]]},
     {logs:[355,1389,2270], pits:[[940,100],[1825,94]], plats:[[500,112,72],[2690,120,114],[3140,114,92]], patrols:[[838,878],[2420,2475],[3300,3348]]}
   ];
-  const BOX_HALF=62, BOX_BOTTOM=ground-163, BOX_TOP=BOX_BOTTOM-114;
+  const BOX_SIZE=114, BOX_HALF=BOX_SIZE/2, BOX_BOTTOM=ground-163, BOX_TOP=BOX_BOTTOM-BOX_SIZE;
+  const BRICK_HITS=[2,3,3,2,2,3];
   const PLAYER_HEIGHT=116, BODY_HALF=40, COIN_RADIUS=21;
+  const OBSTACLE_HALF=34;
   const FOOT_HALF=11, PIT_EDGE=12, RAVINE_SLOW_DEPTH=24;
   const JUMP_SPEED=19, DIAMOND_JUMP_SPEED=23;
   const TURTLE_HALF=31, TURTLE_HEIGHT=43, HURT_TIME=650;
   const TURTLE_PATROL=.72, TURTLE_CHASE=3.05, TURTLE_RETREAT=660;
+  const TURTLE_DROP_DURATION=650, TURTLE_LANDING_GRACE=250;
+  const WORD_CATCH_DURATION=250, WORD_REWARD_HOLD=350, WORD_REWARD_FADE=240;
   const CHECKPOINTS=[90,1200,2080];
 
   /* ---------------------------------------------------------------- config (from the lesson card) */
@@ -127,15 +141,28 @@ function mountSwiftpalPlatform(root,config,notify){
   const art={
     mela:new Image(), swifty:new Image(), swifty_wave:new Image(), swifty_fall:new Image(),
     swifty_bonk:new Image(), sandstone:new Image(), marigold:new Image(), coin:new Image(),
-    crate:new Image(), ledge:new Image(), turtle_atlas:new Image(), trail:new Image(), category_sign:new Image()
+    crate:new Image(), brick_box:new Image(), ledge:new Image(), turtle_atlas:new Image(), trail:new Image(), category_sign:new Image()
   };
   for(const [name,image] of Object.entries(art)){
-    const extension=name==='mela'||name==='trail'?'jpg':'png';
-    image.src='assets/UI/runner_'+name+'.'+extension;
+    image.src='assets/UI/runner_'+name+'.webp';
+  }
+  function loadRoundPictures(index){
+    const round=CFG.stages[index];
+    if(!round) return;
+    for(const card of round.cards){
+      if(!card.img||imgs[card.img]) continue;
+      const image=new Image();
+      imgs[card.img]=image;
+      const path='assets/Images/'+card.img;
+      image.onerror=()=>{
+        image.onerror=null;
+        if(!disposed) image.src=path+'.png';
+      };
+      image.src=path+'.webp';
+    }
   }
   function boot(cfg){
     if(disposed||CFG||!cfg||!cfg.stages?.length) return; CFG=cfg;
-    for(const st of CFG.stages) for(const cd of st.cards){ if(cd.img&&!imgs[cd.img]){ const im=new Image(); im.src='assets/Images/'+cd.img+'.png'; imgs[cd.img]=im; } }
     cardTarget=CFG.stages.reduce((n,st)=>n+st.cards.filter(c=>c.ok).length,0);
     init();
     render();
@@ -150,9 +177,10 @@ function mountSwiftpalPlatform(root,config,notify){
   const EMBEDDED_CFG={"src":"Game.html","stages":[{"cat":"व्यक्ति","cards":[{"word":"दादी","img":"obj_dadi","emoji":"👵","ok":true,"vo":"vo_gm_ok_1_dadi"},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"किसान","img":"obj_kisan","emoji":"👨‍🌾","ok":true,"vo":"vo_gm_ok_1_kisan"},{"word":"स्कूल","img":"obj_school","emoji":"🏫","ok":false},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":true,"vo":"vo_gm_ok_1_meena"},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":false}],"instr":"vo_gm_instr_1","wrong":"vo_gm_wrong_1"},{"cat":"जानवर","cards":[{"word":"कलम","img":"obj_kalam","emoji":"🖊️","ok":false},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":true,"vo":"vo_gm_ok_2_kutta"},{"word":"गाय","img":"obj_gaay","emoji":"🐄","ok":true,"vo":"vo_gm_ok_2_gaay"},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"तोता","img":"obj_tota","emoji":"🦜","ok":true,"vo":"vo_gm_ok_2_tota"}],"instr":"vo_gm_instr_2","wrong":"vo_gm_wrong_2"},{"cat":"चीज़","cards":[{"word":"गाँव","img":"scn_gaon","emoji":"🏘️","ok":false},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":true,"vo":"vo_gm_ok_3_gend"},{"word":"छाता","img":"obj_chhata","emoji":"☂️","ok":true,"vo":"vo_gm_ok_3_chhata"},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":false},{"word":"कलम","img":"obj_kalam","emoji":"🖊️","ok":true,"vo":"vo_gm_ok_3_kalam"},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false}],"instr":"vo_gm_instr_3","wrong":"vo_gm_wrong_3"},{"cat":"जगह","cards":[{"word":"स्कूल","img":"obj_school","emoji":"🏫","ok":true,"vo":"vo_gm_ok_4_school"},{"word":"बिल्ली","img":"obj_billi","emoji":"🐈","ok":false},{"word":"गाँव","img":"scn_gaon","emoji":"🏘️","ok":true,"vo":"vo_gm_ok_4_gaon"},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false},{"word":"लखनऊ","img":"scn_lucknow","emoji":"🕌","ok":true,"vo":"vo_gm_ok_4_lucknow"}],"instr":"vo_gm_instr_4","wrong":"vo_gm_wrong_4"}],"vo":{"tut_move":"vo_gm_tut_move","tut_jump":"vo_gm_tut_jump","tut_collect":"vo_gm_tut_collect","tut_guide":"vo_gm_tut_guide","tut_guide2":"vo_gm_tut_guide2","fall":"vo_gm_fall","early":"vo_gm_early","stage_done":"vo_gm_stage_done","final":"vo_gm_final"},"no_heading":true,"gate_before":true};
 
   /* ---------------------------------------------------------------- recorded VO, queued */
-  let voQ=[],voCur=null,voPause=false,openingVoiceBlocked=false;
+  let voQ=[],voCur=null,voPause=false;
   function vo(id,opt){ opt=opt||{}; if(!id){ if(opt.cb) opt.cb(); return; }
-    voQ.push({id,pause:!!opt.pause,cb:opt.cb,retryOnGesture:opt.retryOnGesture}); if(!voCur) nextVO(); }
+    if(opt.once&&(voCur?.it.id===id||voQ.some(clip=>clip.id===id))) return;
+    voQ.push({id,pause:!!opt.pause,cb:opt.cb}); if(!voCur) nextVO(); }
   function nextVO(){
     const it=voQ.shift(); if(!it){ voCur=null; voPause=false; return; }
     const a=new Audio('assets/Audio/'+it.id+'.ogg'); voCur={a,it}; voPause=it.pause;
@@ -170,10 +198,7 @@ function mountSwiftpalPlatform(root,config,notify){
     const timeout=later(finish,12000);
     a.onended=finish;
     a.onerror=finish;
-    Promise.resolve(a.play()).catch(error=>{
-      if(it.retryOnGesture&&error.name==='NotAllowedError') openingVoiceBlocked=true;
-      finish();
-    });
+    Promise.resolve(a.play()).catch(finish);
   }
   /* The browser can block audio on a direct visit. Controls stay live and retry audio on input. */
   const BED={
@@ -197,10 +222,6 @@ function mountSwiftpalPlatform(root,config,notify){
   function enableGameAudio(){
     if(!CFG) return;
     BED.play();
-    if(openingVoiceBlocked){
-      openingVoiceBlocked=false;
-      if(tutorial===1) vo(VO('tut_move'));
-    }
   }
   listen(main,'pointerdown',enableGameAudio);
   listen(document,'keydown',enableGameAudio);
@@ -224,10 +245,11 @@ function mountSwiftpalPlatform(root,config,notify){
     else GS.fromTo(SQ,{sx:1.2,sy:.8},{sx:1,sy:1,duration:.45,ease:'elastic.out(1,.4)',overwrite:true}); }
   /* ---------------------------------------------------------------- state */
   let stage=0,total=0,coins=0,errors=0,x=90,y=ground,v=0,speed=0,buffer=0,grace=0,face=1,cam=0,keys={};
-  let items=[],coinList=[],logs=[],pits=[],plats=[],blocks=[],turtles=[],particles=[],time=0,last=0;
+  let items=[],coinList=[],wordDrops=[],logs=[],pits=[],plats=[],blocks=[],turtles=[],particles=[],time=0,last=0;
   let diamond=null;
+  let drag=null, swipeCarry=0;
   let fallReaction=null, recoveryDust=null;
-  let airT=0, jumpActive=false, checkpoint=90, hitsTaken=0, hurtUntil=0;
+  let airT=0, jumpActive=false, checkpoint=90, hurtUntil=0;
   let tutorial=0,locked=true,finishX=2700,safeX=90,falls={},earlyWarned=false,done=false;
   let ride=null;
   const BALLOON_ARRIVAL_X=228, BALLOON_SKY=650, BALLOON_ENTRY_X=340;
@@ -236,9 +258,11 @@ function mountSwiftpalPlatform(root,config,notify){
 
   function init(announce=true){
     const st=CFG.stages[stage], co=COURSE[stage]||COURSE[COURSE.length-1];
+    loadRoundPictures(stage);
     main.dataset.theme=theme();
     speed=0;buffer=0;grace=0;airT=0;jumpActive=false;face=1;x=90;y=ground;v=0;cam=0;keys={};earlyWarned=false;falls={};safeX=90;
-    items=st.cards.map((card,i)=>({...card,x:760+i*440,done:false,wrongEnd:0}));
+    items=st.cards.map((card,i)=>({...card,x:760+i*440,done:false,hits:0,
+      hitsToBreak:BRICK_HITS[(i+stage)%BRICK_HITS.length],hitUntil:0}));
     finishX=items[items.length-1].x+520;
     logs=co.logs.map(lx=>({x:lx,w:70})); pits=co.pits.map(p=>({x:p[0],w:p[1]})); plats=co.plats.map(p=>({x:p[0],w:p[1],h:p[2]}));
     blocks=[...logs.map(log=>({...log,top:ground-52})),
@@ -246,10 +270,12 @@ function mountSwiftpalPlatform(root,config,notify){
     const diamondCard=co.diamondAbove&&items.find(card=>card.img===co.diamondAbove);
     const launchRock=diamondCard&&blocks.find(block=>block.h&&block.x+block.w<diamondCard.x);
     diamond=launchRock?{x:diamondCard.x-13,y:BOX_TOP-62,launchRock,collected:false}:null;
-    checkpoint=CHECKPOINTS[0]; hitsTaken=0; hurtUntil=0;
+    clearGesture();
+    checkpoint=CHECKPOINTS[0]; hurtUntil=0;
     fallReaction=null; recoveryDust=null;
     turtles=co.patrols.map(([start,end])=>makeTurtle(start,end));
     coinList=[];
+    wordDrops=[];
     for(const log of logs){
       addCoin(log.x-35,ground-72);
       addCoin(log.x+log.w/2,ground-139);
@@ -268,21 +294,82 @@ function mountSwiftpalPlatform(root,config,notify){
 
   /* ---------------------------------------------------------------- tutorial (stage 1 only) */
   const cue=$('#tutorialCue');
+  let cueRevision=0;
+  function showGestureCue(mode){
+    cue.hidden=!mode;
+    if(mode){
+      const swipe=mode==='swipe';
+      cue.dataset.gesture=mode;
+      cue.querySelector('.gesture-demo b').textContent=swipe?'↑':'↔';
+      cue.querySelector('.gesture-label').textContent=swipe?'कूदने के लिए ऊपर स्वाइप कीजिए':'बाएँ या दाएँ खींचिए';
+      cue.querySelector('kbd').textContent=swipe?'↑ / Space':'← →';
+    }
+    return ++cueRevision;
+  }
   function guide(n){
-    tutorial=n; for(const b of root.querySelectorAll('.guide')) b.classList.remove('guide'); cue.style.display='none';
-    if(n===1||n===2){ const b=$(n===1?'#right':'#jump'); b.classList.add('guide'); cue.dataset.side=n===1?'left':'right'; cue.textContent='👇'; cue.style.display='block'; }
-    if(n===1) vo(VO('tut_move'),{retryOnGesture:true});
-    if(n===2) vo(VO('tut_jump'));
+    tutorial=n;
+    showGestureCue(n===1?'drag':n===2?'swipe':null);
     if(n===3){ vo(VO('tut_collect')); vo(VO('tut_guide')); vo(VO('tut_guide2')); }
   }
   /* ---------------------------------------------------------------- controls */
   function jump(){ if(!locked&&!voPause&&tutorial!==0) buffer=8; }
+  function clearGesture(){
+    const id=drag?.id;
+    drag=null;
+    swipeCarry=0;
+    if(id!==undefined&&canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+  }
+  function updateGesture(event){
+    if(drag?.id!==event.pointerId) return;
+    const {clientX,clientY}=event, scale=drag.scale;
+    const limit=44*scale, deadzone=9*scale;
+    const offset=Math.max(-limit,Math.min(limit,clientX-drag.anchorX));
+    drag.anchorX=clientX-offset;
+    drag.move=Math.sign(offset)*Math.max(0,(Math.abs(offset)-deadzone)/(limit-deadzone));
+    const rise=drag.swipeY-clientY;
+    if(drag.didSwipe){
+      if(rise>0) drag.swipeY=clientY;
+      else if(rise<-25*scale){
+        drag.didSwipe=false;
+        drag.swipeY=clientY;
+        drag.swipeX=clientX;
+      }
+      return;
+    }
+    if(rise<=0){
+      drag.swipeY=clientY;
+      drag.swipeX=clientX;
+    }else if(rise<9*scale&&Math.abs(clientX-drag.swipeX)>12*scale){
+      drag.swipeX=clientX;
+    }else if(rise>=30*scale&&rise>=.7*Math.abs(clientX-drag.swipeX)){
+      drag.didSwipe=true;
+      drag.swipeY=clientY;
+      swipeCarry=drag.move;
+      jump();
+    }
+  }
+  listen(canvas,'pointerdown',event=>{
+    if(drag||!event.isPrimary||event.button!==0||locked||!tutorial) return;
+    const {clientX,clientY,pointerId}=event;
+    const scale=Math.max(.65,Math.min(1,canvas.getBoundingClientRect().width/950));
+    swipeCarry=0;
+    drag={id:pointerId,anchorX:clientX,swipeX:clientX,swipeY:clientY,scale,move:0,didSwipe:false};
+    if(event.isTrusted) canvas.setPointerCapture(pointerId);
+    main.focus({preventScroll:true});
+  });
+  listen(canvas,'pointermove',updateGesture);
+  listen(canvas,'pointerup',event=>{
+    if(drag?.id!==event.pointerId) return;
+    updateGesture(event);
+    if(drag.didSwipe&&(buffer>0||jumpActive)) swipeCarry=drag.move;
+    drag=null;
+  });
+  for(const event of ['pointercancel','lostpointercapture']){
+    listen(canvas,event,e=>{ if(drag?.id===e.pointerId) clearGesture(); });
+  }
   listen(document,'keydown',e=>{ if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','w'].includes(e.key)){ e.preventDefault(); keys[e.key]=true; if(['ArrowUp',' ','w'].includes(e.key)&&!e.repeat) jump(); } });
   listen(document,'keyup',e=>{ keys[e.key]=false; });
-  listen(window,'blur',()=>{ keys={}; });
-  for(const [id,k] of [['left','ArrowLeft'],['right','ArrowRight']]){ const b=$('#'+id);
-    b.onpointerdown=e=>{ b.setPointerCapture(e.pointerId); keys[k]=true; }; b.onpointerup=b.onpointercancel=()=>keys[k]=false; b.onlostpointercapture=()=>keys[k]=false; }
-  $('#jump').onpointerdown=jump;
+  listen(window,'blur',()=>{ keys={}; clearGesture(); });
   $('#replay').onclick=()=>location.reload();
   function burst(px,py,col){ for(let i=0;i<18;i++) particles.push({x:px,y:py,vx:(Math.random()-.5)*12,vy:-Math.random()*9,life:45,col:col||'#ffdf64'}); }
   const overPit=px=>pits.find(p=>px>p.x+PIT_EDGE&&px<p.x+p.w-PIT_EDGE);
@@ -294,30 +381,15 @@ function mountSwiftpalPlatform(root,config,notify){
     if(coinList.some(o=>Math.hypot(cx-o.x,cy-o.y)<2*pad)) return;
     coinList.push({x:cx,y:cy,done:false});
   }
-  const coinY=coin=>coin.y+(CALM||coin.drop?0:Math.sin(time/260+coin.x)*2);
-  const REWARD_DURATION=560;
-  function dropRewardCoins(box){
-    // Same-height landing spots on the clear grass beneath every picture box.
-    for(const [index,offset] of [56,0,-56].entries()){
-      coinList.push({x:box.x+offset,y:ground-24,done:false,
-        drop:{start:time+index*105,fromX:box.x+72,fromY:BOX_BOTTOM-38}});
-    }
-  }
-  function rewardPosition(coin){
-    if(time>=coin.drop.start+REWARD_DURATION) return {x:coin.x,y:coin.y};
-    const t=Math.max(0,(time-coin.drop.start)/REWARD_DURATION);
-    return {
-      x:coin.drop.fromX+(coin.x-coin.drop.fromX)*t,
-      y:coin.drop.fromY+(coin.y-coin.drop.fromY)*t*t-35*Math.sin(Math.PI*t)
-    };
-  }
+  const coinY=coin=>coin.y+(CALM?0:Math.sin(time/260+coin.x)*2);
 
   const overlapsBox=(atX,box)=>Math.abs(atX-box.x)<BOX_HALF+BODY_HALF;
+  const feetOverlap=(atX,left,right,half=FOOT_HALF)=>atX+half>left&&atX-half<right;
 
   function surfaceBelow(atX,feet,footHalf=FOOT_HALF){
     let surface=overPit(atX)?Infinity:ground;
     for(const block of blocks){
-      if(feet<=block.top&&atX+footHalf>block.x&&atX-footHalf<block.x+block.w)
+      if(feet<=block.top&&feetOverlap(atX,block.x,block.x+block.w,footHalf))
         surface=Math.min(surface,block.top);
     }
     if(feet<=BOX_TOP&&items.some(box=>!box.done&&Math.abs(atX-box.x)<BOX_HALF+footHalf))
@@ -325,9 +397,28 @@ function mountSwiftpalPlatform(root,config,notify){
     return surface;
   }
 
+  function limitObstacleSide(nextX,nextY,left,right,top,bottom,half=BODY_HALF){
+    const leftWall=left-half, rightWall=right+half;
+    if(nextX<=leftWall||nextX>=rightWall) return nextX;
+    if(x<=leftWall||x>=rightWall){
+      const wall=x<=leftWall?leftWall:rightWall;
+      const feetAtWall=y+(nextY-y)*(wall-x)/(nextX-x);
+      if(feetAtWall>top&&feetAtWall<bottom){ speed=0; return wall; }
+    }
+    // The wider body can clear a corner while airborne even when the feet
+    // miss its top. Slide down the outer face instead of entering the block.
+    const canLand=y<=top&&feetOverlap(nextX,left,right);
+    if(y<bottom&&nextY>top&&nextY<bottom&&!canLand){
+      const wall=nextX<(left+right)/2?leftWall:rightWall;
+      if((wall-nextX)*(nextX-x)<=0) speed=0;
+      return wall;
+    }
+    return nextX;
+  }
+
   function placeAt(px){
     x=px; y=ground; v=0; speed=0; airT=0; buffer=0; grace=0; jumpActive=false; keys={};
-    fallReaction=null;
+    fallReaction=null; clearGesture();
   }
   function makeTurtle(start,end){
     let low=Math.max(55,start-170), high=Math.min(finishX-100,end+170);
@@ -336,7 +427,21 @@ function mountSwiftpalPlatform(root,config,notify){
       if(right<=start) low=Math.max(low,right+TURTLE_HALF+6);
       if(obstacle.x>=end) high=Math.min(high,obstacle.x-TURTLE_HALF-6);
     }
-    return {x:start,start,end,low,high,direction:1,speed:0,stride:0,mode:'patrol',alertUntil:0,touching:false};
+    return {x:start,start,end,low,high,direction:1,speed:0,stride:0,mode:'patrol',alertUntil:0,safeUntil:0,touching:false};
+  }
+  function dropWrongTurtle(box){
+    const turtle=makeTurtle(box.x,box.x);
+    const left=Math.max(turtle.low,box.x-125), right=Math.min(turtle.high,box.x+125);
+    // Put the landing far enough from Swifty to leave room to react.
+    const landing=Math.abs(left-x)>Math.abs(right-x)?left:right;
+    turtle.x=landing;
+    turtle.start=Math.max(turtle.low,landing-32);
+    turtle.end=Math.min(turtle.high,landing+32);
+    turtle.direction=landing>=box.x?-1:1;
+    turtle.mode='drop';
+    turtle.drop={from:box.x,start:time};
+    if(box.turtle) Object.assign(box.turtle,turtle);
+    else { box.turtle=turtle; turtles.push(turtle); }
   }
   function moveTurtle(turtle,dt){
     const delta=x-turtle.x, distance=Math.abs(delta);
@@ -366,6 +471,15 @@ function mountSwiftpalPlatform(root,config,notify){
   function runTurtles(dt,prevY){
     for(const turtle of turtles){
       if(turtle.mode==='gone') continue;
+      if(turtle.mode==='drop'){
+        if(time>=turtle.drop.start+TURTLE_DROP_DURATION){
+          turtle.mode='patrol';
+          turtle.safeUntil=time+TURTLE_LANDING_GRACE;
+          burst(turtle.x,ground-6,'#F2D896');
+          sfx('land');
+        }
+        continue;
+      }
       if(turtle.mode==='retreat'){
         if(time>=turtle.retreat.start+TURTLE_RETREAT) turtle.mode='gone';
         continue;
@@ -384,19 +498,11 @@ function mountSwiftpalPlatform(root,config,notify){
         continue;
       }
       const contact=overlap&&y>top&&y-PLAYER_HEIGHT<ground;
-      if(contact&&!turtle.touching&&time>=hurtUntil){
-        hitsTaken++;
+      if(contact&&!turtle.touching&&time>=hurtUntil&&time>=turtle.safeUntil){
         hurtUntil=time+HURT_TIME;
         speed*=.35;
-        sfx('wrong');
-        post('turtle_hit',{stage:stage+1,hits:hitsTaken});
-        if(hitsTaken===3){
-          placeAt(checkpoint);
-          safeX=checkpoint;
-          cam=Math.max(0,checkpoint-350);
-          hitsTaken=0;
-          post('checkpoint_restart',{stage:stage+1,checkpoint});
-        }
+        sfx('turtle_bump');
+        post('turtle_hit',{stage:stage+1});
       }
       turtle.touching=contact;
     }
@@ -407,8 +513,10 @@ function mountSwiftpalPlatform(root,config,notify){
     if(tutorial===0||!CFG) return;
     if(locked) return;
     const ctl=!voPause;
-    let dx=ctl?((keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)):0;
-    if(dx) face=dx;
+    const right=keys.ArrowRight||keys.d, left=keys.ArrowLeft||keys.a;
+    const touch=drag?.move??((buffer>0||jumpActive)?swipeCarry:0);
+    const dx=ctl?(right||left?Number(!!right)-Number(!!left):touch):0;
+    if(dx) face=Math.sign(dx);
     speed+=(dx*6.5-speed)*Math.min(1,.25*dt); if(Math.abs(speed)<.08) speed=0;
     const standing=y===surfaceBelow(x,y);
     grace=standing?6:Math.max(0,grace-dt);
@@ -424,6 +532,10 @@ function mountSwiftpalPlatform(root,config,notify){
     const fallDepth=prevY-ground-RAVINE_SLOW_DEPTH;
     const deepFall=fallReaction&&fallDepth>0;
     if(deepFall){
+      if(!fallReaction.sounded){
+        fallReaction.sounded=true;
+        sfx('ravine');
+      }
       const pit=fallReaction.pit;
       const inset=PIT_EDGE+1;
       nx=Math.max(pit.x+inset,Math.min(pit.x+pit.w-inset,nx));
@@ -432,28 +544,16 @@ function mountSwiftpalPlatform(root,config,notify){
     // Give the falling poses time to read once Swifty is below the ledge.
     if(deepFall) v=Math.min(v,.88+fallDepth*.0045);
     let ny=prevY+v*dt;
-    // Sweep sides using the same bounds as the art. A descending character lands on a top
-    // only after its feet have cleared that top while moving across the side.
     for(const block of blocks){
-      if(nx===x) break;
-      const wall=nx>x?block.x-BODY_HALF:block.x+block.w+BODY_HALF;
-      const crossesWall=nx>x ? x<=wall&&nx>wall : x>=wall&&nx<wall;
-      if(!crossesWall) continue;
-      const feetAtWall=prevY+(ny-prevY)*(wall-x)/(nx-x);
-      if(feetAtWall>block.top){ nx=wall; speed=0; }
+      nx=limitObstacleSide(nx,ny,block.x,block.x+block.w,block.top,Infinity,OBSTACLE_HALF);
     }
     // The sides stop a running or airborne character. Only an upward crossing of
     // the underside after activating Jump can select a picture.
+    const bumpY=BOX_BOTTOM+PLAYER_HEIGHT;
     for(const box of items){
-      if(box.done||nx===x) continue;
-      const side=box.x+Math.sign(x-nx)*(BOX_HALF+BODY_HALF);
-      const crossesSide=nx>x ? x<=side&&nx>side : x>=side&&nx<side;
-      if(!crossesSide) continue;
-      const atWall=prevY+(ny-prevY)*(side-x)/(nx-x);
-      if(atWall>BOX_TOP&&atWall-PLAYER_HEIGHT<=BOX_BOTTOM){ nx=side; speed=0; }
+      if(!box.done) nx=limitObstacleSide(nx,ny,box.x-BOX_HALF,box.x+BOX_HALF,BOX_TOP,bumpY);
     }
     let selected=null;
-    const bumpY=BOX_BOTTOM+PLAYER_HEIGHT;
     if(v<0&&prevY>=bumpY&&ny<bumpY){
       const bumpX=x+(nx-x)*(prevY-bumpY)/(prevY-ny);
       const box=items.find(item=>!item.done&&overlapsBox(bumpX,item));
@@ -467,7 +567,10 @@ function mountSwiftpalPlatform(root,config,notify){
     x=nx;
     const surface=surfaceBelow(x,prevY);
     const onTop=v>=0&&ny>=surface;
-    if(onTop){ y=surface; v=0; jumpActive=false; }
+    if(onTop){
+      y=surface; v=0; jumpActive=false;
+      if(buffer===0) swipeCarry=0;
+    }
     else { y=ny; }
     if(onTop&&airT>8){ squash('land'); sfx('land'); }
     airT=onTop?0:airT+dt;
@@ -489,9 +592,12 @@ function mountSwiftpalPlatform(root,config,notify){
     if(y>650){ const pit=fallReaction?.pit||pits.find(p=>x>p.x-20&&x<p.x+p.w+20); const k=pit?pits.indexOf(pit):-1;
       placeAt(safeX);
       recoveryDust={x,start:time};
-      sfx('fall');
+      sfx('land');
       falls[k]=(falls[k]||0)+1; vo(VO('fall'),{replace:false});
-      if(falls[k]>=2){ const b=$('#jump'); b.classList.add('guide'); later(()=>{ if(tutorial!==2) b.classList.remove('guide'); },2600); }
+      if(falls[k]>=2){
+        const hint=showGestureCue('swipe');
+        later(()=>{ if(tutorial!==2&&hint===cueRevision) showGestureCue(null); },2600);
+      }
       post('fall',{stage:stage+1}); }
     /* tutorial progression */
     if(stage===0&&tutorial===1&&x>245) guide(2);
@@ -505,33 +611,14 @@ function mountSwiftpalPlatform(root,config,notify){
     // Coin pickup follows its drawn center and a torso-sized pickup area.
     for(const coin of coinList){
       const cy=coinY(coin);
-      if(coin.done||(coin.drop&&time<coin.drop.start+REWARD_DURATION)||Math.abs(x-coin.x)>BODY_HALF-13+COIN_RADIUS||
+      if(coin.done||Math.abs(x-coin.x)>BODY_HALF-13+COIN_RADIUS||
          cy<y-PLAYER_HEIGHT+20-COIN_RADIUS||cy>y-8+COIN_RADIUS) continue;
       coin.done=true;
       coins++;
       sfx('coin');
       burst(coin.x,cy);
     }
-    if(selected){
-      if(selected.ok){
-        const guided=stage===0&&tutorial===3&&selected===items[0];
-        selected.done=true;
-        dropRewardCoins(selected);
-        total++;
-        burst(selected.x,BOX_BOTTOM-40,'#f9d463');
-        sfx('correct');
-        if(guided) guide(4);
-        vo(selected.vo);
-        if(guided) vo(CFG.stages[0].instr);
-        post('card_correct',{stage:stage+1,word:selected.word,guided});
-      } else {
-        selected.wrongEnd=time+450;
-        errors++;
-        sfx('wrong');
-        vo(CFG.stages[stage].wrong);
-        post('card_wrong',{stage:stage+1,word:selected.word,category:CFG.stages[stage].cat});
-      }
-    }
+    if(selected) hitPictureBox(selected);
     /* Boarding opens after all matching cards are collected. */
     if(x<finishX-300) earlyWarned=false;
     if(x>finishX-45){
@@ -540,10 +627,45 @@ function mountSwiftpalPlatform(root,config,notify){
     }
     cam+=(Math.max(0,Math.min(finishX-680,x-350))-cam)*.1*dt;
   }
+  function hitPictureBox(box){
+    if(!box.ok){
+      dropWrongTurtle(box);
+      errors++;
+      sfx('wrong');
+      vo(CFG.stages[stage].wrong,{once:true});
+      post('card_wrong',{stage:stage+1,word:box.word,category:CFG.stages[stage].cat});
+      return;
+    }
+    box.hits++;
+    if(box.hits<box.hitsToBreak){
+      box.hitUntil=time+185;
+      sfx('land');
+      return;
+    }
+    box.done=true;
+    if(!CALM){
+      for(let i=0;i<10;i++){
+        const spread=(Math.random()-.5)*2;
+        particles.push({x:box.x+spread*46,y:BOX_TOP+24+Math.random()*70,
+          vx:spread*6,vy:-2-Math.random()*6,life:37,col:i%2?'#CB6545':'#E69759',
+          brick:5+Math.random()*4,spin:spread*.10,angle:0});
+      }
+    }
+    const guided=stage===0&&tutorial===3&&box===items[0];
+    wordDrops.push({word:box.word,x:box.x,start:time});
+    total++;
+    sfx('correct');
+    if(guided) guide(4);
+    vo(box.vo);
+    if(guided) vo(CFG.stages[0].instr);
+    post('card_correct',{stage:stage+1,word:box.word,guided});
+  }
   const finishReady=()=>items.every(card=>!card.ok||card.done);
   function startBalloonRide(){
+    loadRoundPictures(stage+1);
     locked=true;
     speed=0; keys={}; face=1;
+    clearGesture(); showGestureCue(null);
     main.classList.add('balloon-flight');
     ride={phase:'board',start:time,fromStage:stage,cx:finishX+32,base:ground,fromX:x,fromY:y};
     burst(ride.cx,ground-235,'#FFE69D');
@@ -810,13 +932,18 @@ function mountSwiftpalPlatform(root,config,notify){
   function drawTurtle(turtle){
     const mode=turtle.mode;
     if(mode==='gone') return;
-    const retreat=mode==='retreat', w=TURTLE_HALF*2, h=TURTLE_HEIGHT;
+    const dropping=mode==='drop', retreat=mode==='retreat', w=TURTLE_HALF*2, h=TURTLE_HEIGHT;
     const t=retreat?Math.min(1,(time-turtle.retreat.start)/TURTLE_RETREAT):0;
     const eased=1-(1-t)*(1-t);
-    const cx=retreat&&!CALM?turtle.retreat.from+(turtle.retreat.to-turtle.retreat.from)*eased:turtle.x;
-    const lift=retreat&&!CALM?Math.sin(Math.PI*t)*11:0;
+    let cx=retreat&&!CALM?turtle.retreat.from+(turtle.retreat.to-turtle.retreat.from)*eased:turtle.x;
+    let lift=retreat&&!CALM?Math.sin(Math.PI*t)*11:0;
+    if(dropping&&!CALM){
+      const progress=Math.min(1,(time-turtle.drop.start)/TURTLE_DROP_DURATION);
+      cx=turtle.drop.from+(turtle.x-turtle.drop.from)*progress;
+      lift=(ground-BOX_BOTTOM)*(1-progress*progress);
+    }
     let frame=CALM?0:Math.floor(turtle.stride/7)%2;
-    if(mode==='alert') frame=2;
+    if(mode==='alert'||dropping) frame=2;
     if(mode==='chase'&&!CALM) frame=3+Math.floor(turtle.stride/10)%2;
     if(retreat) frame=5;
     g.save();
@@ -834,23 +961,70 @@ function mountSwiftpalPlatform(root,config,notify){
     }
     g.restore();
   }
+  function drawWordDrops(){
+    const duration=WORD_CATCH_DURATION+WORD_REWARD_HOLD+WORD_REWARD_FADE;
+    wordDrops=wordDrops.filter(reward=>time-reward.start<duration);
+    const bagX=x-face*11, bagY=y-38;
+    for(const reward of wordDrops){
+      const elapsed=time-reward.start;
+      const progress=CALM?1:Math.min(1,elapsed/WORD_CATCH_DURATION);
+      const glide=1-(1-progress)*(1-progress);
+      const fromY=BOX_BOTTOM-24;
+      const cx=reward.x+(bagX-reward.x)*glide-face*32*Math.sin(Math.PI*glide);
+      const cy=fromY+(bagY-fromY)*glide;
+      const opacity=Math.min(1,(duration-elapsed)/WORD_REWARD_FADE);
+      g.save();
+      g.globalAlpha=opacity;
+      g.translate(cx,cy);
+      g.scale(1-.42*glide,1-.42*glide);
+      g.font=FONT().replace('%s','28');
+      g.textBaseline='middle';
+      const width=Math.max(77,g.measureText(reward.word).width+35);
+      RS(-width/2,-24,width,48,16,'#FFF2BD','#B47138',2.5);
+      R(-width/2+5,-20,width-10,37,12,'#FFF9DF');
+      T(reward.word,0,1,28,'#365D45');
+      g.restore();
+    }
+  }
   function coinRiver(){ g.beginPath(); g.arc(0,0,16,0,7); g.fillStyle='#f0bd4f'; g.fill(); g.strokeStyle=INK; g.lineWidth=2.5; g.stroke();
     g.beginPath(); g.arc(0,0,8,0,7); g.strokeStyle='#a06d1c'; g.lineWidth=2; g.stroke(); }
-  function pictureBox(box, river){
-    const shake=Math.max(0,(box.wrongEnd-time)/450);
-    const dx=CALM?0:Math.sin(shake*7*Math.PI)*shake*6;
-    const top=BOX_TOP, left=box.x-BOX_HALF+dx;
-    const isWrong=shake>0;
-    const rim=isWrong?'#C66C45':river?'#527F70':'#62518A';
-    const light=isWrong?'#FFEDE0':river?'#D5F0D6':'#F0E0FA';
-    R(left+4,top+5,BOX_HALF*2,BOX_BOTTOM-BOX_TOP,13,'#263E4B38');
-    RS(left,top,BOX_HALF*2,BOX_BOTTOM-BOX_TOP,12,rim,'#25453B',2.2);
-    R(left+5,top+5,BOX_HALF*2-10,BOX_BOTTOM-BOX_TOP-12,8,light);
-    RS(left+12,top+10,BOX_HALF*2-24,70,7,'#FFFDF0',rim,1.4);
-    pic(box,box.x+dx,top+12,94,65);
-    T(box.word,box.x+dx,top+105,26,'#213F42');
-    E(left+7,top+12,1.7,1.7,'#FFF8C5');
-    E(left+BOX_HALF*2-7,top+12,1.7,1.7,'#FFF8C5');
+  const BRICK_CRACKS=[
+    [[1,48],[11,50],[7,57],[15,64],[10,71],[2,76]],
+    [[112,25],[100,32],[104,42],[96,47],[104,55],[113,58]],
+    [[48,113],[53,103],[61,107],[65,99]]
+  ];
+  function pictureBox(box){
+    const motion=CALM?0:Math.max(0,(box.hitUntil-time)/185);
+    const top=BOX_TOP-4*Math.sin(motion*Math.PI), left=box.x-BOX_HALF;
+    const frame=art.brick_box;
+    R(left+3,top+4,BOX_SIZE,BOX_SIZE,8,'#502B2938');
+    if(frame.complete&&frame.naturalWidth){
+      g.drawImage(frame,left,top,BOX_SIZE,BOX_SIZE);
+    } else {
+      RS(left,top,BOX_SIZE,BOX_SIZE,8,'#C15D40','#8A4937',2);
+      R(left+14,top+14,BOX_SIZE-28,BOX_SIZE-28,6,'#FFF0CF');
+    }
+    pic(box,box.x,top+18,70,55);
+    g.save();
+    g.textBaseline='alphabetic';
+    g.font=FONT().replace('%s','23');
+    const ink=g.measureText(box.word);
+    const width=Math.max(ink.width,ink.actualBoundingBoxLeft+ink.actualBoundingBoxRight);
+    const height=ink.actualBoundingBoxAscent+ink.actualBoundingBoxDescent;
+    const size=23*Math.min(1,76/Math.max(1,width),21/Math.max(1,height));
+    g.font=FONT().replace('%s',String(size));
+    const fitted=g.measureText(box.word);
+    const baseline=top+87+(fitted.actualBoundingBoxAscent-fitted.actualBoundingBoxDescent)/2;
+    T(box.word,box.x,baseline,size,'#563A33');
+    g.strokeStyle='#753723';
+    g.lineWidth=2.1;
+    g.lineJoin='round';
+    for(const points of BRICK_CRACKS.slice(0,box.hits===2?3:box.hits)){
+      g.beginPath();
+      points.forEach(([x,y],i)=>i?g.lineTo(left+x,top+y):g.moveTo(left+x,top+y));
+      g.stroke();
+    }
+    g.restore();
   }
   function drawRavine(pit){
     const {x,w}=pit;
@@ -1021,6 +1195,10 @@ function mountSwiftpalPlatform(root,config,notify){
     const river=theme()==='river';
     const travelling=ride&&ride.phase!=='drift';
     const lift=travelling?Math.max(0,ground-ride.base-90):0;
+    if((lift>270)!==backdropAirborne){
+      backdropAirborne=lift>270;
+      backdropHost.classList.toggle('pg-airborne',backdropAirborne);
+    }
     if(lift>0) drawFlightSky(lift);
     drawBackdrop(art.mela,lift);
     g.save(); g.translate(-cam,lift);
@@ -1035,10 +1213,9 @@ function mountSwiftpalPlatform(root,config,notify){
       drawObstacle(platform.x,ground-platform.h,platform.w,platform.h,art.ledge,'#9D8893');
     for(const turtle of turtles) drawTurtle(turtle);
     for(const coin of coinList){
-      if(coin.done||(coin.drop&&time<coin.drop.start)) continue;
-      const position=coin.drop&&!CALM ? rewardPosition(coin) : {x:coin.x,y:coinY(coin)};
+      if(coin.done) continue;
       g.save();
-      g.translate(position.x,position.y);
+      g.translate(coin.x,coinY(coin));
       if(!CALM) g.scale(.7+.3*Math.abs(Math.cos(time/220+coin.x*.022)),1);
       if(art.coin.complete&&art.coin.naturalWidth)
         g.drawImage(art.coin,-COIN_RADIUS,-COIN_RADIUS,2*COIN_RADIUS,2*COIN_RADIUS);
@@ -1047,7 +1224,7 @@ function mountSwiftpalPlatform(root,config,notify){
     }
     for(const box of items){
       if(box.done) continue;
-      pictureBox(box,river);
+      pictureBox(box);
       line(box.x-22,ground+4,box.x+22,ground+4,'#FFF0A0',2.4);
       if(stage===0&&tutorial===3&&box===items[0]){
         const tip=BOX_TOP-12+(CALM?0:Math.sin(time/160)*4);
@@ -1066,7 +1243,17 @@ function mountSwiftpalPlatform(root,config,notify){
       else if(time<hurtUntil) drawTurtleReaction();
       else bird(x,y);
     }
-    for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.25;p.life--;g.globalAlpha=Math.max(0,p.life/45);E(p.x,p.y,4,4,p.col)}
+    drawWordDrops();
+    for(const p of particles){
+      p.x+=p.vx; p.y+=p.vy; p.vy+=.25; p.life--;
+      g.globalAlpha=Math.max(0,p.life/45);
+      if(p.brick){
+        g.save();
+        g.translate(p.x,p.y); g.rotate(p.angle+=p.spin);
+        R(-p.brick,-p.brick*.6,p.brick*2,p.brick*1.2,2,p.col);
+        g.restore();
+      } else E(p.x,p.y,4,4,p.col);
+    }
     g.globalAlpha=1; particles=particles.filter(p=>p.life>0);
     g.restore();
   }
@@ -1089,6 +1276,8 @@ function mountSwiftpalPlatform(root,config,notify){
     clearInterval(bedTimer);
     for(const timer of timers) clearTimeout(timer);
     unlisten.forEach(remove=>remove());
+    clearGesture();
+    backdropHost.classList.remove('pg-airborne');
     BED.audio.pause();
     if(voCur) voCur.a.pause();
     effects.forEach(audio=>audio.pause());

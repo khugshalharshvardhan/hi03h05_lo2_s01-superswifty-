@@ -692,12 +692,13 @@
   /* "Disable all answer taps and drags while ANY VO is playing" — the SME's Developer Notes say
      ANY, and the per-item praise is a VO like any other. A child who drags the next card while
      «शाबाश! शेर शब्द में ए की मात्रा है» is still playing would talk over their own feedback. */
-  function sayLocked(host, src, cb){
+  function sayLocked(host, src, cb, wordCard){
     if(!src){ if(cb) cb(); return; }
     lockInput(host, true);
     let done = false;
     const release = ()=>{ if(done) return; done = true; lockInput(host, false); if(cb) cb(); };
-    say(src, release);
+    if(wordCard) sayCardWord(src, wordCard, release);
+    else say(src, release);
     setTimeout(release, 12000);                 // a clip that never ends must not freeze the tray
   }
 
@@ -2108,7 +2109,7 @@
             hints.wrong("_", el);
           };
         });
-        const readOpts = (done)=> sequence([...optRow.children].map(el => ({ clip: clip(el.dataset.audio), el: el })),
+        const readOpts = (done)=> liveSeq([...optRow.children].map(el => ({ clip: clip(el.dataset.audio), el: el })),
           (it)=> it.el.classList.add("is-reading"), done);
         say(A(slide, "prompt"), ()=> say(A(slide, "line_pre"), ()=> setTimeout(()=> say(A(slide, "line_post"),
           ()=> readOpts(()=>{ armed = true; hints.arm(); })), 650)));
@@ -2209,7 +2210,12 @@
     try {
       if(typeof mountSlide !== "function" || mountSlide.__rope) return;
       const orig = mountSlide;
-      const w = function(i){ gameTeardown(); noHeadSync(i); return orig.apply(this, arguments); };
+      const w = function(i){
+        gameTeardown();
+        noHeadSync(i);
+        document.body.classList.toggle("guided-page", CARD.slides[i]?.phase === "guided");
+        return orig.apply(this, arguments);
+      };
       w.__rope = true;
       mountSlide = w;              // the engine's own calls resolve the global binding -> this wrapper
     } catch(e){}
@@ -2220,14 +2226,33 @@
      control point), so a clip at x sits exactly on the drawn line. */
   const ROPE_TOP = 14;
   const ropeY = (t, sag)=> ROPE_TOP + 4 * sag * t * (1 - t);
+  let ropeMaskCount = 0;
+  function juteTwists(sag){
+    const y = (x, offset)=> (ropeY(x / 1000, sag) + offset).toFixed(1);
+    let paths = "";
+    for(let x = 3; x < 987; x += 15){
+      paths += `M${x} ${y(x,-4.6)} C${x+4} ${y(x+4,-4.3)} ${x+11} ${y(x+11,1.1)} ${x+12} ${y(x+12,4.5)} `;
+    }
+    return paths;
+  }
+
   function buildRope(host, opts){
     const n = opts.n || 0, sag = (opts.sag != null) ? opts.sag : 22;
     const xs = opts.xs || Array.from({ length: n }, (_, i) => (i + 0.5) / n);
     const el = document.createElement("div");
     el.className = "rp-rope" + (opts.cls ? " " + opts.cls : "");
     const d = "M0 " + ROPE_TOP + " Q500 " + (ROPE_TOP + 2 * sag) + " 1000 " + ROPE_TOP;
+    const mask = "rp-draw-" + (++ropeMaskCount);
+    const twists = juteTwists(sag);
+    // Keep the braid visible while the word hunt reveals the highlight along it.
     el.innerHTML = '<svg class="rp-svg" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path class="rp-guide" d="' + d + '"/><path class="rp-line" pathLength="1000" d="' + d + '"/></svg>' +
+      '<defs><mask id="' + mask + '" maskUnits="userSpaceOnUse" x="-14" y="-14" width="1028" height="108">' +
+      '<path class="rp-line" pathLength="1000" d="' + d + '"/></mask></defs>' +
+      '<g class="rp-strands">' +
+      '<path class="rp-rope-edge" d="' + d + '"/><path class="rp-rope-fibre" d="' + d + '"/>' +
+      '<path class="rp-rope-light" d="' + d + '"/><path class="rp-rope-twist" d="' + twists + '"/>' +
+      '<path class="rp-rope-twist-light" d="' + twists + '"/></g>' +
+      '<g mask="url(#' + mask + ')"><path class="rp-rope-shine" d="' + d + '"/></g></svg>' +
       '<span class="rp-knot rp-knot-l"></span><span class="rp-knot rp-knot-r"></span>';
     if(opts.label){
       const lb = document.createElement("div");
@@ -2242,7 +2267,7 @@
       s.style.top = (ropeY(x, sag) - 10) + "px";
       s.innerHTML = (opts.clipLabels && opts.clipLabels[i]
                       ? '<span class="rp-cliplabel"><span class="ink-glyph">' + opts.clipLabels[i] + "</span></span>" : "") +
-                    '<span class="rp-clip" aria-hidden="true"><i></i></span>' +
+                    '<span class="rp-clip" aria-hidden="true"></span>' +
                     '<div class="rp-hang"></div>';
       el.appendChild(s);
       return { el: s, hang: s.querySelector(".rp-hang"), x: x };
@@ -2290,17 +2315,53 @@
   }
   /* `sequence` bound to the slide that started it: leaving the slide stops the read-through
      (a name list must never keep talking over the next screen) */
+  function sayHighlighted(src, words, cues, next){
+    const anchor = words.find(Boolean);
+    if(!anchor || !cues){ say(src, next); return; }
+
+    let active, frame = 0;
+    const show = (word)=>{
+      if(word === active) return;
+      active?.classList.remove("wh-spoken");
+      word?.classList.add("wh-spoken");
+      active = word;
+    };
+    say(src, ()=>{
+      cancelAnimationFrame(frame);
+      show(null);
+      if(next) next();
+    });
+    const generation = _audioGen;
+    function syncWord(){
+      if(!anchor.isConnected || generation !== _audioGen || !isPlaying){
+        show(null);
+        return;
+      }
+      const audio = currentAudio;
+      // Lead the audio clock slightly to account for the next screen paint.
+      const time = audio && !audio.paused ? audio.currentTime + 0.025 : -1;
+      const i = cues.findIndex((start, i) => start <= time && time < (cues[i + 1] ?? Infinity));
+      show(words[i]);
+      frame = requestAnimationFrame(syncWord);
+    }
+    frame = requestAnimationFrame(syncWord);
+  }
+
+  function sayCardWord(src, card, next, onset = 0){
+    sayHighlighted(src, [card?.querySelector(".rp-word, .wh-txt, .sc-optlbl")], [onset], next);
+  }
+
   function liveSeq(items, before, done){
-    const mine = state.idx;
+    const mine = state.idx, started = state.slideStart;
     let i = 0;
     const unlit = ()=> document.querySelectorAll(".is-reading").forEach(n => n.classList.remove("is-reading"));
     (function step(){
-      if(state.idx !== mine) return;
+      if(state.idx !== mine || state.slideStart !== started) return;
       unlit();
       if(i >= items.length){ if(done) done(); return; }
       const it = items[i++];
       if(before) before(it);
-      say(it.clip, ()=> setTimeout(step, 220));
+      sayCardWord(it.clip, it.el, ()=> setTimeout(step, 220), it.onset);
     })();
   }
   const pop = ()=>{ if(typeof sfxPopSoft === "function") sfxPopSoft(); };
@@ -2331,7 +2392,7 @@
         f.style.setProperty("--fx", (fin[i] * 100) + "%");  f.style.setProperty("--fy", (ropeY(fin[i], SAG) - 10) + "px");
         f.style.setProperty("--wx", (work[i] * 100) + "%"); f.style.setProperty("--wy", (ropeY(work[i], SAG) - 10) + "px");
         f.style.setProperty("--ox", (FOCUS * 100) + "%");   f.style.setProperty("--oy", (ropeY(FOCUS, SAG) - 10) + "px");
-        f.innerHTML = '<span class="rp-clip" aria-hidden="true"><i></i></span>';
+        f.innerHTML = '<span class="rp-clip" aria-hidden="true"></span>';
         const card = ropeCard({ word: c.word, img: c.img, emoji: c.emoji, cat: c.cat, cls: "nm-card" });
         f.appendChild(card);
         rope.el.appendChild(f);
@@ -2341,10 +2402,13 @@
 
       state.ownsAudio = true; state.demoRunning = true; setNavActive(false);
       if(typeof setSwMood === "function") setSwMood("teach");
+      const onsets = [.48, .72, .62, .63];
       const done = ()=>{
         state.demoRunning = false;
         cards.forEach(f => { f.className = "nm-float"; });
-        state.replayAudio = ()=> sayAll(d.cards.reduce((a, c)=> a.concat([clip(c.audio_word), clip(c.audio)]), []), ()=>{});
+        state.replayAudio = ()=> liveSeq(d.cards.flatMap((c, i) => [
+          { clip:clip(c.audio_word), el:cards[i], onset:onsets[i] }, { clip:clip(c.audio) }
+        ]));
         $("navBtn").onclick = ()=> completeSlide(true);
         setNavActive(true);
       };
@@ -2368,7 +2432,7 @@
         setTimeout(()=>{
           if(!live()) return;
           f.classList.remove("nm-seq-hidden-w"); _glyphs(f);
-          say(clip(c.audio_word), ()=>{
+          sayCardWord(clip(c.audio_word), f, ()=>{
             if(!live()) return;
             f.classList.remove("nm-seq-hidden-c");
             say(clip(c.audio), ()=>{
@@ -2376,7 +2440,7 @@
               f.classList.remove("nm-seq-hidden-focus"); f.classList.add("nm-seq-hidden-work");
               setTimeout(next, 650);
             });
-          });
+          }, onsets[i]);
         }, 700);
       };
       say(A(slide, "prompt"), ()=> setTimeout(next, 200));
@@ -2395,13 +2459,25 @@
                steps?:[{i, ask, early, explain}], after?:[{i, audio}],   // Page 4 — guided ghost-tap
                hint3_hand? }
        audio: prompt?, line, summary? (auto/steps), hint1, hint2, correct (free hunt) */
+  // Word onsets followed by the end of speech, in seconds from the recorded clips.
+  const WORD_HUNT_LINE_CUES = {
+    vo_t2_line: [0.26, 0.71, 1.06, 1.43, 1.85, 2.18, 2.38],
+    vo_t3_line: [0.24, 0.71, 1.04, 1.32, 1.70, 2.06, 2.22],
+    vo_g3_line: [0.25, 0.53, 0.84, 1.15, 1.40, 2.10, 2.24],
+    // Line breaks occupy a token slot, so the highlight clears during each pause.
+    vo_g6_line: [0.10, 0.42, 0.60, 0.84, 1.10, 1.54, 1.88,
+                 2.39, 2.74, 3.00, 3.50, 3.82, 4.00,
+                 4.56, 4.73, 5.25, 5.41, 5.76, 6.00]
+  };
   SlideModules.WORD_HUNT = {
     mount(host, slide){
       noHeadSync(state.idx);
       const d = slide.data, a = slide.audio || {};
       const lines = d.tokens.filter(t => t.br).length + 1;
       const wrap = document.createElement("div");
-      wrap.className = "wh-stage" + (lines > 1 ? " wh-multi" : " wh-single");
+      const side = d.auto || lines > 1 || !d.no_heading;
+      wrap.className = "wh-stage" + (lines > 1 ? " wh-multi" : " wh-single") + (side ? " wh-side" : "");
+      wrap.classList.toggle("wh-narrated", Boolean(d.auto || d.steps));
       host.appendChild(wrap);
       const targets = d.tokens.map((t, i) => (t.t ? i : -1)).filter(i => i >= 0);
       const nT = targets.length;
@@ -2432,13 +2508,13 @@
         scene.className = "wh-scene";
         scene.innerHTML = imgOrEmoji(d.scene_img, d.scene_emoji, "wh-simg", "wh-semoji");
       }
-      if(lines > 1 && scene){ body.appendChild(scene); body.appendChild(card); }
+      if(side && scene){ body.appendChild(scene); body.appendChild(card); }
       else { body.appendChild(card); if(scene) body.appendChild(scene); }
 
       state.ownsAudio = true;
       setNavActive(false);
       const mine = state.idx;
-      const live = ()=> state.idx === mine;
+      const live = ()=> wrap.isConnected && state.idx === mine;
       let found = 0;
       const isFound = (i)=> chips[i] && chips[i].classList.contains("wh-hit");
       const ropeAt = (k)=> (k >= nT ? 1 : Math.min(1, xs[k - 1] + 0.5 / nT * 0.35));
@@ -2465,6 +2541,12 @@
         const cat = c.querySelector(".wh-cat"); if(cat) cat.classList.remove("wh-cat-off", "wh-seq-hidden"); };
       _glyphs(wrap);
 
+      function readLine(next){
+        const src = A(slide, "line") || A(slide, "prompt");
+        const words = chips.map(chip => chip.querySelector(".wh-txt"));
+        sayHighlighted(src, words, WORD_HUNT_LINE_CUES[a.line], next);
+      }
+
       /* ---------------- AUTO: the tutorial demo (Page 3) ---------------- */
       if(d.auto){
         state.demoRunning = true;
@@ -2483,7 +2565,7 @@
         const preHung = rope.slots.map(s => s.hang.firstChild);
         const finish = ()=>{
           state.demoRunning = false;
-          state.replayAudio = ()=> say(A(slide, "line") || A(slide, "prompt"), ()=>{});
+          state.replayAudio = ()=> readLine();
           $("navBtn").onclick = ()=> completeSlide(true);
           setNavActive(true);
         };
@@ -2507,9 +2589,9 @@
                 rope.setProgress(ropeAt(kk)); pop(); });
             }
           }
-          say(clip(s.audio), ()=> setTimeout(step, 380));
+          sayCardWord(clip(s.audio), c, ()=> setTimeout(step, 380));
         };
-        say(A(slide, "prompt"), ()=> say(A(slide, "line"), ()=> setTimeout(step, 300)));
+        say(A(slide, "prompt"), ()=> readLine(()=> setTimeout(step, 300)));
         setTimeout(()=>{ if(live() && state.demoRunning){
           wrap.querySelectorAll('[class*="seq-hidden"]').forEach(e => e.className = e.className.replace(/\S*seq-hidden\S*/g, "").trim());
           rope.setProgress(1); finish(); } }, 60000);
@@ -2547,7 +2629,7 @@
                 if(typeof setSwMood === "function") setSwMood("celebrate");
                 SwiftPAL.emit("word_hunt_complete", { slide_id: slide.id, phase: slide.phase, guided: true,
                   first_try: true, attempts: 1, latency_ms: Date.now() - state.slideStart });
-                state.replayAudio = ()=> say(A(slide, "line"), ()=>{});
+                state.replayAudio = ()=> readLine();
                 $("navBtn").onclick = ()=> completeSlide(true);
                 setNavActive(true);
               });
@@ -2569,7 +2651,7 @@
               SwiftPAL.emit("word_hunt_found", { slide_id: slide.id, word: d.tokens[i].w, guided: true });
               collect(i, true);
               sparkle();
-              say(clip(cur.explain), ()=>{ c.classList.remove("is-reading"); setTimeout(nextStep, 300); });
+              sayCardWord(clip(cur.explain), c, ()=>{ c.classList.remove("is-reading"); setTimeout(nextStep, 300); });
             } else if(d.tokens[i].t){
               busy = true; hideHand();
               say(clip(cur.early), ()=>{ if(!live()) return; busy = false; showHand(); });
@@ -2582,14 +2664,14 @@
             }
           };
         });
-        say(A(slide, "line"), ()=> setTimeout(nextStep, 250));
+        readLine(()=> setTimeout(nextStep, 250));
         return;
       }
 
       /* ---------------- FREE HUNT with the 3-rung ladder (Pages 7, 10) ----------------
          one wrong-tap counter for the screen; Hint 2 explains why THAT word is not a name; Hint 3
          glows the next unfound target (sentence order), freezes the rest, hand, waits. */
-      state.replayAudio = ()=> say(A(slide, "line") || A(slide, "prompt"), ()=>{});
+      state.replayAudio = ()=> readLine();
       let revealFor = -1, armed = false;
       const unfreeze = ()=> chips.forEach(c => c && c.classList.remove("wh-frozen", "wh-nudge"));
       const hints = makeHints(slide, {
@@ -2640,10 +2722,10 @@
               const unlock = ()=>{ if(!live()) return; lockInput(host, false); setNavActive(true);
                 $("navBtn").onclick = ()=> completeSlide(hints.total() === 0); };
               /* the found word is spoken, then the praise — silent if Hint 3 named this last word */
-              say(clip(d.tokens[i].audio), ()=>{ if(wasReveal) setTimeout(unlock, 700);
+              sayCardWord(clip(d.tokens[i].audio), c, ()=>{ if(wasReveal) setTimeout(unlock, 700);
                 else say(A(slide, "correct"), unlock); });
             } else {
-              say(clip(d.tokens[i].audio), ()=>{ if(live()) lockInput(host, false); });
+              sayCardWord(clip(d.tokens[i].audio), c, ()=>{ if(live()) lockInput(host, false); });
               setTimeout(()=>{ if(live()) lockInput(host, false); }, 8000);
             }
           } else {
@@ -2651,7 +2733,7 @@
           }
         };
       });
-      say(A(slide, "prompt"), ()=> say(A(slide, "line"), ()=>{ armed = true; hints.arm(); }));
+      say(A(slide, "prompt"), ()=> readLine(()=>{ armed = true; hints.arm(); }));
     }
   };
 
@@ -2779,7 +2861,7 @@
         shake: (k)=> shakeEl(tiles[k]),
         hint2: (k, t, done)=>{
           const el = tiles[k]; el.classList.add("is-reading");
-          say(clip(d.cards[k].audio), ()=>{ el.classList.remove("is-reading"); say(A(slide, "hint2"), done); });
+          sayCardWord(clip(d.cards[k].audio), el, ()=>{ el.classList.remove("is-reading"); say(A(slide, "hint2"), done); });
         },
         reveal: (k, t, done)=>{
           const pre = [];
@@ -2844,7 +2926,7 @@
       tiles.forEach((t, i) => {
         makeDraggable(t, onDrop, {
           onTap: ()=>{ if(armed && !state.locked && !isPlaying && !state.revealing && !placed.has(i))
-                         sayLocked(host, clip(d.cards[i].audio), ()=>{}); }
+                         sayLocked(host, clip(d.cards[i].audio), null, t); }
         });
       });
       /* prompt, then every card's name in tray order; no grabs until the names are read */
@@ -2926,7 +3008,7 @@
       f.style.left = (x * 100) + "%";
       f.style.top = (ropeY(x, 16) - 10) + "px";
       f.style.animationDelay = (0.35 + i * 0.65) + "s";
-      f.innerHTML = '<span class="rp-clip" aria-hidden="true"><i></i></span>';
+      f.innerHTML = '<span class="rp-clip" aria-hidden="true"></span>';
       f.appendChild(ropeCard({ word: c.word, img: c.img, emoji: c.emoji, cls: "lr-card" }));
       rope.el.appendChild(f);
     });

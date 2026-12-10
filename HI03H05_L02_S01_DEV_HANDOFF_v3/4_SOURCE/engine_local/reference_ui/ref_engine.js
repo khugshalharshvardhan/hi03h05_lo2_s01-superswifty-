@@ -10,10 +10,17 @@ const $ = id => document.getElementById(id);
 function fit(){
   const vw = (window.visualViewport ? window.visualViewport.width  : document.documentElement.clientWidth)  || window.innerWidth;
   const vh = (window.visualViewport ? window.visualViewport.height : document.documentElement.clientHeight) || window.innerHeight;
-  // contain-fit, scaling UP to fill the screen (no 1× cap, no margin) so a 16:9
-  // viewport is covered edge-to-edge. Any leftover bars on non-16:9 are blue, not white.
-  const s = Math.min(vw/1333, vh/750);
-  document.documentElement.style.setProperty("--scale", s);
+  const root = document.documentElement;
+  const css = getComputedStyle(root);
+  const top = parseFloat(css.getPropertyValue("--safe-top")) || 0;
+  const right = parseFloat(css.getPropertyValue("--safe-right")) || 0;
+  const bottom = parseFloat(css.getPropertyValue("--safe-bottom")) || 0;
+  const left = parseFloat(css.getPropertyValue("--safe-left")) || 0;
+  const width = Math.max(1, vw - left - right);
+  const height = Math.max(1, vh - top - bottom);
+  root.style.setProperty("--scale", Math.min(width / 1333, height / 750));
+  root.style.setProperty("--safe-dx", (left - right) / 2 + "px");
+  root.style.setProperty("--safe-dy", (top - bottom) / 2 + "px");
 }
 window.addEventListener("resize", fit);
 window.addEventListener("load", fit);

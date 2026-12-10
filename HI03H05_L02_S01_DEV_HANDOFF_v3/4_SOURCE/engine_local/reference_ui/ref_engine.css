@@ -20,7 +20,7 @@
   --band-top:46px; --band-left:76.5px; --band-w:1214.59px; --band-h:84px;   /* r4/F6 DS header spec */
   /* [S01r5g] SME: the question text sat too far right inside the pill - inset cut 20% (150->120). */
   --band-pad-l:120px; --band-pad-r:150px; --band-radius:999px; --band-border:3px;
-  --band-font:30px;
+  --band-font:36px;
   --sw-hdr-left:16.5px; --sw-hdr-top:12px; --sw-hdr-w:132px;   /* r4/F6 DS: 132px circular avatar on the pill's left end */
   --chip-size:66px;   /* [30j] 70px -> 66px, "a little slim" (Yasir). 66px is the value his own
                         Strilling/Pulling AND Ekvachan reference builds both ship. */ --chip-left:100px; --chip-top:84px;        /* r4/F6 DS: 70px chip at the avatar's bottom-right SHOULDER (pill right stays clean) */
@@ -33,7 +33,14 @@ body{position:fixed;inset:0;display:flex;align-items:center;justify-content:cent
 img,svg{-webkit-user-drag:none;user-drag:none;outline:0;border:0;background:transparent;}
 /* in-lesson: off-white letterbox matches the off-white stage; start screen: blue to match the starburst */
 body.is-start{background:#47BCFD;}   /* [20a landing] new-blue ground */
-.stage-wrap{width:calc(1333px*var(--scale,1));height:calc(750px*var(--scale,1));position:relative;}
+:root{
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-right:env(safe-area-inset-right,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-left:env(safe-area-inset-left,0px);
+}
+.stage-wrap{width:calc(1333px*var(--scale,1));height:calc(750px*var(--scale,1));position:relative;
+  left:var(--safe-dx,0px);top:var(--safe-dy,0px);}
 .stage{width:1333px;height:750px;position:absolute;top:0;left:0;transform-origin:top left;transform:scale(var(--scale,1));background:var(--bg);overflow:hidden;display:flex;flex-direction:column;}
 .stage-inner{flex:1;min-height:0;display:flex;flex-direction:column;transition:filter .25s ease;}
 .stage.blurred .stage-inner{filter:blur(5px);}

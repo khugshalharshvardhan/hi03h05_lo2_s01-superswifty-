@@ -613,6 +613,10 @@
 @media (prefers-reduced-motion:reduce){ .ml-pearl{ animation:none; } }
 
 /* ============================================================== THE ROPE LOOK (S01 review 2026-11-30) */
+/* Guided lesson pages use the same mint paper as the cover. */
+body.guided-page{ background-color:#E2F4DE; }
+body.guided-page .stage{ background:#E2F4DE url("assets/UI/mint_watercolor.jpg") center/100% 100% no-repeat; }
+
 /* --- no heading: T1–T3, G3, G5, G6 — the instruction is VO only; Swiftee lower left --- */
 .stage.no-head .prompt-band{ display:none; }
 .stage.no-head:not(.tut) .header-row{ position:static; height:30px; }
@@ -621,25 +625,37 @@
 .stage.no-head:not(.tut) .slide-stage{ padding:4px 150px 100px; }
 .stage.tut.no-head .tut-prompt{ display:none; }
 
+/* The two rope tutorials need room for the cards and Swifty inside the frame. */
+:root{ --activity-frame-inset:52px; }
+.stage.tut.no-head:has(.nm-stage, .wh-stage) .slide-stage{ padding:var(--activity-frame-inset); }
+.tut-card:has(.nm-stage, .wh-stage) .tut-mascot{ left:-24px; bottom:-12px; }
+.tut-card:has(.nm-stage, .wh-stage) .tut-audio{ left:88px; bottom:-14px; }
+
 /* --- the rope --- */
 .rp-rope{ position:relative; width:100%; height:80px; flex:0 0 auto; }
 .rp-svg{ position:absolute; left:0; top:0; width:100%; height:80px; overflow:visible; }
-.rp-guide{ fill:none; stroke:#E7D3A6; stroke-width:5; stroke-dasharray:2 12; stroke-linecap:round; opacity:.9; }
-.rp-line{ fill:none; stroke:#C08A3E; stroke-width:6; stroke-linecap:round; stroke-dasharray:1000;
-  stroke-dashoffset:0; transition:stroke-dashoffset .55s ease; filter:drop-shadow(0 2px 1px rgba(110,70,20,.25)); }
+.rp-line{ fill:none; stroke:white; stroke-width:16; stroke-dasharray:1000;
+  stroke-dashoffset:0; transition:stroke-dashoffset .55s ease; }
 .rp-rope.rp-seq-hidden-line .rp-line{ stroke-dashoffset:1000 !important; }
-.rp-knot{ position:absolute; top:5px; width:18px; height:18px; border-radius:50%; background:#A8732E;
-  box-shadow:inset -2px -3px 0 rgba(0,0,0,.18); }
-.rp-knot-l{ left:-6px; } .rp-knot-r{ right:-6px; }
+.rp-strands{ fill:none; stroke-linecap:round; filter:drop-shadow(0 3px 2px #70431445); }
+.rp-rope-edge{ stroke:#93551E; stroke-width:11.5; }
+.rp-rope-fibre{ stroke:#D49848; stroke-width:9.5; transform:translateY(-.35px); }
+.rp-rope-light{ stroke:#F0C67D; stroke-width:5.4; transform:translateY(-1.25px); }
+.rp-rope-twist{ stroke:#97551E; stroke-width:1.4; opacity:.85; }
+.rp-rope-twist-light{ stroke:#FFE3A8; stroke-width:1.1; transform:translateX(1.9px); }
+.rp-rope-shine{ fill:none; stroke:#FFF0BC; stroke-width:1.8; stroke-linecap:round; opacity:.42;
+  transform:translateY(-2px); }
+.rp-knot{ position:absolute; top:-1px; width:28px; height:36px;
+  background:url("assets/UI/storybook-jute-peg.png") center/100% 100% no-repeat;
+  filter:drop-shadow(0 3px 2px #70431445); pointer-events:none; }
+.rp-knot-l{ left:-14px; } .rp-knot-r{ right:-14px; }
 .rp-ropelabel{ position:absolute; left:50%; top:-46px; transform:translateX(-50%); padding:4px 22px;
   border-radius:999px; background:#FFF4D6; border:3px solid #E7B95A; font-family:var(--font-hi);
   font-size:26px; font-weight:800; color:#7A4E0E; white-space:nowrap; }
 .rp-slot{ position:absolute; width:0; display:flex; flex-direction:column; align-items:center; }
-.rp-clip{ position:relative; z-index:3; width:20px; height:34px; border-radius:6px; margin-top:-8px;
-  background:linear-gradient(90deg,#D9A35A 0 46%,#B9833C 46% 54%,#D9A35A 54%);
-  box-shadow:0 2px 3px rgba(90,55,15,.35); flex:0 0 auto; }
-.rp-clip i{ position:absolute; left:50%; top:9px; width:8px; height:8px; margin-left:-4px; border-radius:50%;
-  background:#8C5A1E; }
+.rp-clip{ position:relative; z-index:3; width:24px; height:34px; margin-top:-8px; flex:0 0 auto;
+  background:url("assets/UI/storybook-jute-clip.png") center/82% 100% no-repeat;
+  filter:drop-shadow(0 2px 1.5px #70431455); }
 .rp-cliplabel{ position:absolute; top:-44px; padding:2px 16px; border-radius:999px; white-space:nowrap;
   background:#FFF4D6; border:3px solid #E7B95A; font-family:var(--font-hi); font-size:24px; font-weight:800; color:#7A4E0E; }
 .rp-hang{ position:relative; margin-top:-10px; display:flex; justify-content:center; gap:10px; }
@@ -650,8 +666,11 @@
 .rp-card{ position:relative; display:flex; flex-direction:column; align-items:center; gap:4px;
   background:#fff; border:3px solid #EADFC8; border-radius:18px; padding:10px 12px 10px;
   box-shadow:0 6px 14px rgba(90,60,20,.12); transform-origin:50% -14px; transition:box-shadow .25s ease, border-color .25s ease, opacity .3s ease; }
-.rp-pic{ line-height:0; }
-.rp-img{ width:120px; height:120px; object-fit:contain; }
+.rp-card.has-pic{ padding:0 0 8px; overflow:hidden; }
+.rp-pic{ display:grid; place-items:center; width:100%; height:var(--rope-photo-height,120px);
+  flex:none; overflow:hidden; line-height:0; }
+.rp-card .rp-img{ display:block; width:100%; height:100%; min-width:0; min-height:0;
+  max-width:none; max-height:none; object-fit:cover; object-position:center 42%; }
 .rp-emoji{ font-size:96px; line-height:1; }
 .rp-word{ font-family:var(--font-hi); font-size:34px; font-weight:800; color:var(--navy-dk,#0B3D8C); line-height:var(--hi-lh); white-space:nowrap; }
 .rp-cat{ font-family:var(--font-hi); font-size:19px; font-weight:800; color:#fff; padding:0 12px; border-radius:999px; line-height:1.55; background:#8E6BD1; }
@@ -674,7 +693,7 @@
 
 /* --- NAAM_MEET (Page 2) --- */
 .nm-stage{ width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; }
-.nm-stage .rp-meet{ height:330px; }
+.nm-stage .rp-meet{ top:34px; height:330px; }
 .nm-float{ position:absolute; left:var(--fx); top:var(--fy); transform:translateX(-50%); display:flex; flex-direction:column; align-items:center;
   transition:left .65s cubic-bezier(.3,.7,.3,1), top .65s cubic-bezier(.3,.7,.3,1), transform .45s ease, opacity .4s ease; z-index:2; }
 .nm-float > .rp-card{ margin-top:-10px; width:170px; }
@@ -683,18 +702,18 @@
 .nm-float.nm-seq-hidden-off{ left:108%; top:var(--oy); opacity:0; }
 .nm-float.nm-seq-hidden-w .rp-wbox, .nm-float.nm-seq-hidden-c .rp-cat{ visibility:hidden; }
 .nm-float.is-on .rp-card{ border-color:#F7C948; box-shadow:0 0 0 6px rgba(247,201,72,.38),0 10px 22px rgba(11,61,140,.12); }
-.nm-card .rp-img{ width:116px; height:116px; }
+.nm-card{ --rope-photo-height:176px; }
 .nm-card .rp-cat{ font-size:22px; }
 
 /* --- WORD_HUNT (Pages 3, 4, 7, 10) --- */
 .wh-stage{ position:relative; width:100%; display:flex; flex-direction:column; align-items:center; gap:10px; }
 .wh-stage .rp-hunt{ width:min(940px,96%); height:150px; margin-top:4px; }
-.wh-rcard{ padding:4px 14px 6px; border-radius:14px; }
-.wh-rcard .rp-word{ font-size:27px; }
-.wh-rcard .rp-cat{ font-size:16px; }
+.wh-rcard{ padding:6px 14px; border-radius:14px; }
+.wh-rcard .rp-word{ font-size:28px; }
+.wh-rcard .rp-cat{ font-size:20px; }
 .rp-n5 .rp-ghost-on:not(.rp-full) .rp-hang::before{ width:112px; }
 .wh-body{ display:flex; flex-direction:column; align-items:center; gap:12px; width:100%; }
-.wh-multi .wh-body{ flex-direction:row; justify-content:center; align-items:center; gap:24px; }
+.wh-side .wh-body{ flex-direction:row; justify-content:center; gap:24px; }
 .wh-card{ background:#fff; border:3px solid #E4ECF7; border-radius:22px; padding:12px 20px 14px;
   display:flex; flex-direction:column; align-items:center; gap:12px; box-shadow:0 8px 20px rgba(11,61,140,.07); }
 .wh-line{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
@@ -713,6 +732,20 @@
 .wh-cat{ margin-top:3px; font-family:var(--font-hi); font-size:18px; font-weight:800; color:#fff;
   background:#8E6BD1; padding:0 11px; border-radius:999px; line-height:1.5; }
 .wh-cat.wh-seq-hidden, .wh-cat.wh-cat-off{ visibility:hidden; }
+.wh-narrated .wh-w{ min-block-size:100px; justify-content:center; padding-block:5px; }
+.wh-narrated .wh-cat:is(.wh-cat-off, .wh-seq-hidden){ block-size:0; margin-block-start:0; overflow:hidden; }
+.rp-word, .wh-txt, .sc-optlbl{ transition:transform 90ms ease-out; }
+.wh-txt{ --spoken-scale:1.24; }
+:is(.rp-card .rp-word, .wh-w .wh-txt, .sc-opt .sc-optlbl).wh-spoken{
+  transform:scale(var(--spoken-scale,1.14));
+  color:#FF8A00;
+  text-shadow:0 0 18px rgba(255,138,0,.45);
+}
+@media (prefers-reduced-motion:reduce){
+  :is(.rp-card .rp-word, .wh-w .wh-txt, .sc-opt .sc-optlbl).wh-spoken{
+    transform:none; text-decoration:underline;
+  }
+}
 /* a test screen's chips are hidden with wh-cat-off, NOT a *seq-hidden class (the capture strips those) */
 .wh-w.wh-frozen{ opacity:.45; }
 .wh-w.wh-nudge{ border-color:#F7C948; box-shadow:0 0 0 7px rgba(255,206,46,.75),0 0 22px 7px rgba(252,188,24,.45); }
@@ -721,19 +754,23 @@
 .wh-simg{ width:230px; height:230px; object-fit:cover; border-radius:20px; box-shadow:0 8px 18px rgba(11,61,140,.12); }
 .wh-semoji{ font-size:150px; line-height:1; }
 .stage.tut.no-head .tut-content{ justify-content:flex-start; padding-top:30px; }
+.stage.tut.no-head .tut-content:has(.wh-stage){ padding-top:12px; }
+.stage:not(.no-head):not(.tut) .wh-stage .rp-hunt{ height:145px; margin-top:0; }
 .stage.tut .wh-stage{ gap:6px; }
-.stage.tut .wh-stage .rp-hunt{ height:118px; margin-top:0; }
+.stage.tut .wh-stage .rp-hunt{ height:145px; margin-top:0; }
 .stage.tut .wh-card{ padding:8px 18px 10px; gap:8px; }
 .stage.tut .wh-txt{ font-size:32px; }
 .stage.tut .wh-cat{ font-size:16px; }
-.stage.tut .wh-simg{ width:176px; height:176px; }
+.stage.tut .wh-side .wh-body{ padding-inline-start:140px; }
+.stage.tut .wh-side .wh-simg{ width:256px; height:256px; }
+.wh-multi .wh-card{ padding-block:8px; gap:6px; }
 .wh-multi .wh-simg{ width:250px; height:250px; }
 
 /* --- ROPE_TAP (Pages 5, 6) --- */
 .rt-stage{ width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; }
 .rt-stage .rp-tap{ width:min(900px,94%); height:300px; }
 .rt-card{ width:190px; cursor:pointer; }
-.rt-card .rp-img{ width:140px; height:140px; }
+.rt-card{ --rope-photo-height:160px; }
 .rt-card .rp-word{ font-size:38px; }
 .rt-card.is-tappable:hover{ border-color:#F2C95E; }
 
@@ -752,38 +789,52 @@
 .rs-tray{ display:flex; gap:16px; justify-content:center; flex-wrap:nowrap; }
 .rs-cell{ width:126px; height:156px; display:flex; justify-content:center; align-items:flex-start; }
 .rs-card{ width:118px; padding:8px 8px 8px; cursor:grab; touch-action:none; user-select:none; }
-.rs-card .rp-img{ width:88px; height:88px; }
+.rs-card{ --rope-photo-height:88px; }
 .rs-card .rp-word{ font-size:27px; }
 .rs-card.dragging{ z-index:50; cursor:grabbing; box-shadow:0 14px 26px rgba(90,60,20,.25); }
 .rs-card.rs-placed{ cursor:default; }
 .rs-n3 .rs-pt{ min-width:108px; min-height:140px; }
 .rs-n3 .rs-card{ width:108px; }
-.rs-n3 .rs-card .rp-img{ width:80px; height:80px; }
+.rs-n3 .rs-card{ --rope-photo-height:80px; }
 .rs-n3 .rs-cell{ width:114px; height:146px; }
 
+.sc-opt:has(> .sc-optpic){ padding:0 0 8px; overflow:hidden; }
+.sc-optpic{ display:block; width:100%; height:88px; object-fit:cover; object-position:center 42%; }
+@media (max-width:1180px){ .sc-optpic{ height:78px; } }
+
 /* --- the rope LANDING (deck slide 3) --- */
-.sg-content.lr-content{ max-width:880px; gap:6px; margin-bottom:140px; }
+.sg-content.lr-content{ max-width:880px; gap:24px; margin-bottom:184px; }
 .sg-title.lr-title{ font-size:64px; color:#123E8C; letter-spacing:.5px;
   text-shadow:0 3px 0 #FFFFFF, 0 6px 0 rgba(18,62,140,.18), 0 10px 18px rgba(18,62,140,.18); }
 .sg-title.lr-title::before, .sg-title.lr-title::after{ content:"✦"; font-size:28px; color:#F5B731; vertical-align:middle; margin:0 14px; text-shadow:none; }
 .sg-art.lr-show{ display:block; width:100%; margin-top:2px; }
+.sg-card:has(.rp-landing){
+  width:calc(100% - 2 * var(--activity-frame-inset));
+  height:calc(100% - 2 * var(--activity-frame-inset));
+  border:8px solid #FFF; border-radius:40px; overflow:visible;
+  background:#E2F4DE url("assets/UI/mint_watercolor.jpg") center/100% 100% no-repeat;
+  box-shadow:0 18px 40px rgba(0,47,118,.25);
+}
+.sg-card:has(.rp-landing) .sg-mascot{ left:-32px; bottom:-20px; }
+.sg-card:has(.rp-landing) .sg-vo{ left:88px; bottom:-24px; }
 .lr-box{ width:820px; margin:0 auto; }
 .lr-box .rp-landing{ height:206px; }
 .lr-float{ position:absolute; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center;
   animation:lrEnter .6s cubic-bezier(.3,.7,.3,1) both; }
 .lr-float > .rp-card{ margin-top:-10px; width:150px; animation:rpSwing .9s ease-out both; animation-delay:inherit; }
-.lr-card .rp-img{ width:104px; height:104px; }
+.lr-card{ --rope-photo-height:140px; }
 .lr-card .rp-word{ font-size:32px; }
 @keyframes lrEnter{ from{ opacity:0; transform:translateX(calc(-50% - 70px)); } to{ opacity:1; transform:translateX(-50%); } }
 /* [v4 ref-UI] the play button is the reference lesson's (HI02H11_L01_S01): round supplied art,
    invisible while the greeting plays, then a pop-in and a steady pulse until it is tapped. */
-.sg-btn.lr-play{ bottom:30px; width:140px; height:140px; min-width:0; padding:0; box-sizing:border-box;
+.sg-btn.lr-play{ bottom:4.3px; width:140px; height:140px; min-width:0; padding:0; box-sizing:border-box;
   border:0; border-radius:50%; background:url("assets/UI/btn-play-round.svg") center/contain no-repeat;
   box-shadow:none; display:block; transition:transform .13s ease; }
 .sg-btn.lr-play::after{ content:none; }
 .sg-btn.lr-play.sg-waiting{ background:url("assets/UI/btn-play-round-waiting.svg") center/contain no-repeat;
   box-shadow:none; visibility:hidden; opacity:0; }
 .sg-btn.lr-play:not(.sg-waiting):not(:disabled){
+  filter:saturate(1.45) contrast(1.12) drop-shadow(0 4px 8px rgba(11,61,140,.25));
   animation:ltPlayIn .45s cubic-bezier(.34,1.4,.6,1) both, ltPlayPulse 1.3s ease-in-out .45s infinite; }
 .sg-btn.lr-play:not(.sg-waiting):not(:disabled):active{ animation:none; transform:translateX(-50%) translateY(4px); }
 @media (prefers-reduced-motion:reduce){ .sg-btn.lr-play:not(.sg-waiting):not(:disabled){ animation:none; } }
