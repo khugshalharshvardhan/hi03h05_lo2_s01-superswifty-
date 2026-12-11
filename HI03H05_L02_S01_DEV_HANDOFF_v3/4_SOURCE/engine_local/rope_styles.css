@@ -119,18 +119,20 @@ body.guided-page .stage{ background:#E2F4DE url("assets/UI/mint_watercolor.jpg")
 .wh-cat{ margin-top:3px; font-family:var(--font-hi); font-size:18px; font-weight:800; color:#fff;
   background:#8E6BD1; padding:0 11px; border-radius:999px; line-height:1.5; }
 .wh-cat.wh-seq-hidden, .wh-cat.wh-cat-off{ visibility:hidden; }
-.wh-narrated .wh-w{ min-block-size:100px; justify-content:center; padding-block:5px; }
-.wh-narrated .wh-cat:is(.wh-cat-off, .wh-seq-hidden){ block-size:0; margin-block-start:0; overflow:hidden; }
-.rp-word, .wh-txt, .sc-optlbl{ transition:transform 90ms ease-out; }
+.wh-w{ justify-content:center; padding:5px 3px; }
+.wh-w > .ink-box{ padding-inline:8px; }
+.wh-narrated .wh-w{ min-block-size:100px; }
+.wh-cat:is(.wh-cat-off, .wh-seq-hidden){ block-size:0; margin-block-start:0; overflow:hidden; }
+.rp-word, .wh-txt, .sc-optlbl, .sc-fill{ transition:scale 140ms ease-out; }
 .wh-txt{ --spoken-scale:1.24; }
 :is(.rp-card .rp-word, .wh-w .wh-txt, .sc-opt .sc-optlbl).wh-spoken{
-  transform:scale(var(--spoken-scale,1.14));
+  scale:var(--spoken-scale,1.14);
   color:#FF8A00;
   text-shadow:0 0 18px rgba(255,138,0,.45);
 }
 @media (prefers-reduced-motion:reduce){
   :is(.rp-card .rp-word, .wh-w .wh-txt, .sc-opt .sc-optlbl).wh-spoken{
-    transform:none; text-decoration:underline;
+    scale:1; text-decoration:underline;
   }
 }
 /* a test screen's chips are hidden with wh-cat-off, NOT a *seq-hidden class (the capture strips those) */
@@ -189,6 +191,62 @@ body.guided-page .stage{ background:#E2F4DE url("assets/UI/mint_watercolor.jpg")
 .sc-optpic{ display:block; width:100%; height:88px; object-fit:cover; object-position:center 42%; }
 @media (max-width:1180px){ .sc-optpic{ height:78px; } }
 
+
+/* Larger teaching words, picture cards and their matching drop slots. */
+.wh-w .wh-txt{ font-size:36px; text-align:center; white-space:nowrap; margin-inline:1px; }
+.wh-side .wh-card{ text-align:center; }
+.wh-multi .wh-card{ gap:4px; }
+.wh-multi .wh-w{ padding-block:2px; }
+.wh-rcard{ transition:translate 180ms ease-out, box-shadow 180ms ease-out; }
+.wh-rcard.wh-spoken{
+  translate:0 -5px;
+  box-shadow:0 0 0 3px #F7B84F, 0 9px 18px rgba(90,60,20,.2);
+}
+.sc-card .sc-blank.filled .sc-fill{ color:#FF8A00; }
+.sc-fill.wh-spoken{
+  scale:1.18;
+  text-shadow:0 0 12px rgba(255,138,0,.44);
+}
+@media(prefers-reduced-motion:reduce){
+  .wh-rcard.wh-spoken{ translate:none; }
+  .sc-fill.wh-spoken{ scale:1; text-decoration:underline; }
+}
+.wh-rcard{ padding:7px 16px; }
+.wh-rcard .rp-word{ font-size:32px; }
+.wh-rcard .rp-cat{ font-size:22px; }
+.stage.tut .wh-stage .rp-hunt{ height:161px; }
+.stage:not(.no-head):not(.tut) .wh-stage .rp-hunt{ height:153px; }
+.rt-card{ width:210px; --rope-photo-height:178px; }
+.rt-card .rp-word, .rs-card .rp-word, .sc-opt .sc-optlbl{ font-size:36px; }
+.rs-stage .rp-sort{ top:-14px; height:198px; }
+.rs-pt{ min-width:140px; min-height:172px; }
+.rs-cell{ width:146px; height:170px; }
+.rs-card{ width:138px; --rope-photo-height:104px; }
+.rs-n3 .rs-pt{ min-width:131px; min-height:160px; }
+.rs-n3 .rs-cell{ width:134px; height:160px; }
+.rs-n3 .rs-card{ width:128px; --rope-photo-height:96px; }
+.rs-n3 .rs-card .rp-word{ font-size:35px; }
+.sc-card{ padding:14px 18px; text-align:center; }
+.sc-card :is(.sc-pre, .sc-post, .sc-fill){ font-size:38px; }
+.sc-card .sc-blank, .sc-card .sc-blank.filled{
+  display:inline-grid; place-items:center; min-width:146px; min-height:58px;
+  height:auto; padding:2px 12px; text-align:center;
+}
+.sc-opt{ width:152px; }
+.sc-optpic{ height:110px; }
+.sc-stage[hidden]{ display:none; }
+.sc-demo-label{ color:var(--navy); font-size:28px; font-weight:800; }
+.sc-demo-ghost{ position:absolute; z-index:4; pointer-events:none; width:52px; height:65px;
+  bottom:-4px; right:10px; background:url("assets/UI/nudge_hand_new.svg") center/contain no-repeat;
+  animation:scGhostTap .92s ease-out both; }
+@keyframes scGhostTap{
+  0%{ transform:translate(40px,45px); opacity:0; }
+  66%{ transform:translate(0,0); opacity:1; }
+  84%{ transform:scale(.86); }
+  100%{ transform:scale(1); opacity:1; }
+}
+@media(prefers-reduced-motion:reduce){ .sc-demo-ghost{ animation:none; } }
+
 /* --- the rope LANDING (deck slide 3) --- */
 .sg-content.lr-content{ max-width:880px; gap:24px; margin-bottom:184px; }
 .sg-title.lr-title{ font-size:64px; color:#123E8C; letter-spacing:.5px;
@@ -228,6 +286,8 @@ body.guided-page .stage{ background:#E2F4DE url("assets/UI/mint_watercolor.jpg")
 @media (prefers-reduced-motion:reduce){ .lr-float, .lr-float > .rp-card{ animation:none; } }
 
 /* --- PLATFORM_GAME (round 3) --- */
-.pg-box{ position:absolute; inset:0; z-index:70; background:#153d46; }
+.stage-wrap:has(.game-on){ z-index:1; }
+.stage.game-on{ background:transparent; }
+.pg-box{ position:absolute; inset:0; z-index:70; }
 .pg-frame{ width:100%; height:100%; border:0; display:block; }
 .stage.game-on .mascot-wrap, .stage.game-on .header-row, .stage.game-on .nav-btn{ display:none !important; }

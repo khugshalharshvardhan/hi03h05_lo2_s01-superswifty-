@@ -4009,18 +4009,20 @@ body.guided-page .stage{ background:#E2F4DE url("assets/UI/mint_watercolor.jpg")
 .wh-w.is-reading{ border-color:#F7C948; box-shadow:0 0 0 5px rgba(247,201,72,.35); }
 .wh-cat{ margin-top:3px; }
 .wh-cat.wh-seq-hidden, .wh-cat.wh-cat-off{ visibility:hidden; }
-.wh-narrated .wh-w{ min-block-size:100px; justify-content:center; padding-block:5px; }
-.wh-narrated .wh-cat:is(.wh-cat-off, .wh-seq-hidden){ block-size:0; margin-block-start:0; overflow:hidden; }
-.rp-word, .wh-txt, .sc-optlbl{ transition:transform 90ms ease-out; }
+.wh-w{ justify-content:center; padding:5px 3px; }
+.wh-w > .ink-box{ padding-inline:8px; }
+.wh-narrated .wh-w{ min-block-size:100px; }
+.wh-cat:is(.wh-cat-off, .wh-seq-hidden){ block-size:0; margin-block-start:0; overflow:hidden; }
+.rp-word, .wh-txt, .sc-optlbl, .sc-fill{ transition:scale 140ms ease-out; }
 .wh-txt{ --spoken-scale:1.24; }
 :is(.rp-card .rp-word, .wh-w .wh-txt, .sc-opt .sc-optlbl).wh-spoken{
-  transform:scale(var(--spoken-scale,1.14));
+  scale:var(--spoken-scale,1.14);
   color:#FF8A00;
   text-shadow:0 0 18px rgba(255,138,0,.45);
 }
 @media (prefers-reduced-motion:reduce){
   :is(.rp-card .rp-word, .wh-w .wh-txt, .sc-opt .sc-optlbl).wh-spoken{
-    transform:none; text-decoration:underline;
+    scale:1; text-decoration:underline;
   }
 }
 /* a test screen's chips are hidden with wh-cat-off, NOT a *seq-hidden class (the capture strips those) */
@@ -4083,6 +4085,62 @@ body.guided-page .stage{ background:#E2F4DE url("assets/UI/mint_watercolor.jpg")
 .sc-opt:has(> .sc-optpic){ padding:0 0 8px; overflow:hidden; }
 .sc-optpic{ display:block; width:100%; height:88px; object-fit:cover; object-position:center 42%; }
 @media (max-width:1180px){ .sc-optpic{ height:78px; } }
+
+
+/* Larger teaching words, picture cards and their matching drop slots. */
+.wh-w .wh-txt{ font-size:36px; text-align:center; white-space:nowrap; margin-inline:1px; }
+.wh-side .wh-card{ text-align:center; }
+.wh-multi .wh-card{ gap:4px; }
+.wh-multi .wh-w{ padding-block:2px; }
+.wh-rcard{ transition:translate 180ms ease-out, box-shadow 180ms ease-out; }
+.wh-rcard.wh-spoken{
+  translate:0 -5px;
+  box-shadow:0 0 0 3px #F7B84F, 0 9px 18px rgba(90,60,20,.2);
+}
+.sc-card .sc-blank.filled .sc-fill{ color:#FF8A00; }
+.sc-fill.wh-spoken{
+  scale:1.18;
+  text-shadow:0 0 12px rgba(255,138,0,.44);
+}
+@media(prefers-reduced-motion:reduce){
+  .wh-rcard.wh-spoken{ translate:none; }
+  .sc-fill.wh-spoken{ scale:1; text-decoration:underline; }
+}
+.wh-rcard{ padding:7px 16px; }
+.wh-rcard .rp-word{ font-size:32px; }
+.wh-rcard .rp-cat{ font-size:22px; }
+.stage.tut .wh-stage .rp-hunt{ height:161px; }
+.stage:not(.no-head):not(.tut) .wh-stage .rp-hunt{ height:153px; }
+.rt-card{ width:210px; --rope-photo-height:178px; }
+.rt-card .rp-word, .rs-card .rp-word, .sc-opt .sc-optlbl{ font-size:36px; }
+.rs-stage .rp-sort{ top:-14px; height:198px; }
+.rs-pt{ min-width:140px; min-height:172px; }
+.rs-cell{ width:146px; height:170px; }
+.rs-card{ width:138px; --rope-photo-height:104px; }
+.rs-n3 .rs-pt{ min-width:131px; min-height:160px; }
+.rs-n3 .rs-cell{ width:134px; height:160px; }
+.rs-n3 .rs-card{ width:128px; --rope-photo-height:96px; }
+.rs-n3 .rs-card .rp-word{ font-size:35px; }
+.sc-card{ padding:14px 18px; text-align:center; }
+.sc-card :is(.sc-pre, .sc-post, .sc-fill){ font-size:38px; }
+.sc-card .sc-blank, .sc-card .sc-blank.filled{
+  display:inline-grid; place-items:center; min-width:146px; min-height:58px;
+  height:auto; padding:2px 12px; text-align:center;
+}
+.sc-opt{ width:152px; }
+.sc-optpic{ height:110px; }
+.sc-stage[hidden]{ display:none; }
+.sc-demo-label{ color:var(--navy); font-size:28px; font-weight:800; }
+.sc-demo-ghost{ position:absolute; z-index:4; pointer-events:none; width:52px; height:65px;
+  bottom:-4px; right:10px; background:url("assets/UI/nudge_hand_new.svg") center/contain no-repeat;
+  animation:scGhostTap .92s ease-out both; }
+@keyframes scGhostTap{
+  0%{ transform:translate(40px,45px); opacity:0; }
+  66%{ transform:translate(0,0); opacity:1; }
+  84%{ transform:scale(.86); }
+  100%{ transform:scale(1); opacity:1; }
+}
+@media(prefers-reduced-motion:reduce){ .sc-demo-ghost{ animation:none; } }
 
 /* --- the rope LANDING (deck slide 3) --- */
 .sg-content.lr-content{ max-width:880px; gap:24px; margin-bottom:184px; }
@@ -4148,7 +4206,9 @@ html.no-anim .rs-pt:empty, html.no-anim .sc-blank{ animation:none; }
 /* --- PLATFORM_GAME (round 3) --- */
 body:has(.stage.game-on){ background:#ed9c7d url("assets/UI/runner_mela.webp") center 57%/cover no-repeat; }
 body:has(.pg-view.pg-airborne){ background:linear-gradient(#866294,#D890AA 47%,#F6B5A1 80%,#FFD597); }
-.pg-box{ position:absolute; inset:0; z-index:70; background:#153d46; }
+.stage-wrap:has(.game-on){ z-index:1; }
+.stage.game-on{ background:transparent; }
+.pg-box{ position:absolute; inset:0; z-index:70; }
 .pg-view{ position:absolute; inset:0; }
 .pg-retry{ position:absolute; inset:0; display:grid; place-content:center; gap:12px; text-align:center;
   color:#fff; background:#153d46; font:700 26px var(--font-hi); }
@@ -4274,14 +4334,13 @@ body:has(.pg-view.pg-airborne){ background:linear-gradient(#866294,#D890AA 47%,#
 <!-- Generated from Game.html by 4_SOURCE/scripts/sync_platform_game.py. -->
 <script async src="assets/js/gsap.min.js"></script>
 <style>
-@font-face{font-family:Kalam;font-weight:700;font-display:swap;src:url(assets/fonts/kalam_deva.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
-@font-face{font-family:Kalam;font-weight:700;font-display:swap;src:url(assets/fonts/kalam_latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2122,U+2190-2193,U+FEFF,U+FFFD}
+@font-face{font-family:"Noto Sans Devanagari";font-weight:700;font-display:swap;src:url(assets/fonts/noto-sans-devanagari-700.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CFF,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
 </style>
 <template id="platformGameTemplate">
 <style>
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#ed9c7d url("assets/UI/runner_mela.webp") center 57%/cover no-repeat;display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden;font-family:'Nirmala UI','Mangal',system-ui,sans-serif;touch-action:none;user-select:none}
 body.pg-airborne{background:linear-gradient(#866294,#D890AA 47%,#F6B5A1 80%,#FFD597)}
-main{width:min(100vw,177.78vh);width:min(100vw,177.78dvh);aspect-ratio:16/9;position:relative;overflow:hidden;background:#c4edff;container-type:inline-size}
+main{width:min(100vw,177.78vh);width:min(100vw,177.78dvh);aspect-ratio:16/9;position:relative;z-index:1;overflow:hidden;background:transparent;container-type:inline-size;font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,sans-serif}
 canvas{width:100%;height:100%;display:block}
 button{cursor:pointer;touch-action:none;border:3px solid white;background:#f7fcff;color:#214c69;font:800 3cqw system-ui;box-shadow:0 5px #20495d55;min-width:6.4cqw;min-height:5.8cqw;border-radius:22%;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
 button:hover:not(:disabled){filter:brightness(1.04);transform:translateY(-2px)}
@@ -4294,13 +4353,13 @@ canvas:active{cursor:grabbing}
   position:absolute;z-index:3;left:50%;bottom:4%;transform:translateX(-50%);pointer-events:none;
   display:flex;align-items:center;gap:1.15cqw;padding:.55cqw 1.45cqw .4cqw;
   border:2px solid #FFE8BA;border-radius:999px;background:#fff6e8f0;color:#5B3A29;
-  box-shadow:0 4px 12px #54291760;font:700 clamp(12px,2.15cqw,26px) Kalam,'Nirmala UI',sans-serif;
+  box-shadow:0 4px 12px #54291760;font:700 clamp(12px,2.15cqw,26px) "Noto Sans Devanagari",'Nirmala UI',sans-serif;
   white-space:nowrap;
 }
 #tutorialCue[hidden],.balloon-flight #tutorialCue{display:none}
 .gesture-demo{position:relative;display:grid;place-items:center;width:clamp(46px,8cqw,90px);
   height:clamp(25px,4.7cqw,56px);font:700 clamp(19px,3.5cqw,44px) system-ui,sans-serif;}
-.gesture-demo b{color:#936023}
+.gesture-demo b{color:#172B49;text-shadow:0 1px #fff}
 .gesture-demo i{position:absolute;top:24%;left:38%;font:normal clamp(17px,3cqw,37px) system-ui,sans-serif;
   filter:drop-shadow(0 2px 2px #85492B72);}
 #tutorialCue[data-gesture=drag] .gesture-demo i{animation:demoDrag 1.6s ease-in-out infinite}
@@ -4316,23 +4375,40 @@ article{background:#fff8df;border:5px solid white;border-radius:30px;padding:3%;
 article{animation:panelArrive .48s cubic-bezier(.2,.8,.25,1.15) both}
 @keyframes panelArrive{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 article h1{margin:.2em;font-size:4cqw}
+#intro:not([hidden]){display:grid}
+#intro article{width:min(79%,920px);font:700 clamp(12px,2.1cqw,27px)/1.43 "Noto Sans Devanagari","Nirmala UI",Mangal,sans-serif}
+#intro h1{font-size:clamp(18px,3.6cqw,46px);margin:0 0 .25em}
+#intro button{min-height:0;margin-top:.7em;padding:.5em 1.3em;border-radius:16px;background:#FFD165;font:inherit;color:#172B49}
+.intro-course{height:14cqw;max-height:176px;position:relative;margin:.55em auto;width:min(86%,550px);overflow:hidden;border-radius:15px;
+  background:linear-gradient(0deg,#77A950 0 13%,transparent 13%),url(assets/UI/runner_mela.webp) center 70%/cover}
+.intro-runner{position:absolute;bottom:10%;left:9%;width:4.45cqw;height:5.65cqw;
+  background:url(assets/UI/runner_swifty.webp) 0 0/400% 200% no-repeat;animation:introJump 3.15s ease-in-out both}
+.intro-target{position:absolute;left:54%;top:7%;width:7.55cqw;height:5.55cqw;padding-top:3.45cqw;color:#522417;line-height:1;font-size:1.75cqw;
+  background:url(assets/Images/obj_dadi.webp) center 13%/36% 50% no-repeat,url(assets/UI/runner_brick_box.webp) center/100% 100% no-repeat;animation:introBlock 3.15s linear both}
+.intro-arrow{position:absolute;top:9%;left:73%;font-size:3.6cqw;color:#172B49;text-shadow:0 1px 2px #fff}
+.intro-word{position:absolute;left:56%;top:34%;color:#583817;background:#FFF2B7;padding:.15em .42em;border-radius:8px;
+  opacity:0;animation:introWord 3.15s ease-in-out both}
+@keyframes introBlock{0%,48%{opacity:1}55%{filter:brightness(1.55)}70%,100%{opacity:0}}
+@keyframes introWord{0%,52%{opacity:0;transform:translateY(0)}57%{opacity:1}78%,100%{opacity:0;transform:translate(-.1cqw,4cqw) scale(.45)}}
+@keyframes introJump{0%,12%{left:9%;transform:translateY(0)}37%{left:56%;transform:translateY(0)}55%{left:56%;transform:translateY(-2.7cqw)}72%,100%{left:56%;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.intro-target,.intro-word,.intro-runner{animation:none}.intro-runner{left:32%}}
 #end article{width:52%}
 #end .row{display:flex;gap:2cqw;justify-content:center;margin-top:.6em}
 #end button{border-radius:18px;background:#ffca45;padding:0 1em;font-size:2.8cqw}
 /* ================================================================ [v5 look] two themes, chosen per stage
-   river = «नदी किनारे» storybook riverside (stages 1-3): cream paper, brown-ink outlines, Kalam hand-lettering
+   river = «नदी किनारे» storybook riverside (stages 1-3): cream paper, brown-ink outlines, simple Devanagari type
    mela  = «शाम का मेला» sunset fair (last stage, the treasure): warm white pills with a marigold rim
-   Kalam ships with the game (assets/fonts, Devanagari + Latin subsets): no network at run time.   */
+   The Devanagari font is bundled for offline play.   */
 button svg{width:2.4cqw;height:2.4cqw;display:block;margin:auto;pointer-events:none}
-main[data-theme=river]{--ink:#5b3a29;--paper:#fffaf0;--hl:#8a3f6b;font-family:Kalam,'Nirmala UI',Mangal,sans-serif}
+main[data-theme=river]{--ink:#5b3a29;--paper:#fffaf0;--hl:#8a3f6b;font-family:"Noto Sans Devanagari",'Nirmala UI',Mangal,sans-serif}
 main[data-theme=river] #end button{border:2.5px solid var(--ink);background:var(--paper);color:var(--ink);box-shadow:3px 5px 0 #5b3a2940;border-radius:28% 34% 26% 32%}
 main[data-theme=mela]{--ink:#4a2a5e;--hl:#b8336a}
 main[data-theme=mela] #end button{border:3px solid #ffd58a;background:#fffaf2;color:#4a2a5e;box-shadow:0 5px 0 #4a2a5e59}
-main[data-theme=river] article{background:#fffaf0;border:3px solid #5b3a29;color:#3a2418;font-family:Kalam,'Nirmala UI',sans-serif}
+main[data-theme=river] article{background:#fffaf0;border:3px solid #5b3a29;color:#3a2418;font-family:"Noto Sans Devanagari",'Nirmala UI',sans-serif}
 main[data-theme=mela] article{background:#fffaf2;border:4px solid #ffd58a;color:#4a2a5e}
 #flightLabel{position:absolute;z-index:4;left:4%;top:4%;pointer-events:none;padding:.8cqw 1.6cqw .6cqw;
   border:2px solid #fff3d6;border-radius:18px;background:#fff4ddeb;color:#603b4e;
-  box-shadow:0 4px 15px #59385629;font:700 clamp(14px,2.4cqw,33px) Kalam,'Nirmala UI',sans-serif}
+  box-shadow:0 4px 15px #59385629;font:700 clamp(14px,2.4cqw,33px) "Noto Sans Devanagari",'Nirmala UI',sans-serif}
 #farewellFade{position:absolute;inset:0;z-index:8;opacity:0;pointer-events:none;background:#fff4dd;
   transition:opacity .6s ease-in-out}
 main.leaving #farewellFade{opacity:1}
@@ -4346,6 +4422,13 @@ main{width:100%;height:100%;aspect-ratio:auto}
 <div id="tutorialCue" role="status" hidden>
   <span class="gesture-demo" aria-hidden="true"><b></b><i>👆</i></span><span class="gesture-label"></span><kbd></kbd>
 </div>
+<div id="intro" class="overlay" hidden><article>
+  <h1>कैसे खेलें?</h1>
+  <p>स्विफ्टी को बाएँ या दाएँ ले जाइए। ऊपर स्वाइप करें या ↑ दबाकर कूदिए।</p>
+  <div class="intro-course" aria-hidden="true"><span class="intro-runner"></span><span class="intro-target">दादी</span><b class="intro-arrow">↖</b><span class="intro-word">दादी</span></div>
+  <p>सही नाम वाले डिब्बे के नीचे से कूदिए और शब्द इकट्ठे कीजिए। दादी एक व्यक्ति हैं।</p>
+  <button id="startCourse" type="button">खेल शुरू करें</button>
+</article></div>
 <div id="end" class="overlay"><article><div style="font-size:7cqw">🏆</div><h1>खज़ाना मिल गया!</h1><p id="endStats"></p>
   <div class="row"><button id="replay" aria-label="फिर से खेलिए">↻</button></div></article></div>
 </main>
@@ -4358,6 +4441,12 @@ function mountSwiftpalPlatform(root,config,notify){
   const main=$('main'), canvas=$('canvas'), g=canvas.getContext('2d');
   const backdropHost=root.host||document.body;
   if(!g) throw new Error('The platform game needs a 2D canvas');
+  const scenery=document.createElement('canvas');
+  scenery.className='runner-scene-bleed';
+  scenery.setAttribute('aria-hidden','true');
+  Object.assign(scenery.style,{position:'fixed',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'0'});
+  const scene=scenery.getContext('2d',{alpha:false});
+  if(scene) document.body.prepend(scenery);
   const EMBED=typeof notify==='function';
   const post=(event,data)=>{ if(EMBED&&!disposed) notify(event,data); };
   let disposed=false, raf, backdropAirborne=false;
@@ -4374,13 +4463,16 @@ function mountSwiftpalPlatform(root,config,notify){
 
   // Keep a flat approach below each picture box and put the obstacles between boxes.
   const COURSE=[
-    {logs:[355], pits:[[550,86]], plats:[[932,114,74],[1372,120,104]], patrols:[[1830,1960],[2680,2770]]},
-    {logs:[355,1378], pits:[[1820,94]], plats:[[500,108,70],[932,120,90],[2265,108,110]], patrols:[[1510,1550],[2690,2780]], diamondAbove:'obj_kalam'},
-    {logs:[355,1828], pits:[[958,85],[2265,90]], plats:[[500,112,64],[1370,120,104],[2690,116,78]], patrols:[[1530,1560],[3080,3150]]},
-    {logs:[355,1389,2270], pits:[[940,100],[1825,94]], plats:[[500,112,72],[2690,120,114],[3140,114,92]], patrols:[[838,878],[2420,2475],[3300,3348]]}
+    {logs:[355], pits:[[550,86]], plats:[[932,114,74],[1372,120,104]]},
+    {logs:[355,1378], pits:[[1820,94]], plats:[[500,108,70],[932,120,90],[2265,108,110]], diamondAbove:'obj_kalam'},
+    {logs:[355,1828], pits:[[958,85],[2265,90]], plats:[[500,112,64],[1370,120,104],[2690,116,78]]},
+    {logs:[355,1389,2270], pits:[[940,100],[1825,94]], plats:[[500,112,72],[2690,120,114],[3140,114,92]]}
   ];
   const BOX_SIZE=114, BOX_HALF=BOX_SIZE/2, BOX_BOTTOM=ground-163, BOX_TOP=BOX_BOTTOM-BOX_SIZE;
   const BRICK_HITS=[2,3,3,2,2,3];
+  const FIRST_BOX_X=1510, BOX_SPACING=620;
+  // Leave the introductory obstacles in place and open up the space between encounters.
+  const courseX=position=>position<680?position:FIRST_BOX_X+(position-760)*BOX_SPACING/440;
   const PLAYER_HEIGHT=116, BODY_HALF=40, COIN_RADIUS=21;
   const OBSTACLE_HALF=34;
   const FOOT_HALF=11, PIT_EDGE=12, RAVINE_SLOW_DEPTH=24;
@@ -4389,7 +4481,7 @@ function mountSwiftpalPlatform(root,config,notify){
   const TURTLE_PATROL=.72, TURTLE_CHASE=3.05, TURTLE_RETREAT=660;
   const TURTLE_DROP_DURATION=650, TURTLE_LANDING_GRACE=250;
   const WORD_CATCH_DURATION=250, WORD_REWARD_HOLD=350, WORD_REWARD_FADE=240;
-  const CHECKPOINTS=[90,1200,2080];
+  const CHECKPOINTS=[90,courseX(1200),courseX(2080)];
 
   /* ---------------------------------------------------------------- config (from the lesson card) */
   let CFG=null, cardTarget=0;
@@ -4425,8 +4517,19 @@ function mountSwiftpalPlatform(root,config,notify){
     main.dataset.gameReady='true';
     post('started');
     BED.play();
-    guide(1);
+    locked=true;
+    intro.hidden=false;
+    later(beginCourse,6400);
   }
+  function beginCourse(){
+    if(intro.hidden) return;
+    intro.hidden=true;
+    keys={};
+    locked=false;
+    guide(1);
+    main.focus({preventScroll:true});
+  }
+  listen($('#startCourse'),'click',beginCourse);
   function loadCard(){ fetch('card.json').then(r=>r.json()).then(cd=>{ const s=cd.slides.find(x=>x.type==='PLATFORM_GAME'); if(s) boot(s.data); }).catch(()=>{}); }
   /* The built-in platform card keeps file previews playable when the containing lesson
      or card.json cannot supply the words, pictures and voice-over references. */
@@ -4439,7 +4542,7 @@ function mountSwiftpalPlatform(root,config,notify){
     voQ.push({id,pause:!!opt.pause,cb:opt.cb}); if(!voCur) nextVO(); }
   function nextVO(){
     const it=voQ.shift(); if(!it){ voCur=null; voPause=false; return; }
-    const a=new Audio('assets/Audio/'+it.id+'.ogg'); voCur={a,it}; voPause=it.pause;
+    const a=new Audio('assets/Audio/'+it.id); voCur={a,it}; voPause=it.pause;
     let ended=false;
     const finish=()=>{
       if(ended||disposed) return;
@@ -4502,7 +4605,8 @@ function mountSwiftpalPlatform(root,config,notify){
   /* ---------------------------------------------------------------- state */
   let stage=0,total=0,coins=0,errors=0,x=90,y=ground,v=0,speed=0,buffer=0,grace=0,face=1,cam=0,keys={};
   let items=[],coinList=[],wordDrops=[],logs=[],pits=[],plats=[],blocks=[],turtles=[],particles=[],time=0,last=0;
-  let diamond=null;
+  let diamond=null, wrongStreak=0, hintBox=null, gendExplained=false;
+  const intro=$('#intro');
   let drag=null, swipeCarry=0;
   let fallReaction=null, recoveryDust=null;
   let airT=0, jumpActive=false, checkpoint=90, hurtUntil=0;
@@ -4510,26 +4614,30 @@ function mountSwiftpalPlatform(root,config,notify){
   let ride=null;
   const BALLOON_ARRIVAL_X=228, BALLOON_SKY=650, BALLOON_ENTRY_X=340;
   const flightLabel=$('#flightLabel');
-  const VO=k=>CFG&&CFG.vo?CFG.vo[k]:null;
 
-  function init(announce=true){
+  function init(){
     const st=CFG.stages[stage], co=COURSE[stage]||COURSE[COURSE.length-1];
     loadRoundPictures(stage);
     main.dataset.theme=theme();
     speed=0;buffer=0;grace=0;airT=0;jumpActive=false;face=1;x=90;y=ground;v=0;cam=0;keys={};earlyWarned=false;falls={};safeX=90;
-    items=st.cards.map((card,i)=>({...card,x:760+i*440,done:false,hits:0,
+    items=st.cards.map((card,i)=>({...card,x:FIRST_BOX_X+i*BOX_SPACING,done:false,hits:0,shakeUntil:0,glowUntil:0,
       hitsToBreak:BRICK_HITS[(i+stage)%BRICK_HITS.length],hitUntil:0}));
     finishX=items[items.length-1].x+520;
-    logs=co.logs.map(lx=>({x:lx,w:70})); pits=co.pits.map(p=>({x:p[0],w:p[1]})); plats=co.plats.map(p=>({x:p[0],w:p[1],h:p[2]}));
+    logs=co.logs.map(lx=>({x:courseX(lx),w:70}));
+    pits=co.pits.map(([px,w])=>({x:courseX(px),w}));
+    plats=co.plats.map(([px,w,h])=>({x:courseX(px),w,h}));
+    const diamondCard=co.diamondAbove&&items.find(card=>card.img===co.diamondAbove);
+    const launchPlatform=diamondCard?{x:diamondCard.x-250,w:108,h:105}:null;
+    if(launchPlatform) plats.push(launchPlatform);
     blocks=[...logs.map(log=>({...log,top:ground-52})),
             ...plats.map(platform=>({...platform,top:ground-platform.h}))];
-    const diamondCard=co.diamondAbove&&items.find(card=>card.img===co.diamondAbove);
-    const launchRock=diamondCard&&blocks.find(block=>block.h&&block.x+block.w<diamondCard.x);
+    const launchRock=launchPlatform&&blocks[blocks.length-1];
     diamond=launchRock?{x:diamondCard.x-13,y:BOX_TOP-62,launchRock,collected:false}:null;
     clearGesture();
     checkpoint=CHECKPOINTS[0]; hurtUntil=0;
     fallReaction=null; recoveryDust=null;
-    turtles=co.patrols.map(([start,end])=>makeTurtle(start,end));
+    turtles=[];
+    wrongStreak=0; hintBox=null; gendExplained=false;
     coinList=[];
     wordDrops=[];
     for(const log of logs){
@@ -4543,9 +4651,8 @@ function mountSwiftpalPlatform(root,config,notify){
       addCoin(pit.x+pit.w+26,ground-64);
     }
     for(const platform of plats) addCoin(platform.x+platform.w/2,ground-platform.h-60);
-    for(const card of items.slice(0,-1)) addCoin(card.x+220,ground-66);
+    for(const card of items.slice(0,-1)) addCoin(card.x+BOX_SPACING/2,ground-66);
     locked=false;
-    if(stage>0&&announce) vo(st.instr);
   }
 
   /* ---------------------------------------------------------------- tutorial (stage 1 only) */
@@ -4565,7 +4672,6 @@ function mountSwiftpalPlatform(root,config,notify){
   function guide(n){
     tutorial=n;
     showGestureCue(n===1?'drag':n===2?'swipe':null);
-    if(n===3){ vo(VO('tut_collect')); vo(VO('tut_guide')); vo(VO('tut_guide2')); }
   }
   /* ---------------------------------------------------------------- controls */
   function jump(){ if(!locked&&!voPause&&tutorial!==0) buffer=8; }
@@ -4623,7 +4729,7 @@ function mountSwiftpalPlatform(root,config,notify){
   for(const event of ['pointercancel','lostpointercapture']){
     listen(canvas,event,e=>{ if(drag?.id===e.pointerId) clearGesture(); });
   }
-  listen(document,'keydown',e=>{ if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','w'].includes(e.key)){ e.preventDefault(); keys[e.key]=true; if(['ArrowUp',' ','w'].includes(e.key)&&!e.repeat) jump(); } });
+  listen(document,'keydown',e=>{ if(!intro.hidden) return; if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','w'].includes(e.key)){ e.preventDefault(); keys[e.key]=true; if(['ArrowUp',' ','w'].includes(e.key)&&!e.repeat) jump(); } });
   listen(document,'keyup',e=>{ keys[e.key]=false; });
   listen(window,'blur',()=>{ keys={}; clearGesture(); });
   $('#replay').onclick=()=>location.reload();
@@ -4849,7 +4955,7 @@ function mountSwiftpalPlatform(root,config,notify){
       placeAt(safeX);
       recoveryDust={x,start:time};
       sfx('land');
-      falls[k]=(falls[k]||0)+1; vo(VO('fall'),{replace:false});
+      falls[k]=(falls[k]||0)+1;
       if(falls[k]>=2){
         const hint=showGestureCue('swipe');
         later(()=>{ if(tutorial!==2&&hint===cueRevision) showGestureCue(null); },2600);
@@ -4857,7 +4963,7 @@ function mountSwiftpalPlatform(root,config,notify){
       post('fall',{stage:stage+1}); }
     /* tutorial progression */
     if(stage===0&&tutorial===1&&x>245) guide(2);
-    if(stage===0&&tutorial===2&&x>670) guide(3);
+    if(stage===0&&tutorial===2&&x>FIRST_BOX_X-310) guide(3);
     if(diamond&&!diamond.collected&&Math.abs(x-diamond.x)<=48&&
        y<=BOX_TOP&&y-PLAYER_HEIGHT<diamond.y+15&&y>diamond.y-22){
       diamond.collected=true;
@@ -4879,16 +4985,27 @@ function mountSwiftpalPlatform(root,config,notify){
     if(x<finishX-300) earlyWarned=false;
     if(x>finishX-45){
       if(finishReady()) startBalloonRide();
-      else { x=finishX-45; speed=0; if(!earlyWarned){ earlyWarned=true; sfx('wrong'); vo(VO('early')); } }
+      else { x=finishX-45; speed=0; if(!earlyWarned){ earlyWarned=true; sfx('wrong'); } }
     }
     cam+=(Math.max(0,Math.min(finishX-680,x-350))-cam)*.1*dt;
   }
   function hitPictureBox(box){
     if(!box.ok){
       dropWrongTurtle(box);
+      box.shakeUntil=time+380;
       errors++;
+      wrongStreak++;
+      if(wrongStreak>=2 && !hintBox){
+        hintBox=items.reduce((nearest,item)=>{
+          if(!item.ok||item.done) return nearest;
+          return !nearest||Math.abs(x-item.x)<Math.abs(x-nearest.x)?item:nearest;
+        },null);
+      }
       sfx('wrong');
-      vo(CFG.stages[stage].wrong,{once:true});
+      if(stage===0&&box.img==='obj_gend'&&!gendExplained){
+        gendExplained=true;
+        vo('game-gend-feedback.mp3',{once:true});
+      }
       post('card_wrong',{stage:stage+1,word:box.word,category:CFG.stages[stage].cat});
       return;
     }
@@ -4899,7 +5016,15 @@ function mountSwiftpalPlatform(root,config,notify){
       return;
     }
     box.done=true;
+    box.glowUntil=time+330;
+    wrongStreak=0;
+    hintBox=null;
     if(!CALM){
+      for(let i=0;i<9;i++){
+        const angle=Math.PI*2*i/9;
+        particles.push({x:box.x+28*Math.cos(angle),y:BOX_TOP+42+22*Math.sin(angle),
+          vx:3.6*Math.cos(angle),vy:3.1*Math.sin(angle)-1.8,life:42,col:i%2?'#FFF3A0':'#FFD45F',star:4+i%3});
+      }
       for(let i=0;i<10;i++){
         const spread=(Math.random()-.5)*2;
         particles.push({x:box.x+spread*46,y:BOX_TOP+24+Math.random()*70,
@@ -4912,8 +5037,7 @@ function mountSwiftpalPlatform(root,config,notify){
     total++;
     sfx('correct');
     if(guided) guide(4);
-    vo(box.vo);
-    if(guided) vo(CFG.stages[0].instr);
+    if(stage===0&&box.img==='obj_dadi') vo('game-dadi-feedback.mp3',{once:true});
     post('card_correct',{stage:stage+1,word:box.word,guided});
   }
   const finishReady=()=>items.every(card=>!card.ok||card.done);
@@ -4926,7 +5050,6 @@ function mountSwiftpalPlatform(root,config,notify){
     ride={phase:'board',start:time,fromStage:stage,cx:finishX+32,base:ground,fromX:x,fromY:y};
     burst(ride.cx,ground-235,'#FFE69D');
     sfx('stage');
-    vo(VO('stage_done'));
     post('stage_complete',{stage:stage+1});
   }
   function setRidePhase(phase){
@@ -4978,7 +5101,7 @@ function mountSwiftpalPlatform(root,config,notify){
           endGame();
           break;
         }
-        stage++; init(false); locked=true; particles=[];
+        stage++; init(); locked=true; particles=[];
         ride.cx=CALM?BALLOON_ARRIVAL_X:BALLOON_ENTRY_X;
         x=ride.cx;
         setRidePhase('land');
@@ -5003,7 +5126,6 @@ function mountSwiftpalPlatform(root,config,notify){
         if(t===1){
           placeAt(90); face=1; locked=false;
           main.classList.remove('balloon-flight');
-          vo(CFG.stages[stage].instr);
           if(CALM) ride=null;
           else setRidePhase('drift');
         }
@@ -5023,7 +5145,7 @@ function mountSwiftpalPlatform(root,config,notify){
     sfx('finish');
     $('#endStats').textContent=total+' / '+cardTarget+' कार्ड · '+CFG.stages.length+' / '+CFG.stages.length+' पड़ाव';
     if(!EMBED){
-      later(()=>{ $('#end').style.display='grid'; vo(VO('final')); },1400);
+      later(()=>{ $('#end').style.display='grid'; },1400);
       return;
     }
     let leaving=false;
@@ -5033,8 +5155,7 @@ function mountSwiftpalPlatform(root,config,notify){
       main.classList.add('leaving');
       later(()=>post('complete',{cards:total,stages:CFG.stages.length,errors,coins}),CALM?0:600);
     };
-    vo(VO('final'),{cb:()=>later(go,350)});
-    later(go,9000);
+    later(go,1000);
   }
 
   /* ---------------------------------------------------------------- drawing */
@@ -5061,25 +5182,50 @@ function mountSwiftpalPlatform(root,config,notify){
     g.fill();
     if(stroke){ g.strokeStyle=stroke; g.lineWidth=2.5; g.lineJoin='round'; g.stroke(); }
   }
-  const FONT=()=>theme()==='river'?'700 %spx Kalam, "Nirmala UI", Mangal, sans-serif':'800 %spx "Nirmala UI", Mangal, sans-serif';
+  const FONT=()=>'700 %spx "Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif';
   function T(t,x,y,s,col='#173d59'){g.font=FONT().replace('%s',s);g.textAlign='center';g.fillStyle=col;g.fillText(t,x,y)}
   function RS(x,y,w,h,r,col,stroke,lw){roundedRect(x,y,w,h,r);if(col){g.fillStyle=col;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||2.5;g.lineJoin='round';g.stroke()}}
   function line(x1,y1,x2,y2,col,lw){g.strokeStyle=col;g.lineWidth=lw;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
-  function drawBackdrop(image, lift){
-    const offset=lift*.8;
-    g.save();
-    g.globalAlpha=1-Math.min(1,lift/410);
-    if(lift===0||!image.complete||!image.naturalWidth){
-      g.fillStyle='#B28CAA';
-      g.fillRect(0,offset,W,H);
+  function drawScenery(lift){
+    const bounds=main.getBoundingClientRect();
+    if(!bounds.width) return;
+    const scale=bounds.width/W, width=window.innerWidth, height=window.innerHeight;
+    const dpr=Math.min(1.5,window.devicePixelRatio||1);
+    const targetWidth=Math.round(width*dpr), targetHeight=Math.round(height*dpr);
+    if(scene&&(scenery.width!==targetWidth||scenery.height!==targetHeight)){
+      scenery.width=targetWidth;
+      scenery.height=targetHeight;
     }
-    if(!image.complete||!image.naturalWidth){ g.restore(); return; }
-    const pan=CALM?0:124;
-    const scale=Math.max((W+pan)/image.naturalWidth,H/image.naturalHeight);
-    const width=image.naturalWidth*scale, height=image.naturalHeight*scale;
-    // Bring the painted river or fair above the playable ground, which covers the lower canvas.
-    g.drawImage(image,-Math.min(pan,cam*.06),ground+80-height+offset,width,height);
-    g.restore();
+    const context=scene||g;
+    const left=scene?-bounds.left/scale:0, top=scene?-bounds.top/scale:0;
+    const wide=scene?width/scale:W, tall=scene?height/scale:H;
+    if(scene) context.setTransform(scale*dpr,0,0,scale*dpr,bounds.left*dpr,bounds.top*dpr);
+    const sky=context.createLinearGradient(0,top,0,top+tall);
+    sky.addColorStop(0,lift?'#866294':'#BB8093');
+    sky.addColorStop(.55,'#F6B5A1');
+    sky.addColorStop(1,'#A95833');
+    context.fillStyle=sky;
+    context.fillRect(left,top,wide,tall);
+    const image=art.mela;
+    if(image.complete&&image.naturalWidth){
+      const pan=CALM?0:124;
+      const imageScale=Math.max((wide+pan)/image.naturalWidth,(ground+85-top)/image.naturalHeight);
+      const imageHeight=image.naturalHeight*imageScale;
+      const imageTop=ground+85-imageHeight+lift*.8;
+      context.save();
+      context.globalAlpha=1-Math.min(1,lift/450);
+      context.drawImage(image,left-Math.min(pan,cam*.06),imageTop,image.naturalWidth*imageScale,imageHeight);
+      context.restore();
+    }
+    if(scene && lift<tall){
+      // Paint the same world-space terrain underneath and alongside the 16:9 playfield.
+      context.save();
+      context.translate(-cam,lift);
+      context.fillStyle='#A95833';
+      context.fillRect(left+cam,ground,wide,Math.max(H-ground,top+tall-ground));
+      paintTrail(context,left+cam,left+cam+wide);
+      context.restore();
+    }
   }
 
   const FLIGHT_CLOUDS=[
@@ -5122,32 +5268,34 @@ function mountSwiftpalPlatform(root,config,notify){
 
   /* ============================================================ river: storybook riverside */
   function grassPath(a,b){
-    const left=Math.max(a,cam-1), right=Math.min(b,cam+W+1);
+    paintTrail(g,Math.max(a,cam-1),Math.min(b,cam+W+1));
+  }
+  function paintTrail(context,left,right){
     if(right<=left) return;
     const height=H-ground;
-    g.fillStyle='#A95833';
-    g.fillRect(left,ground,right-left,height);
+    context.fillStyle='#A95833';
+    context.fillRect(left,ground,right-left,height);
     const texture=art.trail;
     if(!texture.complete||!texture.naturalWidth){
-      g.fillStyle='#9DBF68';
-      g.fillRect(left,ground,right-left,22);
+      context.fillStyle='#9DBF68';
+      context.fillRect(left,ground,right-left,22);
       return;
     }
     // Mirror alternate tiles so the painted edges meet without a visible seam.
     const tileWidth=640;
-    g.save();
-    g.beginPath();
-    g.rect(left,ground,right-left,height);
-    g.clip();
+    context.save();
+    context.beginPath();
+    context.rect(left,ground,right-left,height);
+    context.clip();
     for(let index=Math.floor(left/tileWidth);index*tileWidth<right;index++){
-      g.save();
+      context.save();
       const mirrored=index%2!==0;
-      g.translate((index+(mirrored?1:0))*tileWidth,ground);
-      if(mirrored) g.scale(-1,1);
-      g.drawImage(texture,0,0,tileWidth,height);
-      g.restore();
+      context.translate((index+(mirrored?1:0))*tileWidth,ground);
+      if(mirrored) context.scale(-1,1);
+      context.drawImage(texture,0,0,tileWidth,height);
+      context.restore();
     }
-    g.restore();
+    context.restore();
   }
   function drawCategorySign(label){
     const cx=146, width=152, height=172, base=ground+4;
@@ -5251,7 +5399,19 @@ function mountSwiftpalPlatform(root,config,notify){
   ];
   function pictureBox(box){
     const motion=CALM?0:Math.max(0,(box.hitUntil-time)/185);
-    const top=BOX_TOP-4*Math.sin(motion*Math.PI), left=box.x-BOX_HALF;
+    const shake=CALM?0:Math.max(0,(box.shakeUntil-time)/380);
+    const top=BOX_TOP-4*Math.sin(motion*Math.PI);
+    const center=box.x+shake*7*Math.sin(shake*Math.PI*8);
+    const left=center-BOX_HALF;
+    if(box===hintBox){
+      const glow=CALM?.70:.54+.27*Math.sin(time/165);
+      g.save();
+      g.globalAlpha=glow;
+      g.shadowColor='#FFD354';
+      g.shadowBlur=13;
+      RS(left-4,top-4,BOX_SIZE+8,BOX_SIZE+8,12,'#FFEAAF','#8A4B11',2);
+      g.restore();
+    }
     const frame=art.brick_box;
     R(left+3,top+4,BOX_SIZE,BOX_SIZE,8,'#502B2938');
     if(frame.complete&&frame.naturalWidth){
@@ -5260,7 +5420,7 @@ function mountSwiftpalPlatform(root,config,notify){
       RS(left,top,BOX_SIZE,BOX_SIZE,8,'#C15D40','#8A4937',2);
       R(left+14,top+14,BOX_SIZE-28,BOX_SIZE-28,6,'#FFF0CF');
     }
-    pic(box,box.x,top+18,70,55);
+    pic(box,center,top+18,70,55);
     g.save();
     g.textBaseline='alphabetic';
     g.font=FONT().replace('%s','23');
@@ -5271,7 +5431,7 @@ function mountSwiftpalPlatform(root,config,notify){
     g.font=FONT().replace('%s',String(size));
     const fitted=g.measureText(box.word);
     const baseline=top+87+(fitted.actualBoundingBoxAscent-fitted.actualBoundingBoxDescent)/2;
-    T(box.word,box.x,baseline,size,'#563A33');
+    T(box.word,center,baseline,size,'#563A33');
     g.strokeStyle='#753723';
     g.lineWidth=2.1;
     g.lineJoin='round';
@@ -5455,8 +5615,9 @@ function mountSwiftpalPlatform(root,config,notify){
       backdropAirborne=lift>270;
       backdropHost.classList.toggle('pg-airborne',backdropAirborne);
     }
+    g.clearRect(0,0,W,H);
+    drawScenery(lift);
     if(lift>0) drawFlightSky(lift);
-    drawBackdrop(art.mela,lift);
     g.save(); g.translate(-cam,lift);
     /* Ground and visible rock faces share the gap edges. */
     const ps=pits.slice().sort((a,b)=>a.x-b.x); let a=-200;
@@ -5479,12 +5640,20 @@ function mountSwiftpalPlatform(root,config,notify){
       g.restore();
     }
     for(const box of items){
-      if(box.done) continue;
+      if(box.done){
+        if(box.glowUntil>time){
+          g.save();
+          g.globalAlpha=Math.min(.8,(box.glowUntil-time)/330);
+          RS(box.x-BOX_HALF,BOX_TOP,BOX_SIZE,BOX_SIZE,10,null,'#FFDB71',5);
+          g.restore();
+        }
+        continue;
+      }
       pictureBox(box);
       line(box.x-22,ground+4,box.x+22,ground+4,'#FFF0A0',2.4);
       if(stage===0&&tutorial===3&&box===items[0]){
         const tip=BOX_TOP-12+(CALM?0:Math.sin(time/160)*4);
-        P([[box.x-13,tip-16],[box.x+13,tip-16],[box.x,tip]],'#D78426');
+        P([[box.x-15,tip-22],[box.x+15,tip-22],[box.x,tip]],'#1D3150','#FFF2C2');
       }
     }
     if(diamond&&!diamond.collected) drawDiamond(diamond.x,diamond.y);
@@ -5508,6 +5677,12 @@ function mountSwiftpalPlatform(root,config,notify){
         g.translate(p.x,p.y); g.rotate(p.angle+=p.spin);
         R(-p.brick,-p.brick*.6,p.brick*2,p.brick*1.2,2,p.col);
         g.restore();
+      } else if(p.star){
+        const points=Array.from({length:10},(_,i)=>{
+          const angle=i*Math.PI/5-Math.PI/2, radius=p.star*(i%2?.44:1);
+          return [p.x+Math.cos(angle)*radius,p.y+Math.sin(angle)*radius];
+        });
+        P(points,p.col);
       } else E(p.x,p.y,4,4,p.col);
     }
     g.globalAlpha=1; particles=particles.filter(p=>p.life>0);
@@ -5534,6 +5709,7 @@ function mountSwiftpalPlatform(root,config,notify){
     unlisten.forEach(remove=>remove());
     clearGesture();
     backdropHost.classList.remove('pg-airborne');
+    scenery.remove();
     BED.audio.pause();
     if(voCur) voCur.a.pause();
     effects.forEach(audio=>audio.pause());
@@ -6867,6 +7043,7 @@ function mountSwiftpalPlatform(root,config,notify){
         "hint3_hand": false,
         "scene_img": "scn_suraj",
         "scene_emoji": "☀️",
+        "demo": {"pre": "रात में ", "post": " दिखाई देता है।", "answer": "चाँद", "img": "obj_chand"},
         "options": [
           {
             "word": "तारा",
@@ -6915,6 +7092,7 @@ function mountSwiftpalPlatform(root,config,notify){
         "hint3_hand": false,
         "scene_img": "scn_maa_rasoi",
         "scene_emoji": "👩‍🍳",
+        "demo": {"pre": "बच्ची ", "post": " है।", "answer": "सोती", "img": "obj_soti"},
         "options": [
           {
             "word": "सोती",
@@ -7729,7 +7907,10 @@ function play(src, onEnd){
 function _playNow(src, onEnd, myGen){
   let done=false; const fire=()=>{ if(done || myGen!==_audioGen)return; done=true; setPlaying(false); if(onEnd) onEnd(); };
   if(src){
-    const a=new Audio(src); currentAudio=a;
+    const prepared = src instanceof HTMLAudioElement;
+    const a = prepared ? src : new Audio(src);
+    if(prepared) a.currentTime = 0;
+    currentAudio = a;
     a.playbackRate = 1.0;   // natural recorded pace — any pep-up factor makes HUMAN VO too fast (Yasir 2026-07-24)
     let handled=false;
     const onFail=()=>{ if(handled || myGen!==_audioGen)return; handled=true; currentAudio=null; setTimeout(fire, 1200); }; /* [30o] silent beat — never a synthetic voice (Yasir); [30p] brace restored outside the comment */
@@ -7756,7 +7937,7 @@ function _playNow(src, onEnd, myGen){
       if(nm === "NotAllowedError" || nm === "AbortError"){
         if(handled || myGen!==_audioGen) return;
         handled=true; currentAudio=null;
-        window.__autoplayBlocked = true;   /* read by the cover: a refused greeting is NOT a finished one */
+        window.__autoplayBlocked = nm === "NotAllowedError";
         fire(); return;   // silent; the first gesture starts the real clip
       }
       onFail();
@@ -17338,6 +17519,10 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
 
      data: { scene_img, scene_emoji, sentence_pre, sentence_post, answer,
              options:[{word, img, emoji, audio}] } */
+  const SENTENCE_ANSWER_CUES = {
+    G7: {correct:[2.38, 2.96], sentence:[0.83, 1.42]},
+    G8: {correct:[1.89, 2.38], sentence:[0.46, 0.93]}
+  };
   SlideModules.SENTENCE_COMPLETE = {
     mount(host, slide){
       const d = slide.data;
@@ -17421,7 +17606,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
       const settle = (el)=>{
         state.locked = true;
         blank.classList.add("filled");
-        blank.innerHTML = '<span class="ink-glyph sc-fill">' + d.answer + "</span>";
+        blank.innerHTML = '<span class="sc-fill">' + d.answer + "</span>";
         hlWord(blank.querySelector(".sc-fill"), d.matra, { glow:true });
         el.classList.add("is-correct");
         card.classList.add("sc-done");
@@ -17437,8 +17622,17 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
         hints.stop();
         const unlock = ()=>{ setNavActive(true);
           $("navBtn").onclick = ()=> completeSlide(hints.total() === 0); };
-        /* 3rd-attempt win celebrates but says nothing — the lesson-wide rule */
-        if(hints.revealed()) setTimeout(unlock, 900);
+        if(d.tap_fill){
+          const fill = blank.querySelector(".sc-fill");
+          const answerCues = SENTENCE_ANSWER_CUES[slide.id];
+          const readCompleted = (withPraise, done)=>{
+            const src = withPraise ? A(slide, "correct") : clip(el.dataset.sent);
+            const cues = withPraise ? answerCues?.correct : answerCues?.sentence;
+            sayHighlighted(src, [fill], cues, done);
+          };
+          state.replayAudio = ()=> readCompleted(false);
+          readCompleted(!hints.revealed(), unlock);
+        } else if(hints.revealed()) setTimeout(unlock, 900);
         else say(A(slide, "correct"), unlock);
       };
 
@@ -17447,26 +17641,94 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
          sentence means anything for a tap. It also keeps the gesture consistent with every
          other card in the lesson. Tapping a card still SPEAKS it, which is how a child who
          cannot yet read `पैन` tells the options apart. */
-      /* TAP-TO-FILL (data.tap_fill) — S01 review 2026-11-30: tap the option; prompt, the sentence
-         with a pause at the blank (line_pre … line_post), then the option names; taps open after. */
+      /* Options are live as soon as practice arrives. A child's tap can interrupt the read-in. */
       if(d.tap_fill){
-        let armed = false;
+        let armed = false, readingPractice = false;
+        const canRead = ()=> readingPractice && wrap.isConnected;
+        const whileReading = (next)=> ()=>{ if(canRead()) next(); };
+        const cancelRead = ()=>{
+          readingPractice = false;
+          optRow.querySelectorAll(".is-reading").forEach(el => el.classList.remove("is-reading"));
+          if(isPlaying) stopAudio();
+        };
+        state.replayAudio = ()=>{
+          cancelRead();
+          say(A(slide, "prompt"));
+        };
         [...optRow.children].forEach(el => {
           el.classList.add("sc-tap");
           el.onclick = ()=>{
-            if(!armed || state.locked || isPlaying || state.revealing) return;
+            if(!armed || state.locked || state.revealing || host.classList.contains("hint-locked")) return;
             if(hints.revealed() && el !== rightOpt()){
               el.classList.remove("sc-shake"); void el.offsetWidth; el.classList.add("sc-shake"); return; }
+            cancelRead();
             hints.touch();
             if(typeof sfxTap === "function") sfxTap();
             if(el.dataset.word === d.answer){ settle(el); return; }
             hints.wrong("_", el);
           };
         });
-        const readOpts = (done)=> liveSeq([...optRow.children].map(el => ({ clip: clip(el.dataset.audio), el: el })),
-          (it)=> it.el.classList.add("is-reading"), done);
-        say(A(slide, "prompt"), ()=> say(A(slide, "line_pre"), ()=> setTimeout(()=> say(A(slide, "line_post"),
-          ()=> readOpts(()=>{ armed = true; hints.arm(); })), 650)));
+        const readOpts = ()=> liveSeq([...optRow.children].map(el => ({ clip: clip(el.dataset.audio), el: el })),
+          (it)=> it.el.classList.add("is-reading"), ()=>{ readingPractice = false; }, canRead);
+        const readPractice = ()=>{
+          armed = readingPractice = true;
+          hints.arm();
+          say(A(slide, "prompt"), whileReading(()=> say(A(slide, "line_pre"),
+            whileReading(()=> setTimeout(whileReading(()=> say(A(slide, "line_post"),
+              whileReading(readOpts))), 650)))));
+        };
+        if(d.demo){
+          const demo = wrap.cloneNode(true);
+          const target = [...demo.querySelectorAll(".sc-opt")].find(el => el.dataset.word === d.demo.answer);
+          if(!target){ readPractice(); return; }
+          const box = demo.querySelector(".sc-blank");
+          demo.inert = true;
+          demo.classList.add("sc-demo");
+          demo.querySelector(".sc-pre").textContent = d.demo.pre;
+          demo.querySelector(".sc-post").textContent = d.demo.post;
+          demo.querySelector(".sc-scene").innerHTML = imgOrEmoji(d.demo.img, null, "sc-img", "sc-emoji");
+          const label = document.createElement("div");
+          label.className = "sc-demo-label";
+          label.textContent = "देखिए";
+          demo.querySelector(".sc-right").prepend(label);
+          wrap.hidden = true;
+          wrap.before(demo);
+          state.demoRunning = true;
+          const glide = (el, frames)=> matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? Promise.resolve() : el.animate(frames,{duration:380,easing:"ease-in-out"}).finished.catch(()=>{});
+          const practice = async ()=>{
+            if(!demo.isConnected) return;
+            await glide(demo,[{transform:"translateX(0)",opacity:1},{transform:"translateX(-70%)",opacity:0}]);
+            if(!demo.isConnected) return;
+            demo.remove();
+            wrap.hidden = false;
+            await glide(wrap,[{transform:"translateX(70%)",opacity:0},{transform:"translateX(0)",opacity:1}]);
+            if(!wrap.isConnected) return;
+            state.demoRunning = false;
+            readPractice();
+          };
+          const hand = document.createElement("span");
+          hand.className = "sc-demo-ghost";
+          hand.setAttribute("aria-hidden","true");
+          setTimeout(()=>{
+            if(!demo.isConnected) return;
+            target.classList.add("is-nudge");
+            target.append(hand);
+            setTimeout(()=>{
+              if(!demo.isConnected) return;
+              hand.remove();
+              target.classList.remove("is-nudge");
+              target.classList.add("is-correct");
+              box.classList.add("filled");
+              const word = document.createElement("span");
+              word.className = "sc-fill";
+              word.textContent = d.demo.answer;
+              box.append(word);
+              if(typeof sfxTap === "function") sfxTap();
+              sayHighlighted(clip(target.dataset.audio), [word], [0], ()=> setTimeout(practice,720));
+            },950);
+          },900);
+        } else readPractice();
         return;
       }
       [...optRow.children].forEach(el => {
@@ -17706,17 +17968,18 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
     sayHighlighted(src, [card?.querySelector(".rp-word, .wh-txt, .sc-optlbl")], [onset], next);
   }
 
-  function liveSeq(items, before, done){
+  function liveSeq(items, before, done, shouldContinue = ()=> true){
     const mine = state.idx, started = state.slideStart;
     let i = 0;
     const unlit = ()=> document.querySelectorAll(".is-reading").forEach(n => n.classList.remove("is-reading"));
     (function step(){
-      if(state.idx !== mine || state.slideStart !== started) return;
+      if(state.idx !== mine || state.slideStart !== started || !shouldContinue()) return;
       unlit();
       if(i >= items.length){ if(done) done(); return; }
       const it = items[i++];
       if(before) before(it);
-      sayCardWord(it.clip, it.el, ()=> setTimeout(step, 220), it.onset);
+      const next = ()=> setTimeout(step, 220);
+      sayCardWord(it.clip, it.el, ()=> it.effect ? say(it.effect, next) : next(), it.onset);
     })();
   }
   const pop = ()=>{ if(typeof sfxPopSoft === "function") sfxPopSoft(); };
@@ -17823,6 +18086,9 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
                  2.39, 2.74, 3.00, 3.50, 3.82, 4.00,
                  4.56, 4.73, 5.25, 5.41, 5.76, 6.00]
   };
+  const WORD_HUNT_SUMMARY_CUES = {
+    vo_t3_summary: [2.70, 3.22, 3.48, 3.94, 4.17, 4.76]
+  };
   SlideModules.WORD_HUNT = {
     mount(host, slide){
       noHeadSync(state.idx);
@@ -17850,7 +18116,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
         const sp = document.createElement("span");
         sp.className = "wh-w";
         sp.dataset.i = String(i);
-        sp.innerHTML = '<span class="wh-txt">' + t.w + "</span>" +
+        sp.innerHTML = '<span class="ink-box"><span class="wh-txt ink-glyph">' + t.w + "</span></span>" +
                        (t.cat ? '<span class="wh-cat wh-cat-off rp-k-' + catKey(t.cat) + '">' + t.cat + "</span>" : "");
         line.appendChild(sp);
         chips[i] = sp;
@@ -17870,6 +18136,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
       const mine = state.idx;
       const live = ()=> wrap.isConnected && state.idx === mine;
       let found = 0;
+      const collectedCards = [];
       const isFound = (i)=> chips[i] && chips[i].classList.contains("wh-hit");
       const ropeAt = (k)=> (k >= nT ? 1 : Math.min(1, xs[k - 1] + 0.5 / nT * 0.35));
       /* mark the word found and hang its copy on the next free clip */
@@ -17882,6 +18149,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
         const put = ()=>{
           if(slot){
             const rc = ropeCard({ word: d.tokens[i].w.replace(/[।,?!]/g, ""), cat: d.tokens[i].cat, cls: "wh-rcard" });
+            collectedCards[i] = rc;
             hang(slot, rc, animate !== false);
           }
           rope.setProgress(ropeAt(k));
@@ -17898,6 +18166,11 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
         const src = A(slide, "line") || A(slide, "prompt");
         const words = chips.map(chip => chip.querySelector(".wh-txt"));
         sayHighlighted(src, words, WORD_HUNT_LINE_CUES[a.line], next);
+      }
+
+      function readSummary(next){
+        const words = targets.flatMap(i => [collectedCards[i], null]);
+        sayHighlighted(A(slide, "summary"), words, WORD_HUNT_SUMMARY_CUES[a.summary], next);
       }
 
       /* ---------------- AUTO: the tutorial demo (Page 3) ---------------- */
@@ -17978,7 +18251,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
           (function go(){
             if(!live()) return;
             if(!list.length){
-              say(A(slide, "summary"), ()=>{
+              readSummary(()=>{
                 if(!live()) return;
                 state.locked = true;
                 if(typeof setSwMood === "function") setSwMood("celebrate");
@@ -18112,7 +18385,13 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
       });
       state.ownsAudio = true; setNavActive(false);
       state.replayAudio = ()=> say(A(slide, "prompt"), ()=>{});
-      const readAll = (done)=> liveSeq(d.cards.map((c, i) => ({ clip: clip(c.audio), el: cards[i] })),
+      const effects = {
+        vo_name_hansna:"assets/Audio/word-giggle.mp3",
+        vo_name_khelna:"assets/Audio/word-ball-bounce.wav"
+      };
+      const readAll = (done)=> liveSeq(d.cards.map((c, i) => ({
+        clip:clip(c.audio), el:cards[i], effect:slide.id==="G2" ? effects[c.audio] : null
+      })),
         (it)=> it.el.classList.add("is-reading"), done);
       let armed = false;
       const hints = makeHints(slide, {
@@ -19205,74 +19484,63 @@ function boot(){
     const c = el.closest && el.closest(".sg-content"); if(c) c.classList.add("has-hero");   // hides the word subtitle
   })();
 
-  // ----- landing-screen welcome VO (lead review) -----
-  // A warm greeting on the title screen. Autoplay is often blocked before a gesture, so we also
-  // (a) expose a pulsing 🔊 "listen" button, and (b) fire it on the first pointer-down. The whole
-  // greeting lives HERE now (not on slide 0), which also kills the old overlap glitch where the
-  // landing VO and slide-0 VO could talk over each other.
-  const landSrc = (CARD.assets && CARD.assets.audio && CARD.assets.audio["vo_landing"]) || ("assets/Audio/vo_landing." + AUDIO_EXT);
-  /* [S01r5r] SME: "button is inactive during the voice over, once voice over is complete then the
-     play button will activate". So the greeting is no longer skippable - it is the lesson's opening
-     instruction and the cover is the one screen with nothing else to do. setStartBtnReady(false) is
-     called as the greeting starts and (true) at its end, by the same two paths that arm the idle
-     timer, so the button and the pulse can never disagree about whether the VO is still running. */
+  // Prepare the welcome clip while the splash is visible.
+  const landSrc = CARD.assets?.audio?.vo_landing || ("assets/Audio/vo_landing." + AUDIO_EXT);
+  const directSlide = parseInt(new URLSearchParams(location.search).get("slide"), 10);
+  const landingClip = Number.isNaN(directSlide) ? new Audio(landSrc) : null;
+  if(landingClip) landingClip.preload = "auto";
+
   const setStartBtnReady = (ready)=>{
-    const b = $("sgBtn"); if(!b) return;
+    const b = $("sgBtn");
+    if(!b) return;
     b.disabled = !ready;
     b.classList.toggle("sg-waiting", !ready);
-    /* [HI02H11 r40 port] the pulse arrives WITH the button - "when the play button is active then it
-       should have pulse animation" - not after a further idle wait. */
-    b.classList.toggle("idle-pulse", !!ready);
+    b.classList.toggle("idle-pulse", ready);
   };
   window.__setStartBtnReady = setStartBtnReady;
-  /* [S01r8b] THE GREETING COMES BACK TO THE FRONT. SME: "in cover page first VO will play, while
-     VO is playing the play button will be disabled; after completing the VO the play button will
-     activate and it will pulsate."
-     This is r5r's arrangement again - r7h had moved the greeting behind the tap on the SME's earlier
-     instruction, and this reverses that half of r7h deliberately. Nothing else about r7h goes with
-     it: the pop on the button, the one-second beat and the gate all still belong to the tap.
-     The r5y trap r7h was wary of is guarded rather than avoided, by the machinery that was already
-     built for it and never removed: a dead-button watchdog sized off the clip, a release on the
-     no-greeting path, and `__greetingDone` so a replay from the 🔊 chip can never re-disable a way
-     in that was already granted. */
   setStartBtnReady(false);
-  window.__greetingDone = false;    /* the greeting is owed before the button means anything */
+  window.__greetingDone = false;
+  let landingRefusals = 0;
 
-  const playLanding = ()=>{ if($("startGate").classList.contains("hidden")) return;
-    if(window.__greetingDone === false && window.__setStartBtnReady) window.__setStartBtnReady(false);
-    /* [S01r4] the sentence animation is meant to run WITH the greeting ("the highlighting
-       should sync with the VO"), so it restarts on every play - including the listen chip,
-       which is the first time it is heard whenever autoplay was blocked. */
-    if(typeof window._landingSentence === "function"){ window._landingSentence(landSrc); return; }
-    /* [S01r5p] no landing sentence (another card, or the hero block never ran) - the greeting is a
-       plain clip, and the idle timer still belongs at its end. */
-    window.__autoplayBlocked = false;
-    play(landSrc, ()=>{
-      /* [HI02H11 port] THE GREETING PLAYS BY ITSELF - and a browser refusal is not "finished".
-         A fresh page load may not make sound until the first touch (autoplay policy). Before, the
-         refusal ended the greeting at once: ▶ appeared, and the first-tap fallback stood down
-         because the button was already live - so the greeting was only ever heard from the
-         speaker. Now ▶ stays hidden, the speaker pulses, and the FIRST TOUCH anywhere on the cover
-         plays the greeting; ▶ appears when it ends. Second refusal in a row (should not happen
-         after a real gesture) releases ▶ so the cover can never be a dead end. */
-      if(window.__autoplayBlocked && !window.__greetingDone && (window.__greetBlockedN = (window.__greetBlockedN||0) + 1) < 3){
-        _greetOnFirstTouch(); return;
-      }
-      const _v = $("sgVo"); if(_v) _v.classList.remove("sg-vo-invite");
-      window.__greetingDone = true;
-      if(window.__setStartBtnReady) window.__setStartBtnReady(true);
-      if(window.__armStartNudge) window.__armStartNudge(0); }); };
-  function _greetOnFirstTouch(){
-    const v = $("sgVo"); if(v) v.classList.add("sg-vo-invite");
-    const evs = ["pointerdown", "touchstart", "keydown"];
-    const go = ()=>{
-      evs.forEach(t => window.removeEventListener(t, go, true));
-      if(v) v.classList.remove("sg-vo-invite");
-      if(isPlaying || window.__greetingDone) return;
-      playLanding();
-    };
-    evs.forEach(t => window.addEventListener(t, go, true));
+  const clearLandingRetry = ()=>{
+    window.removeEventListener("click", retryLanding, true);
+    window.removeEventListener("keydown", retryLanding, true);
+    $("sgVo")?.classList.remove("sg-vo-invite");
+  };
+  function retryLanding(event){
+    if(!event.isTrusted || (event.type === "keydown" && event.key !== "Enter" && event.key !== " ")) return;
+    if($("startGate").classList.contains("hidden")){ clearLandingRetry(); return; }
+    playLanding();
   }
+  function playLanding(){
+    if(isPlaying || document.hidden || $("startGate").classList.contains("hidden") ||
+       document.body.classList.contains("rot-blocked")) return;
+    clearLandingRetry();
+    if(!window.__greetingDone) setStartBtnReady(false);
+    if(typeof window._landingSentence === "function"){ window._landingSentence(landSrc); return; }
+    window.__autoplayBlocked = false;
+    play(landingClip || landSrc, ()=>{
+      if(window.__autoplayBlocked && !window.__greetingDone && ++landingRefusals < 3){
+        $("sgVo")?.classList.add("sg-vo-invite");
+        window.addEventListener("click", retryLanding, true);
+        window.addEventListener("keydown", retryLanding, true);
+        return;
+      }
+      window.__greetingDone = true;
+      setStartBtnReady(true);
+      if(window.__armStartNudge) window.__armStartNudge(0);
+    });
+  }
+
+  // A cover opened in a background tab should greet the learner when first seen.
+  function startVisibleLanding(){
+    if(document.hidden){
+      document.addEventListener("visibilitychange", startVisibleLanding, {once:true});
+      return;
+    }
+    if(!window.__greetingDone) playLanding();
+  }
+
   /* [S01r6k] The cover speaker never had the guard the in-lesson chips have had since [24a N8], so
      tapping it mid-greeting restarted a 15s clip from the top - and taking the greeting back to zero
      is precisely the trap r5y was: the button that releases the cover is held disabled for as long
@@ -19330,7 +19598,7 @@ function boot(){
        paid the fetch already, and it was the one the SME heard arrive late. */
     _warmSfx(["sfx_pop", "sfx_tap", "sfx_correct", "sfx_wrong", "sfx_celebrate"]);
     const bl = $("bootLoader"); if(!bl){ document.body.classList.add("loaded");
-      _whenUpright(playLanding); return; }   /* [S01r8b/r8v] greeting, once upright */
+      _whenUpright(startVisibleLanding); return; }   /* [S01r8b/r8v] greeting, once upright */
     // [16l] BRAND SPLASH MIN-HOLD: locally, window.load fires in ~100ms and the CG loader was
     // removed before it ever painted ("no CG logo at the start"). The loader now holds for a
     // minimum beat so the ConveGenius mark is always seen; the watchdog still caps the worst case.
@@ -19342,7 +19610,7 @@ function boot(){
       setTimeout(()=>{
         bl.classList.add("done");                  // NOW start the fade (after the brand beat)
         document.body.classList.add("loaded");     // starts the .sg-acell pop chain
-        _whenUpright(playLanding);                 /* [S01r8b/r8v] greeting, once upright */
+        _whenUpright(startVisibleLanding);                 /* [S01r8b/r8v] greeting, once upright */
         setTimeout(()=> bl.remove(), 450);
       }, Math.max(0, MIN_MS - (performance.now() - T0)));
     };
@@ -19350,39 +19618,6 @@ function boot(){
     else window.addEventListener("load", ready);
     setTimeout(ready, 2500);   // watchdog: never strand the child on the loader
   })();
-  // landing VO best-effort on first interaction too (some browsers block autoplay pre-gesture)
-  window.addEventListener("pointerdown", function once(){ window.removeEventListener("pointerdown", once);
-    /* [30m] THE LANDING GREETING MUST NOT RESTART ON THE FIRST TAP (Yasir: "the landing VO does not
-       seem fine"). This listener exists ONLY as an autoplay-policy fallback: if the browser refused
-       the greeting on load, the first real user gesture is our chance to start it. But it fired
-       UNCONDITIONALLY, so when autoplay HAD worked, the child's first tap anywhere restarted the 9s
-       greeting from the top — and on a tap that happened to be शुरू करें, it bled into the tutorial.
-       Guard on whether audio is genuinely audible right now, NOT on "did we call play()": on a blocked
-       autoplay we DID call it, so a call-flag would kill the very fallback this line is for.
-       currentAudio is set inside play(); paused/ended/currentTime tell us if sound is actually moving.
-       The सुनो chip's own playLanding() is untouched — an explicit replay must always replay. */
-    const _a = (typeof currentAudio !== "undefined") ? currentAudio : null;
-    const _audible = _a && !_a.paused && !_a.ended && _a.currentTime > 0;
-    /* [S01r5y] ...AND IT MUST NOT FIRE ONCE THE GREETING HAS ALREADY FINISHED.
-       "is audio audible right now" is false in TWO different situations: autoplay was blocked (this
-       listener's whole purpose) and the greeting simply ENDED. Before r5r that second case was
-       unreachable in practice, because the child could tap through mid-clip and the first pointerdown
-       therefore landed while audio was sounding. r5r disabled the button until the greeting ends -
-       which GUARANTEES the first pointerdown happens after it, so this fired every time, replayed the
-       15-second greeting, and (because a replay calls setStartBtnReady(false)) disabled the button in
-       the middle of the child's gesture. A disabled element gets no click event, so the cover also
-       stopped advancing. One listener, both symptoms the SME reported.
-       Releasing the button IS the signal that the greeting is done, so that is the thing to test. */
-    const _btn = $("sgBtn");
-    const _greetingDone = _btn && !_btn.disabled;
-    /* [S01r8b] ...and the fallback comes back with the autoplay it exists to rescue. The greeting
-       starts on arrival again, so a browser that refuses it pre-gesture leaves the cover silent AND
-       its button disabled - the first real gesture is the only chance to recover both. Both guards
-       above still apply: it fires only when nothing is audible and the greeting has not already
-       finished. */
-    if(!_audible && !_greetingDone) playLanding();
-    }, { once:true });
-
   /* [S01r5l] SME: "if user remains inactive for more than 5 seconds then add hand nudge on the play
      button". The cover has no other affordance now that the wording is gone, so an idle child has
      nothing telling them the pill is the way in.

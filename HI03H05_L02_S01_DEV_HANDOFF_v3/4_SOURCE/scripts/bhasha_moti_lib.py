@@ -207,7 +207,7 @@ class Lesson:
         return {"id": sid, "phase": "guided", "eis": "enactive", "type": "ROPE_SORT",
                 "prompt_hi": heading, "audio": self._rungs(sid, prompt, hint1, hint2), "data": d}
 
-    def sentence(self, sid, pre, post, answer, scene, scene_emoji, options, hint3, correct):
+    def sentence(self, sid, pre, post, answer, scene, scene_emoji, options, hint3, correct, demo=None):
         """options = [(word, slug, img_key, emoji)]. Tap-to-fill; the sentence is read with a
         pause at the blank (two clips), then the option names."""
         p = "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।"
@@ -222,7 +222,7 @@ class Lesson:
                 "data": {"sentence_pre": pre, "sentence_post": post, "answer": answer, "tap_fill": True,
                          "hint3_hand": self.hand.get(sid, False),
                          "scene_img": self.img(scene, scene_emoji), "scene_emoji": scene_emoji,
-                         "options": opts}}
+                         "options": opts, **({"demo": demo} if demo else {})}}
 
     def game(self, sid, src, stages, lines, instr, wrong):
         """The platform game (round 3, before the celebration). It runs in an iframe (Game.html) and

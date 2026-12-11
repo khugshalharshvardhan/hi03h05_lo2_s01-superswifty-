@@ -1979,6 +1979,10 @@
 
      data: { scene_img, scene_emoji, sentence_pre, sentence_post, answer,
              options:[{word, img, emoji, audio}] } */
+  const SENTENCE_ANSWER_CUES = {
+    G7: {correct:[2.38, 2.96], sentence:[0.83, 1.42]},
+    G8: {correct:[1.89, 2.38], sentence:[0.46, 0.93]}
+  };
   SlideModules.SENTENCE_COMPLETE = {
     mount(host, slide){
       const d = slide.data;
@@ -2067,7 +2071,7 @@
       const settle = (el)=>{
         state.locked = true;
         blank.classList.add("filled");
-        blank.innerHTML = '<span class="ink-glyph sc-fill">' + d.answer + "</span>";
+        blank.innerHTML = '<span class="sc-fill">' + d.answer + "</span>";
         hlWord(blank.querySelector(".sc-fill"), d.matra, { glow:true });
         el.classList.add("is-correct");
         card.classList.add("sc-done");
@@ -2083,8 +2087,17 @@
         hints.stop();
         const unlock = ()=>{ setNavActive(true);
           $("navBtn").onclick = ()=> completeSlide(hints.total() === 0); };
-        /* 3rd-attempt win celebrates but says nothing — the lesson-wide rule */
-        if(hints.revealed()) setTimeout(unlock, 900);
+        if(d.tap_fill){
+          const fill = blank.querySelector(".sc-fill");
+          const answerCues = SENTENCE_ANSWER_CUES[slide.id];
+          const readCompleted = (withPraise, done)=>{
+            const src = withPraise ? A(slide, "correct") : clip(el.dataset.sent);
+            const cues = withPraise ? answerCues?.correct : answerCues?.sentence;
+            sayHighlighted(src, [fill], cues, done);
+          };
+          state.replayAudio = ()=> readCompleted(false);
+          readCompleted(!hints.revealed(), unlock);
+        } else if(hints.revealed()) setTimeout(unlock, 900);
         else say(A(slide, "correct"), unlock);
       };
 
@@ -2093,26 +2106,94 @@
          sentence means anything for a tap. It also keeps the gesture consistent with every
          other card in the lesson. Tapping a card still SPEAKS it, which is how a child who
          cannot yet read `पैन` tells the options apart. */
-      /* TAP-TO-FILL (data.tap_fill) — S01 review 2026-11-30: tap the option; prompt, the sentence
-         with a pause at the blank (line_pre … line_post), then the option names; taps open after. */
+      /* Options are live as soon as practice arrives. A child's tap can interrupt the read-in. */
       if(d.tap_fill){
-        let armed = false;
+        let armed = false, readingPractice = false;
+        const canRead = ()=> readingPractice && wrap.isConnected;
+        const whileReading = (next)=> ()=>{ if(canRead()) next(); };
+        const cancelRead = ()=>{
+          readingPractice = false;
+          optRow.querySelectorAll(".is-reading").forEach(el => el.classList.remove("is-reading"));
+          if(isPlaying) stopAudio();
+        };
+        state.replayAudio = ()=>{
+          cancelRead();
+          say(A(slide, "prompt"));
+        };
         [...optRow.children].forEach(el => {
           el.classList.add("sc-tap");
           el.onclick = ()=>{
-            if(!armed || state.locked || isPlaying || state.revealing) return;
+            if(!armed || state.locked || state.revealing || host.classList.contains("hint-locked")) return;
             if(hints.revealed() && el !== rightOpt()){
               el.classList.remove("sc-shake"); void el.offsetWidth; el.classList.add("sc-shake"); return; }
+            cancelRead();
             hints.touch();
             if(typeof sfxTap === "function") sfxTap();
             if(el.dataset.word === d.answer){ settle(el); return; }
             hints.wrong("_", el);
           };
         });
-        const readOpts = (done)=> liveSeq([...optRow.children].map(el => ({ clip: clip(el.dataset.audio), el: el })),
-          (it)=> it.el.classList.add("is-reading"), done);
-        say(A(slide, "prompt"), ()=> say(A(slide, "line_pre"), ()=> setTimeout(()=> say(A(slide, "line_post"),
-          ()=> readOpts(()=>{ armed = true; hints.arm(); })), 650)));
+        const readOpts = ()=> liveSeq([...optRow.children].map(el => ({ clip: clip(el.dataset.audio), el: el })),
+          (it)=> it.el.classList.add("is-reading"), ()=>{ readingPractice = false; }, canRead);
+        const readPractice = ()=>{
+          armed = readingPractice = true;
+          hints.arm();
+          say(A(slide, "prompt"), whileReading(()=> say(A(slide, "line_pre"),
+            whileReading(()=> setTimeout(whileReading(()=> say(A(slide, "line_post"),
+              whileReading(readOpts))), 650)))));
+        };
+        if(d.demo){
+          const demo = wrap.cloneNode(true);
+          const target = [...demo.querySelectorAll(".sc-opt")].find(el => el.dataset.word === d.demo.answer);
+          if(!target){ readPractice(); return; }
+          const box = demo.querySelector(".sc-blank");
+          demo.inert = true;
+          demo.classList.add("sc-demo");
+          demo.querySelector(".sc-pre").textContent = d.demo.pre;
+          demo.querySelector(".sc-post").textContent = d.demo.post;
+          demo.querySelector(".sc-scene").innerHTML = imgOrEmoji(d.demo.img, null, "sc-img", "sc-emoji");
+          const label = document.createElement("div");
+          label.className = "sc-demo-label";
+          label.textContent = "देखिए";
+          demo.querySelector(".sc-right").prepend(label);
+          wrap.hidden = true;
+          wrap.before(demo);
+          state.demoRunning = true;
+          const glide = (el, frames)=> matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? Promise.resolve() : el.animate(frames,{duration:380,easing:"ease-in-out"}).finished.catch(()=>{});
+          const practice = async ()=>{
+            if(!demo.isConnected) return;
+            await glide(demo,[{transform:"translateX(0)",opacity:1},{transform:"translateX(-70%)",opacity:0}]);
+            if(!demo.isConnected) return;
+            demo.remove();
+            wrap.hidden = false;
+            await glide(wrap,[{transform:"translateX(70%)",opacity:0},{transform:"translateX(0)",opacity:1}]);
+            if(!wrap.isConnected) return;
+            state.demoRunning = false;
+            readPractice();
+          };
+          const hand = document.createElement("span");
+          hand.className = "sc-demo-ghost";
+          hand.setAttribute("aria-hidden","true");
+          setTimeout(()=>{
+            if(!demo.isConnected) return;
+            target.classList.add("is-nudge");
+            target.append(hand);
+            setTimeout(()=>{
+              if(!demo.isConnected) return;
+              hand.remove();
+              target.classList.remove("is-nudge");
+              target.classList.add("is-correct");
+              box.classList.add("filled");
+              const word = document.createElement("span");
+              word.className = "sc-fill";
+              word.textContent = d.demo.answer;
+              box.append(word);
+              if(typeof sfxTap === "function") sfxTap();
+              sayHighlighted(clip(target.dataset.audio), [word], [0], ()=> setTimeout(practice,720));
+            },950);
+          },900);
+        } else readPractice();
         return;
       }
       [...optRow.children].forEach(el => {
@@ -2351,17 +2432,18 @@
     sayHighlighted(src, [card?.querySelector(".rp-word, .wh-txt, .sc-optlbl")], [onset], next);
   }
 
-  function liveSeq(items, before, done){
+  function liveSeq(items, before, done, shouldContinue = ()=> true){
     const mine = state.idx, started = state.slideStart;
     let i = 0;
     const unlit = ()=> document.querySelectorAll(".is-reading").forEach(n => n.classList.remove("is-reading"));
     (function step(){
-      if(state.idx !== mine || state.slideStart !== started) return;
+      if(state.idx !== mine || state.slideStart !== started || !shouldContinue()) return;
       unlit();
       if(i >= items.length){ if(done) done(); return; }
       const it = items[i++];
       if(before) before(it);
-      sayCardWord(it.clip, it.el, ()=> setTimeout(step, 220), it.onset);
+      const next = ()=> setTimeout(step, 220);
+      sayCardWord(it.clip, it.el, ()=> it.effect ? say(it.effect, next) : next(), it.onset);
     })();
   }
   const pop = ()=>{ if(typeof sfxPopSoft === "function") sfxPopSoft(); };
@@ -2469,6 +2551,9 @@
                  2.39, 2.74, 3.00, 3.50, 3.82, 4.00,
                  4.56, 4.73, 5.25, 5.41, 5.76, 6.00]
   };
+  const WORD_HUNT_SUMMARY_CUES = {
+    vo_t3_summary: [2.70, 3.22, 3.48, 3.94, 4.17, 4.76]
+  };
   SlideModules.WORD_HUNT = {
     mount(host, slide){
       noHeadSync(state.idx);
@@ -2516,6 +2601,7 @@
       const mine = state.idx;
       const live = ()=> wrap.isConnected && state.idx === mine;
       let found = 0;
+      const collectedCards = [];
       const isFound = (i)=> chips[i] && chips[i].classList.contains("wh-hit");
       const ropeAt = (k)=> (k >= nT ? 1 : Math.min(1, xs[k - 1] + 0.5 / nT * 0.35));
       /* mark the word found and hang its copy on the next free clip */
@@ -2528,6 +2614,7 @@
         const put = ()=>{
           if(slot){
             const rc = ropeCard({ word: d.tokens[i].w.replace(/[।,?!]/g, ""), cat: d.tokens[i].cat, cls: "wh-rcard" });
+            collectedCards[i] = rc;
             hang(slot, rc, animate !== false);
           }
           rope.setProgress(ropeAt(k));
@@ -2545,6 +2632,11 @@
         const src = A(slide, "line") || A(slide, "prompt");
         const words = chips.map(chip => chip.querySelector(".wh-txt"));
         sayHighlighted(src, words, WORD_HUNT_LINE_CUES[a.line], next);
+      }
+
+      function readSummary(next){
+        const words = targets.flatMap(i => [collectedCards[i], null]);
+        sayHighlighted(A(slide, "summary"), words, WORD_HUNT_SUMMARY_CUES[a.summary], next);
       }
 
       /* ---------------- AUTO: the tutorial demo (Page 3) ---------------- */
@@ -2623,7 +2715,7 @@
           (function go(){
             if(!live()) return;
             if(!list.length){
-              say(A(slide, "summary"), ()=>{
+              readSummary(()=>{
                 if(!live()) return;
                 state.locked = true;
                 if(typeof setSwMood === "function") setSwMood("celebrate");
@@ -2757,7 +2849,13 @@
       });
       state.ownsAudio = true; setNavActive(false);
       state.replayAudio = ()=> say(A(slide, "prompt"), ()=>{});
-      const readAll = (done)=> liveSeq(d.cards.map((c, i) => ({ clip: clip(c.audio), el: cards[i] })),
+      const effects = {
+        vo_name_hansna:"assets/Audio/word-giggle.mp3",
+        vo_name_khelna:"assets/Audio/word-ball-bounce.wav"
+      };
+      const readAll = (done)=> liveSeq(d.cards.map((c, i) => ({
+        clip:clip(c.audio), el:cards[i], effect:slide.id==="G2" ? effects[c.audio] : null
+      })),
         (it)=> it.el.classList.add("is-reading"), done);
       let armed = false;
       const hints = makeHints(slide, {

@@ -184,17 +184,18 @@
     sayHighlighted(src, [card?.querySelector(".rp-word, .wh-txt, .sc-optlbl")], [onset], next);
   }
 
-  function liveSeq(items, before, done){
+  function liveSeq(items, before, done, shouldContinue = ()=> true){
     const mine = state.idx, started = state.slideStart;
     let i = 0;
     const unlit = ()=> document.querySelectorAll(".is-reading").forEach(n => n.classList.remove("is-reading"));
     (function step(){
-      if(state.idx !== mine || state.slideStart !== started) return;
+      if(state.idx !== mine || state.slideStart !== started || !shouldContinue()) return;
       unlit();
       if(i >= items.length){ if(done) done(); return; }
       const it = items[i++];
       if(before) before(it);
-      sayCardWord(it.clip, it.el, ()=> setTimeout(step, 220), it.onset);
+      const next = ()=> setTimeout(step, 220);
+      sayCardWord(it.clip, it.el, ()=> it.effect ? say(it.effect, next) : next(), it.onset);
     })();
   }
   const pop = ()=>{ if(typeof sfxPopSoft === "function") sfxPopSoft(); };
@@ -302,6 +303,9 @@
                  2.39, 2.74, 3.00, 3.50, 3.82, 4.00,
                  4.56, 4.73, 5.25, 5.41, 5.76, 6.00]
   };
+  const WORD_HUNT_SUMMARY_CUES = {
+    vo_t3_summary: [2.70, 3.22, 3.48, 3.94, 4.17, 4.76]
+  };
   SlideModules.WORD_HUNT = {
     mount(host, slide){
       noHeadSync(state.idx);
@@ -349,6 +353,7 @@
       const mine = state.idx;
       const live = ()=> wrap.isConnected && state.idx === mine;
       let found = 0;
+      const collectedCards = [];
       const isFound = (i)=> chips[i] && chips[i].classList.contains("wh-hit");
       const ropeAt = (k)=> (k >= nT ? 1 : Math.min(1, xs[k - 1] + 0.5 / nT * 0.35));
       /* mark the word found and hang its copy on the next free clip */
@@ -361,6 +366,7 @@
         const put = ()=>{
           if(slot){
             const rc = ropeCard({ word: d.tokens[i].w.replace(/[।,?!]/g, ""), cat: d.tokens[i].cat, cls: "wh-rcard" });
+            collectedCards[i] = rc;
             hang(slot, rc, animate !== false);
           }
           rope.setProgress(ropeAt(k));
@@ -378,6 +384,11 @@
         const src = A(slide, "line") || A(slide, "prompt");
         const words = chips.map(chip => chip.querySelector(".wh-txt"));
         sayHighlighted(src, words, WORD_HUNT_LINE_CUES[a.line], next);
+      }
+
+      function readSummary(next){
+        const words = targets.flatMap(i => [collectedCards[i], null]);
+        sayHighlighted(A(slide, "summary"), words, WORD_HUNT_SUMMARY_CUES[a.summary], next);
       }
 
       /* ---------------- AUTO: the tutorial demo (Page 3) ---------------- */
@@ -456,7 +467,7 @@
           (function go(){
             if(!live()) return;
             if(!list.length){
-              say(A(slide, "summary"), ()=>{
+              readSummary(()=>{
                 if(!live()) return;
                 state.locked = true;
                 if(typeof setSwMood === "function") setSwMood("celebrate");
@@ -590,7 +601,13 @@
       });
       state.ownsAudio = true; setNavActive(false);
       state.replayAudio = ()=> say(A(slide, "prompt"), ()=>{});
-      const readAll = (done)=> liveSeq(d.cards.map((c, i) => ({ clip: clip(c.audio), el: cards[i] })),
+      const effects = {
+        vo_name_hansna:"assets/Audio/word-giggle.mp3",
+        vo_name_khelna:"assets/Audio/word-ball-bounce.wav"
+      };
+      const readAll = (done)=> liveSeq(d.cards.map((c, i) => ({
+        clip:clip(c.audio), el:cards[i], effect:slide.id==="G2" ? effects[c.audio] : null
+      })),
         (it)=> it.el.classList.add("is-reading"), done);
       let armed = false;
       const hints = makeHints(slide, {

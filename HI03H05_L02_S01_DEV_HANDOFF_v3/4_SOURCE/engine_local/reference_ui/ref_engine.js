@@ -229,7 +229,10 @@ function play(src, onEnd){
 function _playNow(src, onEnd, myGen){
   let done=false; const fire=()=>{ if(done || myGen!==_audioGen)return; done=true; setPlaying(false); if(onEnd) onEnd(); };
   if(src){
-    const a=new Audio(src); currentAudio=a;
+    const prepared = src instanceof HTMLAudioElement;
+    const a = prepared ? src : new Audio(src);
+    if(prepared) a.currentTime = 0;
+    currentAudio = a;
     a.playbackRate = 1.0;   // natural recorded pace — any pep-up factor makes HUMAN VO too fast (Yasir 2026-07-24)
     let handled=false;
     const onFail=()=>{ if(handled || myGen!==_audioGen)return; handled=true; currentAudio=null; setTimeout(fire, 1200); }; /* [30o] silent beat — never a synthetic voice (Yasir); [30p] brace restored outside the comment */
@@ -255,7 +258,9 @@ function _playNow(src, onEnd, myGen){
       const nm = err && err.name;
       if(nm === "NotAllowedError" || nm === "AbortError"){
         if(handled || myGen!==_audioGen) return;
-        handled=true; currentAudio=null; fire(); return;   // silent; the first gesture starts the real clip
+        handled=true; currentAudio=null;
+        window.__autoplayBlocked = nm === "NotAllowedError";
+        fire(); return;   // silent; the first gesture starts the real clip
       }
       onFail();
     });
@@ -8578,48 +8583,63 @@ function boot(){
     const c = el.closest && el.closest(".sg-content"); if(c) c.classList.add("has-hero");   // hides the word subtitle
   })();
 
-  // ----- landing-screen welcome VO (lead review) -----
-  // A warm greeting on the title screen. Autoplay is often blocked before a gesture, so we also
-  // (a) expose a pulsing 🔊 "listen" button, and (b) fire it on the first pointer-down. The whole
-  // greeting lives HERE now (not on slide 0), which also kills the old overlap glitch where the
-  // landing VO and slide-0 VO could talk over each other.
-  const landSrc = (CARD.assets && CARD.assets.audio && CARD.assets.audio["vo_landing"]) || ("assets/Audio/vo_landing." + AUDIO_EXT);
-  /* [S01r5r] SME: "button is inactive during the voice over, once voice over is complete then the
-     play button will activate". So the greeting is no longer skippable - it is the lesson's opening
-     instruction and the cover is the one screen with nothing else to do. setStartBtnReady(false) is
-     called as the greeting starts and (true) at its end, by the same two paths that arm the idle
-     timer, so the button and the pulse can never disagree about whether the VO is still running. */
+  // Prepare the welcome clip while the splash is visible.
+  const landSrc = CARD.assets?.audio?.vo_landing || ("assets/Audio/vo_landing." + AUDIO_EXT);
+  const directSlide = parseInt(new URLSearchParams(location.search).get("slide"), 10);
+  const landingClip = Number.isNaN(directSlide) ? new Audio(landSrc) : null;
+  if(landingClip) landingClip.preload = "auto";
+
   const setStartBtnReady = (ready)=>{
-    const b = $("sgBtn"); if(!b) return;
+    const b = $("sgBtn");
+    if(!b) return;
     b.disabled = !ready;
     b.classList.toggle("sg-waiting", !ready);
-    if(!ready) b.classList.remove("idle-pulse");
+    b.classList.toggle("idle-pulse", ready);
   };
   window.__setStartBtnReady = setStartBtnReady;
-  /* [S01r8b] THE GREETING COMES BACK TO THE FRONT. SME: "in cover page first VO will play, while
-     VO is playing the play button will be disabled; after completing the VO the play button will
-     activate and it will pulsate."
-     This is r5r's arrangement again - r7h had moved the greeting behind the tap on the SME's earlier
-     instruction, and this reverses that half of r7h deliberately. Nothing else about r7h goes with
-     it: the pop on the button, the one-second beat and the gate all still belong to the tap.
-     The r5y trap r7h was wary of is guarded rather than avoided, by the machinery that was already
-     built for it and never removed: a dead-button watchdog sized off the clip, a release on the
-     no-greeting path, and `__greetingDone` so a replay from the 🔊 chip can never re-disable a way
-     in that was already granted. */
   setStartBtnReady(false);
-  window.__greetingDone = false;    /* the greeting is owed before the button means anything */
+  window.__greetingDone = false;
+  let landingRefusals = 0;
 
-  const playLanding = ()=>{ if($("startGate").classList.contains("hidden")) return;
-    if(window.__greetingDone === false && window.__setStartBtnReady) window.__setStartBtnReady(false);
-    /* [S01r4] the sentence animation is meant to run WITH the greeting ("the highlighting
-       should sync with the VO"), so it restarts on every play - including the listen chip,
-       which is the first time it is heard whenever autoplay was blocked. */
+  const clearLandingRetry = ()=>{
+    window.removeEventListener("click", retryLanding, true);
+    window.removeEventListener("keydown", retryLanding, true);
+    $("sgVo")?.classList.remove("sg-vo-invite");
+  };
+  function retryLanding(event){
+    if(!event.isTrusted || (event.type === "keydown" && event.key !== "Enter" && event.key !== " ")) return;
+    if($("startGate").classList.contains("hidden")){ clearLandingRetry(); return; }
+    playLanding();
+  }
+  function playLanding(){
+    if(isPlaying || document.hidden || $("startGate").classList.contains("hidden") ||
+       document.body.classList.contains("rot-blocked")) return;
+    clearLandingRetry();
+    if(!window.__greetingDone) setStartBtnReady(false);
     if(typeof window._landingSentence === "function"){ window._landingSentence(landSrc); return; }
-    /* [S01r5p] no landing sentence (another card, or the hero block never ran) - the greeting is a
-       plain clip, and the idle timer still belongs at its end. */
-    play(landSrc, ()=>{ window.__greetingDone = true;
-                        if(window.__setStartBtnReady) window.__setStartBtnReady(true);
-                        if(window.__armStartNudge) window.__armStartNudge(); }); };
+    window.__autoplayBlocked = false;
+    play(landingClip || landSrc, ()=>{
+      if(window.__autoplayBlocked && !window.__greetingDone && ++landingRefusals < 3){
+        $("sgVo")?.classList.add("sg-vo-invite");
+        window.addEventListener("click", retryLanding, true);
+        window.addEventListener("keydown", retryLanding, true);
+        return;
+      }
+      window.__greetingDone = true;
+      setStartBtnReady(true);
+      if(window.__armStartNudge) window.__armStartNudge(0);
+    });
+  }
+
+  // A cover opened in a background tab should greet the learner when first seen.
+  function startVisibleLanding(){
+    if(document.hidden){
+      document.addEventListener("visibilitychange", startVisibleLanding, {once:true});
+      return;
+    }
+    if(!window.__greetingDone) playLanding();
+  }
+
   /* [S01r6k] The cover speaker never had the guard the in-lesson chips have had since [24a N8], so
      tapping it mid-greeting restarted a 15s clip from the top - and taking the greeting back to zero
      is precisely the trap r5y was: the button that releases the cover is held disabled for as long
@@ -8677,7 +8697,7 @@ function boot(){
        paid the fetch already, and it was the one the SME heard arrive late. */
     _warmSfx(["sfx_pop", "sfx_tap", "sfx_correct", "sfx_wrong", "sfx_celebrate", "sfx_bal_pop"]);
     const bl = $("bootLoader"); if(!bl){ document.body.classList.add("loaded");
-      _whenUpright(playLanding); return; }   /* [S01r8b/r8v] greeting, once upright */
+      _whenUpright(startVisibleLanding); return; }   /* [S01r8b/r8v] greeting, once upright */
     // [16l] BRAND SPLASH MIN-HOLD: locally, window.load fires in ~100ms and the CG loader was
     // removed before it ever painted ("no CG logo at the start"). The loader now holds for a
     // minimum beat so the ConveGenius mark is always seen; the watchdog still caps the worst case.
@@ -8689,7 +8709,7 @@ function boot(){
       setTimeout(()=>{
         bl.classList.add("done");                  // NOW start the fade (after the brand beat)
         document.body.classList.add("loaded");     // starts the .sg-acell pop chain
-        _whenUpright(playLanding);                 /* [S01r8b/r8v] greeting, once upright */
+        _whenUpright(startVisibleLanding);                 /* [S01r8b/r8v] greeting, once upright */
         setTimeout(()=> bl.remove(), 450);
       }, Math.max(0, MIN_MS - (performance.now() - T0)));
     };
@@ -8697,39 +8717,6 @@ function boot(){
     else window.addEventListener("load", ready);
     setTimeout(ready, 2500);   // watchdog: never strand the child on the loader
   })();
-  // landing VO best-effort on first interaction too (some browsers block autoplay pre-gesture)
-  window.addEventListener("pointerdown", function once(){ window.removeEventListener("pointerdown", once);
-    /* [30m] THE LANDING GREETING MUST NOT RESTART ON THE FIRST TAP (Yasir: "the landing VO does not
-       seem fine"). This listener exists ONLY as an autoplay-policy fallback: if the browser refused
-       the greeting on load, the first real user gesture is our chance to start it. But it fired
-       UNCONDITIONALLY, so when autoplay HAD worked, the child's first tap anywhere restarted the 9s
-       greeting from the top — and on a tap that happened to be शुरू करें, it bled into the tutorial.
-       Guard on whether audio is genuinely audible right now, NOT on "did we call play()": on a blocked
-       autoplay we DID call it, so a call-flag would kill the very fallback this line is for.
-       currentAudio is set inside play(); paused/ended/currentTime tell us if sound is actually moving.
-       The सुनो chip's own playLanding() is untouched — an explicit replay must always replay. */
-    const _a = (typeof currentAudio !== "undefined") ? currentAudio : null;
-    const _audible = _a && !_a.paused && !_a.ended && _a.currentTime > 0;
-    /* [S01r5y] ...AND IT MUST NOT FIRE ONCE THE GREETING HAS ALREADY FINISHED.
-       "is audio audible right now" is false in TWO different situations: autoplay was blocked (this
-       listener's whole purpose) and the greeting simply ENDED. Before r5r that second case was
-       unreachable in practice, because the child could tap through mid-clip and the first pointerdown
-       therefore landed while audio was sounding. r5r disabled the button until the greeting ends -
-       which GUARANTEES the first pointerdown happens after it, so this fired every time, replayed the
-       15-second greeting, and (because a replay calls setStartBtnReady(false)) disabled the button in
-       the middle of the child's gesture. A disabled element gets no click event, so the cover also
-       stopped advancing. One listener, both symptoms the SME reported.
-       Releasing the button IS the signal that the greeting is done, so that is the thing to test. */
-    const _btn = $("sgBtn");
-    const _greetingDone = _btn && !_btn.disabled;
-    /* [S01r8b] ...and the fallback comes back with the autoplay it exists to rescue. The greeting
-       starts on arrival again, so a browser that refuses it pre-gesture leaves the cover silent AND
-       its button disabled - the first real gesture is the only chance to recover both. Both guards
-       above still apply: it fires only when nothing is audible and the greeting has not already
-       finished. */
-    if(!_audible && !_greetingDone) playLanding();
-    }, { once:true });
-
   /* [S01r5l] SME: "if user remains inactive for more than 5 seconds then add hand nudge on the play
      button". The cover has no other affordance now that the wording is gone, so an idle child has
      nothing telling them the pill is the way in.

@@ -133,6 +133,29 @@ SC_ANCHOR = '''      [...optRow.children].forEach(el => {
         el.onclick = ()=>{ hints.touch();'''
 rep(SC_ANCHOR, io.open(os.path.join(D, "tapfill_snippet.js"), encoding="utf-8").read() + SC_ANCHOR)
 
+# The sentence blank centers its label with CSS grid.
+rep('<span class="ink-glyph sc-fill">', '<span class="sc-fill">')
+rep("  SlideModules.SENTENCE_COMPLETE = {", '''
+  const SENTENCE_ANSWER_CUES = {
+    G7: {correct:[2.38, 2.96], sentence:[0.83, 1.42]},
+    G8: {correct:[1.89, 2.38], sentence:[0.46, 0.93]}
+  };
+  SlideModules.SENTENCE_COMPLETE = {'''.lstrip("\n"))
+rep('''        /* 3rd-attempt win celebrates but says nothing — the lesson-wide rule */
+        if(hints.revealed()) setTimeout(unlock, 900);
+        else say(A(slide, "correct"), unlock);''', '''        if(d.tap_fill){
+          const fill = blank.querySelector(".sc-fill");
+          const answerCues = SENTENCE_ANSWER_CUES[slide.id];
+          const readCompleted = (withPraise, done)=>{
+            const src = withPraise ? A(slide, "correct") : clip(el.dataset.sent);
+            const cues = withPraise ? answerCues?.correct : answerCues?.sentence;
+            sayHighlighted(src, [fill], cues, done);
+          };
+          state.replayAudio = ()=> readCompleted(false);
+          readCompleted(!hints.revealed(), unlock);
+        } else if(hints.revealed()) setTimeout(unlock, 900);
+        else say(A(slide, "correct"), unlock);''')
+
 # Keep the same tray lock when a replay highlights a word card.
 rep("  function sayLocked(host, src, cb){", "  function sayLocked(host, src, cb, wordCard){")
 rep("    say(src, release);", "    if(wordCard) sayCardWord(src, wordCard, release);\n    else say(src, release);")

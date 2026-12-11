@@ -1308,6 +1308,7 @@
         "hint3_hand": false,
         "scene_img": "scn_suraj",
         "scene_emoji": "☀️",
+        "demo": {"pre": "रात में ", "post": " दिखाई देता है।", "answer": "चाँद", "img": "obj_chand"},
         "options": [
           {
             "word": "तारा",
@@ -1356,6 +1357,7 @@
         "hint3_hand": false,
         "scene_img": "scn_maa_rasoi",
         "scene_emoji": "👩‍🍳",
+        "demo": {"pre": "बच्ची ", "post": " है।", "answer": "सोती", "img": "obj_soti"},
         "options": [
           {
             "word": "सोती",
