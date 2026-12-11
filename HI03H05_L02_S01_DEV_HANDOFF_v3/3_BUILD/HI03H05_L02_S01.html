@@ -4463,12 +4463,12 @@ function mountSwiftpalPlatform(root,config,notify){
 
   // Keep a flat approach below each picture box and put the obstacles between boxes.
   const COURSE=[
-    {logs:[355], pits:[[550,86]], plats:[[932,114,74],[1372,120,104]]},
-    {logs:[355,1378], pits:[[1820,94]], plats:[[500,108,70],[932,120,90],[2265,108,110]], diamondAbove:'obj_kalam'},
-    {logs:[355,1828], pits:[[958,85],[2265,90]], plats:[[500,112,64],[1370,120,104],[2690,116,78]]},
-    {logs:[355,1389,2270], pits:[[940,100],[1825,94]], plats:[[500,112,72],[2690,120,114],[3140,114,92]]}
+    {logs:[355], pits:[[550,86]], plats:[[932,114,74],[1372,120,104]], diamondPlatforms:[0,1]},
+    {logs:[355,1378], pits:[[1820,94]], plats:[[500,108,70],[932,120,90],[2265,108,110]], diamondPlatforms:[0,2], diamondAbove:'obj_kalam'},
+    {logs:[355,1828], pits:[[958,85],[2265,90]], plats:[[500,112,64],[1370,120,104],[2690,116,78]], diamondPlatforms:[0,2]},
+    {logs:[355,1389,2270], pits:[[940,100],[1825,94]], plats:[[500,112,72],[2690,120,114],[3140,114,92]], diamondPlatforms:[0,2]}
   ];
-  const BOX_SIZE=114, BOX_HALF=BOX_SIZE/2, BOX_BOTTOM=ground-163, BOX_TOP=BOX_BOTTOM-BOX_SIZE;
+  const BOX_SIZE=114, BOX_HALF=BOX_SIZE/2, BOX_BOTTOM=ground-187, BOX_TOP=BOX_BOTTOM-BOX_SIZE;
   const BRICK_HITS=[2,3,3,2,2,3];
   const FIRST_BOX_X=1510, BOX_SPACING=620;
   // Leave the introductory obstacles in place and open up the space between encounters.
@@ -4477,6 +4477,7 @@ function mountSwiftpalPlatform(root,config,notify){
   const OBSTACLE_HALF=34;
   const FOOT_HALF=11, PIT_EDGE=12, RAVINE_SLOW_DEPTH=24;
   const JUMP_SPEED=19, DIAMOND_JUMP_SPEED=23;
+  const DIAMOND_SCALE=1.42, DIAMOND_RADIUS=17*DIAMOND_SCALE;
   const TURTLE_HALF=31, TURTLE_HEIGHT=43, HURT_TIME=650;
   const TURTLE_PATROL=.72, TURTLE_CHASE=3.05, TURTLE_RETREAT=660;
   const TURTLE_DROP_DURATION=650, TURTLE_LANDING_GRACE=250;
@@ -4605,7 +4606,7 @@ function mountSwiftpalPlatform(root,config,notify){
   /* ---------------------------------------------------------------- state */
   let stage=0,total=0,coins=0,errors=0,x=90,y=ground,v=0,speed=0,buffer=0,grace=0,face=1,cam=0,keys={};
   let items=[],coinList=[],wordDrops=[],logs=[],pits=[],plats=[],blocks=[],turtles=[],particles=[],time=0,last=0;
-  let diamond=null, wrongStreak=0, hintBox=null, gendExplained=false;
+  let diamonds=[], diamondLaunch=null, gendExplained=false;
   const intro=$('#intro');
   let drag=null, swipeCarry=0;
   let fallReaction=null, recoveryDust=null;
@@ -4631,13 +4632,17 @@ function mountSwiftpalPlatform(root,config,notify){
     if(launchPlatform) plats.push(launchPlatform);
     blocks=[...logs.map(log=>({...log,top:ground-52})),
             ...plats.map(platform=>({...platform,top:ground-platform.h}))];
-    const launchRock=launchPlatform&&blocks[blocks.length-1];
-    diamond=launchRock?{x:diamondCard.x-13,y:BOX_TOP-62,launchRock,collected:false}:null;
+    diamondLaunch=launchPlatform ? blocks[blocks.length-1] : null;
+    diamonds=co.diamondPlatforms.map(index=>{
+      const platform=plats[index];
+      return {x:platform.x+platform.w/2,y:ground-platform.h-150,collected:false};
+    });
+    if(diamondCard) diamonds.push({x:diamondCard.x-13,y:BOX_TOP-68,collected:false});
     clearGesture();
     checkpoint=CHECKPOINTS[0]; hurtUntil=0;
     fallReaction=null; recoveryDust=null;
     turtles=[];
-    wrongStreak=0; hintBox=null; gendExplained=false;
+    gendExplained=false;
     coinList=[];
     wordDrops=[];
     for(const log of logs){
@@ -4650,7 +4655,9 @@ function mountSwiftpalPlatform(root,config,notify){
       addCoin(pit.x+pit.w/2,ground-136);
       addCoin(pit.x+pit.w+26,ground-64);
     }
-    for(const platform of plats) addCoin(platform.x+platform.w/2,ground-platform.h-60);
+    plats.forEach((platform,index)=>{
+      if(!co.diamondPlatforms.includes(index)) addCoin(platform.x+platform.w/2,ground-platform.h-60);
+    });
     for(const card of items.slice(0,-1)) addCoin(card.x+BOX_SPACING/2,ground-66);
     locked=false;
   }
@@ -4744,6 +4751,7 @@ function mountSwiftpalPlatform(root,config,notify){
     coinList.push({x:cx,y:cy,done:false});
   }
   const coinY=coin=>coin.y+(CALM?0:Math.sin(time/260+coin.x)*2);
+  const diamondY=diamond=>diamond.y+(CALM?0:Math.sin(time/240+diamond.x*.02)*3);
 
   const overlapsBox=(atX,box)=>Math.abs(atX-box.x)<BOX_HALF+BODY_HALF;
   const feetOverlap=(atX,left,right,half=FOOT_HALF)=>atX+half>left&&atX-half<right;
@@ -4883,7 +4891,7 @@ function mountSwiftpalPlatform(root,config,notify){
     const standing=y===surfaceBelow(x,y);
     grace=standing?6:Math.max(0,grace-dt);
     if(ctl&&buffer>0&&grace>0){
-      const rock=diamond?.launchRock;
+      const rock=diamondLaunch;
       const onLaunchRock=rock&&y===rock.top&&x+FOOT_HALF>rock.x&&x-FOOT_HALF<rock.x+rock.w;
       v=-(onLaunchRock?DIAMOND_JUMP_SPEED:JUMP_SPEED);
       grace=0; buffer=0; jumpActive=true; sfx('jump'); squash('jump');
@@ -4964,11 +4972,13 @@ function mountSwiftpalPlatform(root,config,notify){
     /* tutorial progression */
     if(stage===0&&tutorial===1&&x>245) guide(2);
     if(stage===0&&tutorial===2&&x>FIRST_BOX_X-310) guide(3);
-    if(diamond&&!diamond.collected&&Math.abs(x-diamond.x)<=48&&
-       y<=BOX_TOP&&y-PLAYER_HEIGHT<diamond.y+15&&y>diamond.y-22){
+    for(const diamond of diamonds){
+      const cy=diamondY(diamond);
+      if(diamond.collected||!jumpActive||Math.abs(x-diamond.x)>BODY_HALF-13+DIAMOND_RADIUS||
+         cy<y-PLAYER_HEIGHT+16-DIAMOND_RADIUS||cy>y-8+DIAMOND_RADIUS) continue;
       diamond.collected=true;
       sfx('coin');
-      burst(diamond.x,diamond.y,'#99FFF2');
+      burst(diamond.x,cy,'#99FFF2');
     }
     // Coin pickup follows its drawn center and a torso-sized pickup area.
     for(const coin of coinList){
@@ -4994,13 +5004,6 @@ function mountSwiftpalPlatform(root,config,notify){
       dropWrongTurtle(box);
       box.shakeUntil=time+380;
       errors++;
-      wrongStreak++;
-      if(wrongStreak>=2 && !hintBox){
-        hintBox=items.reduce((nearest,item)=>{
-          if(!item.ok||item.done) return nearest;
-          return !nearest||Math.abs(x-item.x)<Math.abs(x-nearest.x)?item:nearest;
-        },null);
-      }
       sfx('wrong');
       if(stage===0&&box.img==='obj_gend'&&!gendExplained){
         gendExplained=true;
@@ -5017,8 +5020,6 @@ function mountSwiftpalPlatform(root,config,notify){
     }
     box.done=true;
     box.glowUntil=time+330;
-    wrongStreak=0;
-    hintBox=null;
     if(!CALM){
       for(let i=0;i<9;i++){
         const angle=Math.PI*2*i/9;
@@ -5318,7 +5319,8 @@ function mountSwiftpalPlatform(root,config,notify){
   }
   function drawDiamond(cx,cy){
     g.save();
-    g.translate(cx,cy+(CALM?0:Math.sin(time/240)*3));
+    g.translate(cx,cy);
+    g.scale(DIAMOND_SCALE,DIAMOND_SCALE);
     const halo=g.createRadialGradient(0,0,3,0,0,31);
     halo.addColorStop(0,'#FFF5B5BB');
     halo.addColorStop(1,'#FFF5B500');
@@ -5403,15 +5405,6 @@ function mountSwiftpalPlatform(root,config,notify){
     const top=BOX_TOP-4*Math.sin(motion*Math.PI);
     const center=box.x+shake*7*Math.sin(shake*Math.PI*8);
     const left=center-BOX_HALF;
-    if(box===hintBox){
-      const glow=CALM?.70:.54+.27*Math.sin(time/165);
-      g.save();
-      g.globalAlpha=glow;
-      g.shadowColor='#FFD354';
-      g.shadowBlur=13;
-      RS(left-4,top-4,BOX_SIZE+8,BOX_SIZE+8,12,'#FFEAAF','#8A4B11',2);
-      g.restore();
-    }
     const frame=art.brick_box;
     R(left+3,top+4,BOX_SIZE,BOX_SIZE,8,'#502B2938');
     if(frame.complete&&frame.naturalWidth){
@@ -5656,7 +5649,7 @@ function mountSwiftpalPlatform(root,config,notify){
         P([[box.x-15,tip-22],[box.x+15,tip-22],[box.x,tip]],'#1D3150','#FFF2C2');
       }
     }
-    if(diamond&&!diamond.collected) drawDiamond(diamond.x,diamond.y);
+    for(const diamond of diamonds) if(!diamond.collected) drawDiamond(diamond.x,diamondY(diamond));
     const departing=ride?.fromStage===stage;
     if(!departing) drawBalloon(finishX+32,ground,finishReady());
     if(ride) drawBalloon(ride.cx,ride.base,true,travelling,lift);
