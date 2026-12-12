@@ -1,5 +1,6 @@
       /* Options are live as soon as practice arrives. A child's tap can interrupt the read-in. */
       if(d.tap_fill){
+        wrap.classList.add("sc-tapfill");
         let armed = false, readingPractice = false;
         const canRead = ()=> readingPractice && wrap.isConnected;
         const whileReading = (next)=> ()=>{ if(canRead()) next(); };
@@ -14,6 +15,7 @@
         };
         [...optRow.children].forEach(el => {
           el.classList.add("sc-tap");
+          el.dataset.nudgeEdge = "1";
           el.onclick = ()=>{
             if(!armed || state.locked || state.revealing || host.classList.contains("hint-locked")) return;
             if(hints.revealed() && el !== rightOpt()){
@@ -44,10 +46,6 @@
           demo.querySelector(".sc-pre").textContent = d.demo.pre;
           demo.querySelector(".sc-post").textContent = d.demo.post;
           demo.querySelector(".sc-scene").innerHTML = imgOrEmoji(d.demo.img, null, "sc-img", "sc-emoji");
-          const label = document.createElement("div");
-          label.className = "sc-demo-label";
-          label.textContent = "देखिए";
-          demo.querySelector(".sc-right").prepend(label);
           wrap.hidden = true;
           wrap.before(demo);
           state.demoRunning = true;

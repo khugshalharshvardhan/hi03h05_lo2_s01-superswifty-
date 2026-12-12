@@ -829,9 +829,11 @@ body.guided-page .stage{ background:#E2F4DE url("assets/UI/mint_watercolor.jpg")
 .wh-rcard .rp-cat{ font-size:22px; }
 .stage.tut .wh-stage .rp-hunt{ height:161px; }
 .stage:not(.no-head):not(.tut) .wh-stage .rp-hunt{ height:153px; }
-.rt-card{ width:210px; --rope-photo-height:178px; }
+.rt-card{ width:228px; --rope-photo-height:192px; }
 .rt-card .rp-word, .rs-card .rp-word, .sc-opt .sc-optlbl{ font-size:36px; }
-.rs-stage .rp-sort{ top:-14px; height:198px; }
+.rs-stage .rp-sort{ top:-25px; height:198px; }
+.rs-n3 .rp-sort{ width:min(990px,98%); }
+.rs-n3 .rp-sort .rp-cliplabel{ font-size:26px; }
 .rs-pt{ min-width:140px; min-height:172px; }
 .rs-cell{ width:146px; height:170px; }
 .rs-card{ width:138px; --rope-photo-height:104px; }
@@ -840,15 +842,33 @@ body.guided-page .stage{ background:#E2F4DE url("assets/UI/mint_watercolor.jpg")
 .rs-n3 .rs-card{ width:128px; --rope-photo-height:96px; }
 .rs-n3 .rs-card .rp-word{ font-size:35px; }
 .sc-card{ padding:14px 18px; text-align:center; }
-.sc-card :is(.sc-pre, .sc-post, .sc-fill){ font-size:38px; }
+.sc-card :is(.sc-pre, .sc-post, .sc-fill){ font-size:40px; }
+.sc-stage .sc-img{ width:322px; height:322px; }
+.sc-opt .sc-optlbl, .rt-card .rp-word{ font-size:40px; }
+.wh-large .wh-rcard{ min-height:72px; justify-content:center; text-align:center; }
+.wh-large .wh-rcard .rp-word, .wh-large .wh-w .wh-txt{ font-size:40px; }
+.wh-large .wh-simg{ width:252px; height:252px; }
+.stage.tut .wh-large.wh-side .wh-simg{ width:276px; height:276px; }
+.wh-large .wh-line{ gap:8px; }
+.wh-large .wh-w{ padding-inline:2px; }
+.wh-large .wh-w > .ink-box{ padding-inline:5px; }
+.nudge-hand.nh-edge .nh-tapfx{ display:none; }
+.sc-demo .sc-opt:has(.sc-demo-ghost){ overflow:visible; }
+.sc-demo .sc-demo-ghost{ right:auto; left:50%; bottom:auto; top:calc(100% - 9px); translate:-41% 0; }
 .sc-card .sc-blank, .sc-card .sc-blank.filled{
   display:inline-grid; place-items:center; min-width:146px; min-height:58px;
   height:auto; padding:2px 12px; text-align:center;
 }
+.sc-tapfill .sc-card.sc-done{ background:#fff; border-color:#E4ECF7; }
+.sc-tapfill .sc-card .sc-blank.filled{
+  padding-inline:0; min-width:0; border:0; background:transparent; box-shadow:none;
+}
+.sc-tapfill .sc-opt.is-correct{
+  background:#fff; border-color:#8BBFFF; box-shadow:0 5px 0 rgba(11,61,140,.12);
+}
 .sc-opt{ width:152px; }
 .sc-optpic{ height:110px; }
 .sc-stage[hidden]{ display:none; }
-.sc-demo-label{ color:var(--navy); font-size:28px; font-weight:800; }
 .sc-demo-ghost{ position:absolute; z-index:4; pointer-events:none; width:52px; height:65px;
   bottom:-4px; right:10px; background:url("assets/UI/nudge_hand_new.svg") center/contain no-repeat;
   animation:scGhostTap .92s ease-out both; }
@@ -881,14 +901,42 @@ body.guided-page .stage{ background:#E2F4DE url("assets/UI/mint_watercolor.jpg")
   animation:lrEnter .6s cubic-bezier(.3,.7,.3,1) both; }
 .lr-float > .rp-card{ margin-top:-10px; width:150px; animation:rpSwing .9s ease-out both; animation-delay:inherit; }
 .lr-card{ --rope-photo-height:140px; }
+body.is-start .sg-sky i{ top:66%; animation-name:coverRise; }
+@keyframes coverRise{
+  0%{ transform:translate(var(--x2),40vh); opacity:0; }
+  22%,75%{ opacity:var(--o); }
+  100%{ transform:translate(var(--x1),-37vh); opacity:0; }
+}
+body.loaded:not(.rot-blocked) .lr-float > .rp-card{
+  transform-origin:50% 0;
+  animation:fabricFloat 4.6s ease-in-out infinite;
+  animation-delay:calc(1.55s + .34s * var(--card-index,0));
+}
+body.loaded.vo-lock:not(.rot-blocked) [data-cover-float="pause"] .lr-float > .rp-card{
+  animation-play-state:paused;
+}
+:is(.rp-card:not(.lr-card),.sc-tap):hover:not(.is-reading,.is-correct,.is-frozen,.dragging,.sc-shake,.rp-shake,.wh-spoken,:has(.wh-spoken)){
+  animation:fabricFloat 3.1s ease-in-out infinite;
+  transform-origin:50% 8%;
+}
+@keyframes fabricFloat{
+  0%,100%{ rotate:0deg; translate:0 0; }
+  30%{ rotate:1.7deg; translate:2px -4px; }
+  70%{ rotate:-1.5deg; translate:-2px -1px; }
+}
+@media(prefers-reduced-motion:reduce){
+  body.loaded:not(.rot-blocked) .lr-float > .rp-card,
+  :is(.rp-card:not(.lr-card),.sc-tap):hover{ animation:none !important; }
+}
 .lr-card .rp-word{ font-size:32px; }
 @keyframes lrEnter{ from{ opacity:0; transform:translateX(calc(-50% - 70px)); } to{ opacity:1; transform:translateX(-50%); } }
 /* [v4 ref-UI] the play button is the reference lesson's (HI02H11_L01_S01): round supplied art,
    invisible while the greeting plays, then a pop-in and a steady pulse until it is tapped. */
-.sg-btn.lr-play{ bottom:4.3px; width:140px; height:140px; min-width:0; padding:0; box-sizing:border-box;
+.sg-btn.lr-play{ bottom:28px; width:140px; height:140px; min-width:0; padding:0; box-sizing:border-box;
   border:0; border-radius:50%; background:url("assets/UI/btn-play-round.svg") center/contain no-repeat;
   box-shadow:none; display:block; transition:transform .13s ease; }
 .sg-btn.lr-play::after{ content:none; }
+body.is-start #nudgeHand{ display:none; }
 .sg-btn.lr-play.sg-waiting{ background:url("assets/UI/btn-play-round-waiting.svg") center/contain no-repeat;
   box-shadow:none; visibility:hidden; opacity:0; }
 .sg-btn.lr-play:not(.sg-waiting):not(:disabled){

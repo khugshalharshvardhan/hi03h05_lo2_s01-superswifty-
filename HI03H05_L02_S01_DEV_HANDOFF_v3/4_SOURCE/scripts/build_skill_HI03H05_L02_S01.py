@@ -188,8 +188,7 @@ slides = [
         ("रसोई", "rasoi", "scn_rasoi", "🍳"),
         ("हँसना", "hansna", "obj_hansna", "😄"),
     ], "चित्र में माँ रसोई में खाना बना रही है। रसोई पर टैप कीजिए।",
-       "शाबाश! माँ रसोई में खाना बनाती है।",
-       demo=dict(pre="बच्ची ", post=" है।", answer="सोती", img="obj_soti")),
+       "शाबाश! माँ रसोई में खाना बनाती है।"),
 
     # ================================================================ round 3 — the platform game
     # «अब आपकी बारी!» gate, then the game (Game.html in an iframe), then the celebration. The SME's

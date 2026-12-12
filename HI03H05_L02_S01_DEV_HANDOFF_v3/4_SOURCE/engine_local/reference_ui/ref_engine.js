@@ -857,11 +857,20 @@ function makeMusicBed(cfg){
     sfxHold: 420,      /* ms a pop keeps the bed down for */
     up: 0.008,         /* per 40ms tick: ~1.1s to swell back */
     down: 0.055,       /* per 40ms tick: ~170ms to get out of the way */
-    el: null, gate: 0, sfxUntil: 0, suspended: false,
+    el: null, gate: 0, sfxUntil: 0, suspended: false, blocked: false, pending: false,
   }, cfg);
+  M.wake = function(retryBlocked = false){
+    const el = M.el;
+    if(!el?.paused || M.pending || M.suspended || _pageHidden || (M.blocked && !retryBlocked)) return;
+    M.pending = true;
+    Promise.resolve(el.play()).then(
+      ()=>{ M.blocked = false; },
+      ()=>{ M.blocked = true; }
+    ).finally(()=>{ M.pending = false; });
+  };
   M.start = function(){
     try{
-      if(M.el) return;
+      if(M.el){ M.wake(true); return; }
       if(document.documentElement.classList.contains("no-anim")) return;
       const a = new Audio("assets/Audio/" + M.id + "." + AUDIO_EXT);
       a.loop = true; a.volume = 0; a.preload = "auto";
@@ -886,14 +895,14 @@ function makeMusicBed(cfg){
         /* [S01r8y] ...and never while the tab is away. Without this guard the 40ms ticker simply
            restarted the bed a frame after the visibilitychange handler paused it, and the music
            played on in a background tab - which is the half of QA BUG_10 a child's parent hears. */
-        else if(el.paused && !_pageHidden){ try{ const pr = el.play(); if(pr && pr.catch) pr.catch(()=>{}); }catch(e){} }
+        else M.wake();
       }, 40);
       /* STARTED LAST, AND IN ITS OWN TRY. play() is only specified to return a promise in modern
          engines; where it does not, `.catch` on undefined throws - and with this call placed BEFORE
          the interval, the outer try swallowed that and the gate above never ran. The bed then sat at
          volume 0 for the life of the page with nothing logged anywhere. The ramp is armed first now,
          so a refused autoplay cannot take it down. */
-      try{ const pr = a.play(); if(pr && pr.catch) pr.catch(()=>{}); }catch(e){}
+      M.wake(true);
     }catch(e){}
   };
   M.stop = function(){
@@ -911,7 +920,7 @@ function makeMusicBed(cfg){
     }catch(e){}
   };
   M.suspend = function(){ M.suspended = true; };
-  M.resume  = function(){ M.suspended = false; };
+  M.resume  = function(){ M.suspended = false; M.wake(true); };
   _BEDS.push(M);
   return M;
 }
@@ -920,6 +929,8 @@ const BAL_MUSIC = makeMusicBed({ id: "sfx_bal_music" });
    long silences, this one plays under pages that talk almost continuously, so it is heard mostly in
    the gaps between sentences and at the game's level it would be sitting on top of the voice. */
 const BG_MUSIC = makeMusicBed({ id: "sfx_bg_music", vol: 0.19 });
+document.addEventListener("click", ()=> BG_MUSIC.wake(true), true);
+document.addEventListener("keydown", ()=> BG_MUSIC.wake(true), true);
 function balMusicStart(){
   /* the SME's rule - the balloon game has its OWN music - so the lesson bed steps aside for it */
   try{ BG_MUSIC.suspend(); }catch(e){}
@@ -1231,7 +1242,7 @@ function startNudge(slide, target){
 function stopNudge(){
   clearTimeout(state.nudgeTimer);
   if(state._handTravel){ try { state._handTravel.cancel(); } catch(e){} state._handTravel = null; }
-  $("nudgeHand").classList.remove("show", "nh-cursor");   /* [S01r8h] */
+  $("nudgeHand").classList.remove("show", "nh-cursor", "nh-edge");   /* [S01r8h] */
 }
 /* [28o] ON A DRAG, THE HAND SHOWS THE MOVE — it does not just sit on the tile.
    Yasir 2026-07-28: "on drag, the hand nudge guides the student precisely... move the hand nudge from
@@ -1513,6 +1524,13 @@ function _placeNudge(el, nh){
      anything". Opted in per element with data-nudge-below, so the default placement is untouched
      everywhere else. Centred horizontally and dropped just under the card, so it covers neither the
      picture nor the word and still unmistakably points at that card. */
+  const edge = el.dataset?.nudgeEdge === "1";
+  nh.classList.toggle("nh-edge", edge);
+  if(edge){
+    nh.style.left = Math.max(0, Math.min(L + W/2 - FX, stageW - HAND)).toFixed(1) + "px";
+    nh.style.top = Math.max(0, T + Hh - FY - 2).toFixed(1) + "px";
+    return;
+  }
   if(el.dataset && el.dataset.nudgeBelow === "1"){
     let bl = (L + W / 2) - FX, bt = (T + Hh + 10) - FY;
     bl = Math.max(0, Math.min(bl, stageW - HAND));
@@ -1521,6 +1539,7 @@ function _placeNudge(el, nh){
     nh.style.top  = bt.toFixed(1) + "px";
     return;
   }
+
   let tipX = L + W * 0.78;
   let tipY = T + Hh * 0.52;                    // above centre: the picture, not the word
   /* on a wide target the 78% point can still sit far from the right edge; keep the finger within
@@ -8637,6 +8656,7 @@ function boot(){
       document.addEventListener("visibilitychange", startVisibleLanding, {once:true});
       return;
     }
+    BG_MUSIC.start();
     if(!window.__greetingDone) playLanding();
   }
 
@@ -8770,11 +8790,7 @@ function boot(){
 
   /* [S01r8b] THE TAP NO LONGER OWNS THE GREETING - it has already been heard, which is what makes
      the button live at all. What the tap owns now is the music and the way in.
-     THE MUSIC STARTS HERE and nowhere else, which is the SME's instruction ("when we click on the
-     play button then only the music will start playing") and also the only place it CAN start: a
-     bed begun before a gesture is refused by every browser's autoplay policy, and refused silently.
-     It is started before the gate so the bed is already under Swiftie's first line rather than
-     arriving behind it.
+     This gesture also retries the cover's music if the browser needs interaction before playback.
      stopAudio() is back with the greeting it belongs to: the 🔊 chip can replay it, so a clip may
      well be sounding when the child finally taps, and the gate's own voice must not land on top.
      The guard is not politeness: a second tap would otherwise open a second gate on the first. */
@@ -8811,6 +8827,7 @@ function boot(){
   (function(){
     const j = parseInt(new URLSearchParams(location.search).get("slide"), 10);
     if(isNaN(j)) return;
+    BG_MUSIC.start();
     const bl = $("bootLoader"); if(bl) bl.remove();
     document.body.classList.add("loaded");
     $("startGate").classList.add("hidden");

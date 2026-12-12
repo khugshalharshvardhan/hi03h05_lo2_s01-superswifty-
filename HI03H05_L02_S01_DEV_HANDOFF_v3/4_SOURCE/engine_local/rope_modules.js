@@ -314,6 +314,7 @@
       const wrap = document.createElement("div");
       const side = d.auto || lines > 1 || !d.no_heading;
       wrap.className = "wh-stage" + (lines > 1 ? " wh-multi" : " wh-single") + (side ? " wh-side" : "");
+      wrap.classList.toggle("wh-large", slide.id !== "G6");
       wrap.classList.toggle("wh-narrated", Boolean(d.auto || d.steps));
       host.appendChild(wrap);
       const targets = d.tokens.map((t, i) => (t.t ? i : -1)).filter(i => i >= 0);
@@ -333,6 +334,7 @@
         const sp = document.createElement("span");
         sp.className = "wh-w";
         sp.dataset.i = String(i);
+        sp.dataset.nudgeEdge = "1";
         sp.innerHTML = '<span class="ink-box"><span class="wh-txt ink-glyph">' + t.w + "</span></span>" +
                        (t.cat ? '<span class="wh-cat wh-cat-off rp-k-' + catKey(t.cat) + '">' + t.cat + "</span>" : "");
         line.appendChild(sp);
@@ -365,7 +367,7 @@
         const k = found;
         const put = ()=>{
           if(slot){
-            const rc = ropeCard({ word: d.tokens[i].w.replace(/[।,?!]/g, ""), cat: d.tokens[i].cat, cls: "wh-rcard" });
+            const rc = ropeCard({ word: d.tokens[i].w.replace(/[।,?!]/g, ""), cls: "wh-rcard" });
             collectedCards[i] = rc;
             hang(slot, rc, animate !== false);
           }
@@ -402,7 +404,7 @@
           const cat = c.querySelector(".wh-cat"); if(cat){ cat.classList.remove("wh-cat-off"); cat.classList.add("wh-seq-hidden"); }
           c.classList.add(d.tokens[s.i].t ? "wh-hit" : "wh-not", d.tokens[s.i].t ? "wh-seq-hidden-hit" : "wh-seq-hidden-not"); });
         targets.forEach((ti, k) => {
-          const rc = ropeCard({ word: d.tokens[ti].w.replace(/[।,?!]/g, ""), cat: d.tokens[ti].cat, cls: "wh-rcard rp-seq-hidden-card" });
+          const rc = ropeCard({ word: d.tokens[ti].w.replace(/[।,?!]/g, ""), cls: "wh-rcard rp-seq-hidden-card" });
           hang(rope.slots[k], rc, false);
         });
         rope.setProgress(1); rope.el.classList.add("rp-seq-hidden-line");
@@ -442,18 +444,20 @@
         return;
       }
 
-      /* ---------------- STEPS: guided ghost-tap (Page 4) ----------------
-         The child taps the word the VO asks for, with a ghost hand on it from the start (the
-         explicit guided exception to the Hint-3-only hand). A tap on a LATER naming word is not an
-         error: «अभी बंदर पर टैप कीजिए।». A tap on a non-name shakes it, a soft error cue, and the
-         current request is repeated. Nothing is selected for the child, and there is no 3-rung
-         ladder on this page. */
+      /* The guided prompt names the word. The hand appears only after feedback on a missed tap. */
       if(d.steps){
-        state.replayAudio = ()=>{ if(cur) say(clip(cur.ask), ()=> showHand()); };
+        state.replayAudio = ()=>{ if(cur) say(clip(cur.ask)); };
         let k = -1, cur = null, busy = true;
         const showHand = ()=>{ if(cur && live() && chips[cur.i]) { if(typeof pointNudgeAt === "function") pointNudgeAt(chips[cur.i], true); } };
         const hideHand = ()=>{ if(typeof stopNudge === "function") stopNudge(); };
-        const ask = ()=>{ busy = true; say(clip(cur.ask), ()=>{ if(!live()) return; busy = false; showHand(); }); };
+        const ask = (withHint = false)=>{
+          busy = true;
+          say(clip(cur.ask), ()=>{
+            if(!live()) return;
+            busy = false;
+            if(withHint) showHand();
+          });
+        };
         const nextStep = ()=>{
           if(!live()) return;
           k++;
@@ -504,7 +508,7 @@
               shakeEl(c, "wh-shake");
               if(typeof sfxWrongSoft === "function") sfxWrongSoft();
               SwiftPAL.emit("answer_wrong", { slide_id: slide.id, phase: slide.phase, item: d.tokens[i].w, guided: true });
-              setTimeout(()=> ask(), 450);
+              setTimeout(()=>{ if(live()) ask(true); }, 450);
             }
           };
         });
@@ -624,6 +628,7 @@
       });
       cards.forEach((c, i) => {
         c.classList.add("is-tappable");
+        c.dataset.nudgeEdge = "1";
         c.onclick = ()=>{
           if(!armed || state.locked || isPlaying || state.revealing) return;
           if(i !== ci && hints.revealed()){ shakeEl(c); return; }
@@ -689,6 +694,7 @@
         const cell = document.createElement("div"); cell.className = "rs-cell";
         const t = ropeCard({ word: c.word, img: c.img, emoji: c.emoji, cls: "rs-card" });
         t.dataset.idx = String(i);
+        t.dataset.nudgeEdge = "1";
         cell.appendChild(t); tray.appendChild(cell);
         return t;
       });
@@ -846,6 +852,7 @@
     const hero = CARD.landing_hero, el = document.getElementById("sgHero");
     if(!hero || hero.kind !== "rope" || !el || el.dataset.rope) return;
     el.dataset.rope = "1";
+    el.dataset.coverFloat = new URLSearchParams(location.search).get("coverFloat") === "always" ? "always" : "pause";
     el.innerHTML = "";
     const box = document.createElement("div");
     box.className = "lr-box";

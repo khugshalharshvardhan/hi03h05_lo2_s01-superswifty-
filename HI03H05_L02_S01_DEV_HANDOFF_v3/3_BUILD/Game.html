@@ -24,6 +24,7 @@
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#ed9c7d url("assets/UI/runner_mela.webp") center 57%/cover no-repeat;display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden;font-family:'Nirmala UI','Mangal',system-ui,sans-serif;touch-action:none;user-select:none}
 body.pg-airborne{background:linear-gradient(#866294,#D890AA 47%,#F6B5A1 80%,#FFD597)}
 main{width:min(100vw,177.78vh);width:min(100vw,177.78dvh);aspect-ratio:16/9;position:relative;z-index:1;overflow:hidden;background:transparent;container-type:inline-size;font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,sans-serif}
+main:focus{outline:none}
 canvas{width:100%;height:100%;display:block}
 button{cursor:pointer;touch-action:none;border:3px solid white;background:#f7fcff;color:#214c69;font:800 3cqw system-ui;box-shadow:0 5px #20495d55;min-width:6.4cqw;min-height:5.8cqw;border-radius:22%;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
 button:hover:not(:disabled){filter:brightness(1.04);transform:translateY(-2px)}
@@ -32,27 +33,35 @@ button:focus-visible{outline:4px solid #163f70;outline-offset:3px}
 canvas{touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
 @media (prefers-reduced-motion:reduce){article,button{animation:none!important;transition:none!important}}
-#tutorialCue{
-  position:absolute;z-index:3;left:50%;bottom:4%;transform:translateX(-50%);pointer-events:none;
-  display:flex;align-items:center;gap:1.15cqw;padding:.55cqw 1.45cqw .4cqw;
-  border:2px solid #FFE8BA;border-radius:999px;background:#fff6e8f0;color:#5B3A29;
-  box-shadow:0 4px 12px #54291760;font:700 clamp(12px,2.15cqw,26px) "Noto Sans Devanagari",'Nirmala UI',sans-serif;
-  white-space:nowrap;
+.game-hand{
+  position:absolute;width:5.3cqw;aspect-ratio:1;pointer-events:none;
+  background:url(assets/UI/nudge_hand_new.svg) center/contain no-repeat;
+  filter:drop-shadow(0 2px 3px #50291480);
 }
-#tutorialCue[hidden],.balloon-flight #tutorialCue{display:none}
-.gesture-demo{position:relative;display:grid;place-items:center;width:clamp(46px,8cqw,90px);
-  height:clamp(25px,4.7cqw,56px);font:700 clamp(19px,3.5cqw,44px) system-ui,sans-serif;}
-.gesture-demo b{color:#172B49;text-shadow:0 1px #fff}
-.gesture-demo i{position:absolute;top:24%;left:38%;font:normal clamp(17px,3cqw,37px) system-ui,sans-serif;
-  filter:drop-shadow(0 2px 2px #85492B72);}
-#tutorialCue[data-gesture=drag] .gesture-demo i{animation:demoDrag 1.6s ease-in-out infinite}
-#tutorialCue[data-gesture=swipe] .gesture-demo i{animation:demoSwipe 1.4s ease-out infinite}
-#tutorialCue kbd{font:700 clamp(10px,1.2cqw,15px) system-ui,sans-serif;color:#694B3D;
-  background:#F2DAB5;border-radius:7px;padding:.2em .55em;}
-@media (pointer:coarse){#tutorialCue kbd{display:none}}
-@media (prefers-reduced-motion:reduce){.gesture-demo i{display:none}}
-@keyframes demoDrag{0%,100%{transform:translate(-85%,8%)}50%{transform:translate(80%,8%)}}
-@keyframes demoSwipe{0%{transform:translate(13%,35%);opacity:.5}55%,78%{transform:translate(13%,-50%);opacity:1}100%{transform:translate(13%,-50%);opacity:0}}
+#tutorialCue,#boxHand{z-index:3}
+#tutorialCue{translate:-41% 0}
+#tutorialCue[data-gesture=drag]{animation:demoDrag 1.65s ease-in-out infinite}
+#tutorialCue[data-gesture=swipe],#boxHand{animation:demoSwipe 1.45s ease-in-out infinite}
+#boxHand{translate:-41% 0}
+#boxHand[data-gesture=back]{animation:demoBack 1.45s ease-in-out infinite}
+#boxHand[data-gesture=forward]{animation:demoDrag 1.65s ease-in-out infinite}
+@keyframes demoBack{0%,100%{transform:translateX(50%);opacity:.65}60%{transform:translateX(-70%);opacity:1}}
+.game-hand[hidden],.balloon-flight .game-hand,.balloon-flight #categoryReminder,
+main:has(> #intro:not([hidden])) #categoryReminder{display:none}
+@keyframes demoDrag{0%,100%{transform:translateX(-70%)}50%{transform:translateX(70%)}}
+@keyframes demoSwipe{0%,100%{transform:translateY(15%);opacity:.65}60%{transform:translateY(-65%);opacity:1}}
+#categoryReminder{
+  position:absolute;z-index:2;top:2%;left:3%;pointer-events:none;
+  display:flex;align-items:center;gap:.65cqw;padding:.65cqw 1.1cqw;
+  color:#4D3228;background:#FFF3CB;border:2px solid #AA7346;border-radius:12px;
+  box-shadow:0 4px 10px #663B3850;font-size:clamp(12px,1.9cqw,25px);font-weight:700;
+}
+#categoryReminder::before,#categoryReminder::after{
+  content:"";position:absolute;bottom:100%;height:2.3cqw;width:2px;background:#9D693C;
+}
+#categoryReminder::before{left:24%}
+#categoryReminder::after{right:24%}
+@media(prefers-reduced-motion:reduce){.game-hand,#tutorialCue,#boxHand{animation:none!important}}
 .overlay{position:absolute;inset:0;display:none;place-items:center;background:#153d4666;backdrop-filter:blur(3px);z-index:6}
 article{background:#fff8df;border:5px solid white;border-radius:30px;padding:3%;text-align:center;color:#16446b;font-size:2.4cqw;box-shadow:0 15px 50px #12394f66}
 article{animation:panelArrive .48s cubic-bezier(.2,.8,.25,1.15) both}
@@ -61,20 +70,27 @@ article h1{margin:.2em;font-size:4cqw}
 #intro:not([hidden]){display:grid}
 #intro article{width:min(79%,920px);font:700 clamp(12px,2.1cqw,27px)/1.43 "Noto Sans Devanagari","Nirmala UI",Mangal,sans-serif}
 #intro h1{font-size:clamp(18px,3.6cqw,46px);margin:0 0 .25em}
-#intro button{min-height:0;margin-top:.7em;padding:.5em 1.3em;border-radius:16px;background:#FFD165;font:inherit;color:#172B49}
-.intro-course{height:14cqw;max-height:176px;position:relative;margin:.55em auto;width:min(86%,550px);overflow:hidden;border-radius:15px;
-  background:linear-gradient(0deg,#77A950 0 13%,transparent 13%),url(assets/UI/runner_mela.webp) center 70%/cover}
-.intro-runner{position:absolute;bottom:10%;left:9%;width:4.45cqw;height:5.65cqw;
-  background:url(assets/UI/runner_swifty.webp) 0 0/400% 200% no-repeat;animation:introJump 3.15s ease-in-out both}
-.intro-target{position:absolute;left:54%;top:7%;width:7.55cqw;height:5.55cqw;padding-top:3.45cqw;color:#522417;line-height:1;font-size:1.75cqw;
-  background:url(assets/Images/obj_dadi.webp) center 13%/36% 50% no-repeat,url(assets/UI/runner_brick_box.webp) center/100% 100% no-repeat;animation:introBlock 3.15s linear both}
-.intro-arrow{position:absolute;top:9%;left:73%;font-size:3.6cqw;color:#172B49;text-shadow:0 1px 2px #fff}
-.intro-word{position:absolute;left:56%;top:34%;color:#583817;background:#FFF2B7;padding:.15em .42em;border-radius:8px;
-  opacity:0;animation:introWord 3.15s ease-in-out both}
-@keyframes introBlock{0%,48%{opacity:1}55%{filter:brightness(1.55)}70%,100%{opacity:0}}
-@keyframes introWord{0%,52%{opacity:0;transform:translateY(0)}57%{opacity:1}78%,100%{opacity:0;transform:translate(-.1cqw,4cqw) scale(.45)}}
-@keyframes introJump{0%,12%{left:9%;transform:translateY(0)}37%{left:56%;transform:translateY(0)}55%{left:56%;transform:translateY(-2.7cqw)}72%,100%{left:56%;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.intro-target,.intro-word,.intro-runner{animation:none}.intro-runner{left:32%}}
+.intro-course{
+  height:20cqw;max-height:208px;position:relative;margin:.55em auto;width:min(90%,600px);
+  overflow:hidden;border-radius:15px;background:url(assets/UI/runner_mela.webp) center 70%/cover;
+}
+.intro-hand{left:44%;top:51%;z-index:2;animation:introGesture 4s ease-in-out infinite}
+.intro-arrow{
+  position:absolute;left:50%;top:44%;width:26%;height:9%;translate:-50% -50%;
+  border-radius:2px;background:#213A58;clip-path:polygon(0 50%,16% 0,16% 31%,84% 31%,84% 0,100% 50%,84% 100%,84% 69%,16% 69%,16% 100%);
+  animation:introDirection 4s ease-in-out infinite;
+}
+@keyframes introGesture{
+  0%,46%{transform:translate(-55%,10%)}25%{transform:translate(90%,10%)}
+  52%,100%{transform:translate(10%,34%)}76%{transform:translate(10%,-68%)}
+}
+@keyframes introDirection{
+  0%,46%{rotate:0deg;scale:1}53%,100%{rotate:-90deg;scale:.64}
+}
+@media(prefers-reduced-motion:reduce){
+  .intro-hand,.intro-arrow{animation:none}
+  .intro-arrow{rotate:-90deg;scale:.64}
+}
 #end article{width:52%}
 #end .row{display:flex;gap:2cqw;justify-content:center;margin-top:.6em}
 #end button{border-radius:18px;background:#ffca45;padding:0 1em;font-size:2.8cqw}
@@ -103,15 +119,12 @@ main.leaving #farewellFade{opacity:1}
 <main data-theme="river" tabindex="-1"><canvas width="1280" height="720"></canvas>
 <div id="flightLabel" role="status" hidden></div>
 <div id="farewellFade" aria-hidden="true"></div>
-<div id="tutorialCue" role="status" hidden>
-  <span class="gesture-demo" aria-hidden="true"><b></b><i>👆</i></span><span class="gesture-label"></span><kbd></kbd>
-</div>
+<div id="tutorialCue" class="game-hand" aria-hidden="true" hidden></div>
+<div id="boxHand" class="game-hand" aria-hidden="true" hidden></div>
+<div id="categoryReminder"><span aria-hidden="true"></span><b></b></div>
 <div id="intro" class="overlay" hidden><article>
-  <h1>कैसे खेलें?</h1>
-  <p>स्विफ्टी को बाएँ या दाएँ ले जाइए। ऊपर स्वाइप करें या ↑ दबाकर कूदिए।</p>
-  <div class="intro-course" aria-hidden="true"><span class="intro-runner"></span><span class="intro-target">दादी</span><b class="intro-arrow">↖</b><span class="intro-word">दादी</span></div>
-  <p>सही नाम वाले डिब्बे के नीचे से कूदिए और शब्द इकट्ठे कीजिए। दादी एक व्यक्ति हैं।</p>
-  <button id="startCourse" type="button">खेल शुरू करें</button>
+  <h1>कैसे खेलें</h1>
+  <div class="intro-course" aria-hidden="true"><span class="intro-arrow"></span><span class="game-hand intro-hand"></span></div>
 </article></div>
 <div id="end" class="overlay"><article><div style="font-size:7cqw">🏆</div><h1>खज़ाना मिल गया!</h1><p id="endStats"></p>
   <div class="row"><button id="replay" aria-label="फिर से खेलिए">↻</button></div></article></div>
@@ -178,7 +191,7 @@ function mountSwiftpalPlatform(root,config,notify){
   const art={
     mela:new Image(), swifty:new Image(), swifty_wave:new Image(), swifty_fall:new Image(),
     swifty_bonk:new Image(), sandstone:new Image(), marigold:new Image(), coin:new Image(),
-    crate:new Image(), brick_box:new Image(), ledge:new Image(), turtle_atlas:new Image(), trail:new Image(), category_sign:new Image()
+    crate:new Image(), brick_box:new Image(), ledge:new Image(), turtle_atlas:new Image(), trail:new Image()
   };
   for(const [name,image] of Object.entries(art)){
     image.src='assets/UI/runner_'+name+'.webp';
@@ -208,7 +221,7 @@ function mountSwiftpalPlatform(root,config,notify){
     BED.play();
     locked=true;
     intro.hidden=false;
-    later(beginCourse,6400);
+    later(beginCourse,7200);
   }
   function beginCourse(){
     if(intro.hidden) return;
@@ -218,35 +231,37 @@ function mountSwiftpalPlatform(root,config,notify){
     guide(1);
     main.focus({preventScroll:true});
   }
-  listen($('#startCourse'),'click',beginCourse);
   function loadCard(){ fetch('card.json').then(r=>r.json()).then(cd=>{ const s=cd.slides.find(x=>x.type==='PLATFORM_GAME'); if(s) boot(s.data); }).catch(()=>{}); }
   /* The built-in platform card keeps file previews playable when the containing lesson
      or card.json cannot supply the words, pictures and voice-over references. */
   const EMBEDDED_CFG={"src":"Game.html","stages":[{"cat":"व्यक्ति","cards":[{"word":"दादी","img":"obj_dadi","emoji":"👵","ok":true,"vo":"vo_gm_ok_1_dadi"},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"किसान","img":"obj_kisan","emoji":"👨‍🌾","ok":true,"vo":"vo_gm_ok_1_kisan"},{"word":"स्कूल","img":"obj_school","emoji":"🏫","ok":false},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":true,"vo":"vo_gm_ok_1_meena"},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":false}],"instr":"vo_gm_instr_1","wrong":"vo_gm_wrong_1"},{"cat":"जानवर","cards":[{"word":"कलम","img":"obj_kalam","emoji":"🖊️","ok":false},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":true,"vo":"vo_gm_ok_2_kutta"},{"word":"गाय","img":"obj_gaay","emoji":"🐄","ok":true,"vo":"vo_gm_ok_2_gaay"},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"तोता","img":"obj_tota","emoji":"🦜","ok":true,"vo":"vo_gm_ok_2_tota"}],"instr":"vo_gm_instr_2","wrong":"vo_gm_wrong_2"},{"cat":"चीज़","cards":[{"word":"गाँव","img":"scn_gaon","emoji":"🏘️","ok":false},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":true,"vo":"vo_gm_ok_3_gend"},{"word":"छाता","img":"obj_chhata","emoji":"☂️","ok":true,"vo":"vo_gm_ok_3_chhata"},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":false},{"word":"कलम","img":"obj_kalam","emoji":"🖊️","ok":true,"vo":"vo_gm_ok_3_kalam"},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false}],"instr":"vo_gm_instr_3","wrong":"vo_gm_wrong_3"},{"cat":"जगह","cards":[{"word":"स्कूल","img":"obj_school","emoji":"🏫","ok":true,"vo":"vo_gm_ok_4_school"},{"word":"बिल्ली","img":"obj_billi","emoji":"🐈","ok":false},{"word":"गाँव","img":"scn_gaon","emoji":"🏘️","ok":true,"vo":"vo_gm_ok_4_gaon"},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false},{"word":"लखनऊ","img":"scn_lucknow","emoji":"🕌","ok":true,"vo":"vo_gm_ok_4_lucknow"}],"instr":"vo_gm_instr_4","wrong":"vo_gm_wrong_4"}],"vo":{"tut_move":"vo_gm_tut_move","tut_jump":"vo_gm_tut_jump","tut_collect":"vo_gm_tut_collect","tut_guide":"vo_gm_tut_guide","tut_guide2":"vo_gm_tut_guide2","fall":"vo_gm_fall","early":"vo_gm_early","stage_done":"vo_gm_stage_done","final":"vo_gm_final"},"no_heading":true,"gate_before":true};
 
-  /* ---------------------------------------------------------------- recorded VO, queued */
-  let voQ=[],voCur=null,voPause=false;
-  function vo(id,opt){ opt=opt||{}; if(!id){ if(opt.cb) opt.cb(); return; }
-    if(opt.once&&(voCur?.it.id===id||voQ.some(clip=>clip.id===id))) return;
-    voQ.push({id,pause:!!opt.pause,cb:opt.cb}); if(!voCur) nextVO(); }
-  function nextVO(){
-    const it=voQ.shift(); if(!it){ voCur=null; voPause=false; return; }
-    const a=new Audio('assets/Audio/'+it.id); voCur={a,it}; voPause=it.pause;
-    let ended=false;
-    const finish=()=>{
-      if(ended||disposed) return;
-      ended=true;
-      clearTimeout(timeout); timers.delete(timeout);
-      a.pause();
-      voCur=null;
-      voPause=false;
-      if(it.cb) it.cb();
-      if(!voCur) nextVO();
-    };
-    const timeout=later(finish,12000);
-    a.onended=finish;
-    a.onerror=finish;
-    Promise.resolve(a.play()).catch(finish);
+  // Preload feedback so it can start on the matching hit. A newer hit supersedes the clip.
+  const feedbackClips=new Map(['game-dadi-feedback.mp3','game-gend-feedback.mp3'].map(id=>{
+    const a=new Audio('assets/Audio/'+id);
+    a.preload='auto';
+    return [id,a];
+  }));
+  let voCur=null;
+  function stopFeedback(){
+    if(!voCur) return;
+    const {a}=voCur;
+    voCur=null;
+    a.onended=null;
+    a.onerror=null;
+    a.pause();
+  }
+  function vo(id){
+    const a=feedbackClips.get(id);
+    if(!a||disposed||document.hidden) return;
+    stopFeedback();
+    a.currentTime=0;
+    const cue={a};
+    voCur=cue;
+    const clear=()=>{ if(voCur===cue) stopFeedback(); };
+    a.onended=clear;
+    a.onerror=clear;
+    Promise.resolve(a.play()).catch(clear);
   }
   /* The browser can block audio on a direct visit. Controls stay live and retry audio on input. */
   const BED={
@@ -264,7 +279,7 @@ function mountSwiftpalPlatform(root,config,notify){
     BED.audio.volume+=(target-BED.audio.volume)*.22;
   },55);
   listen(document,'visibilitychange',()=>{
-    if(document.hidden) BED.audio.pause();
+    if(document.hidden){ BED.audio.pause(); stopFeedback(); }
     else if(CFG) BED.play();
   });
   function enableGameAudio(){
@@ -300,6 +315,7 @@ function mountSwiftpalPlatform(root,config,notify){
   let fallReaction=null, recoveryDust=null;
   let airT=0, jumpActive=false, checkpoint=90, hurtUntil=0;
   let tutorial=0,locked=true,finishX=2700,safeX=90,falls={},earlyWarned=false,done=false;
+  let stageStartTotal=0,basketMisses=0;
   let ride=null;
   const BALLOON_ARRIVAL_X=228, BALLOON_SKY=650, BALLOON_ENTRY_X=340;
   const flightLabel=$('#flightLabel');
@@ -308,6 +324,12 @@ function mountSwiftpalPlatform(root,config,notify){
     const st=CFG.stages[stage], co=COURSE[stage]||COURSE[COURSE.length-1];
     loadRoundPictures(stage);
     main.dataset.theme=theme();
+    stageStartTotal=total;
+    basketMisses=0;
+    stopFeedback();
+    const reminder=$('#categoryReminder');
+    reminder.querySelector('span').textContent=({'व्यक्ति':'👤','जानवर':'🐾','चीज़':'🎒','जगह':'📍'})[st.cat]||'';
+    reminder.querySelector('b').textContent=st.cat;
     speed=0;buffer=0;grace=0;airT=0;jumpActive=false;face=1;x=90;y=ground;v=0;cam=0;keys={};earlyWarned=false;falls={};safeX=90;
     items=st.cards.map((card,i)=>({...card,x:FIRST_BOX_X+i*BOX_SPACING,done:false,hits:0,shakeUntil:0,glowUntil:0,
       hitsToBreak:BRICK_HITS[(i+stage)%BRICK_HITS.length],hitUntil:0}));
@@ -347,25 +369,32 @@ function mountSwiftpalPlatform(root,config,notify){
   }
 
   /* ---------------------------------------------------------------- tutorial (stage 1 only) */
-  const cue=$('#tutorialCue');
+  const cue=$('#tutorialCue'), boxHand=$('#boxHand');
   let cueRevision=0;
   function showGestureCue(mode){
     cue.hidden=!mode;
-    if(mode){
-      const swipe=mode==='swipe';
-      cue.dataset.gesture=mode;
-      cue.querySelector('.gesture-demo b').textContent=swipe?'↑':'↔';
-      cue.querySelector('.gesture-label').textContent=swipe?'कूदने के लिए ऊपर स्वाइप कीजिए':'बाएँ या दाएँ खींचिए';
-      cue.querySelector('kbd').textContent=swipe?'↑ / Space':'← →';
-    }
+    if(mode) cue.dataset.gesture=mode;
     return ++cueRevision;
+  }
+  function showBoxAssist(travelling){
+    const assisted=basketMisses>=2&&(!earlyWarned||basketMisses>=3)&&total===stageStartTotal;
+    const target=assisted?[...items].reverse().find(box=>box.ok&&!box.done)
+      :stage===0&&tutorial===3&&!items[0].done?items[0]:null;
+    boxHand.hidden=Boolean(travelling||!intro.hidden||!target);
+    if(boxHand.hidden) return;
+
+    const screenX=target.x-cam;
+    const offscreen=screenX<40||screenX>W-40;
+    boxHand.dataset.gesture=offscreen?(screenX<40?'back':'forward'):'swipe';
+    boxHand.style.left=Math.max(56,Math.min(W-56,screenX))/W*100+'%';
+    boxHand.style.top=(offscreen?ground-55:BOX_BOTTOM+78)/H*100+'%';
   }
   function guide(n){
     tutorial=n;
     showGestureCue(n===1?'drag':n===2?'swipe':null);
   }
   /* ---------------------------------------------------------------- controls */
-  function jump(){ if(!locked&&!voPause&&tutorial!==0) buffer=8; }
+  function jump(){ if(!locked&&tutorial!==0) buffer=8; }
   function clearGesture(){
     const id=drag?.id;
     drag=null;
@@ -567,15 +596,14 @@ function mountSwiftpalPlatform(root,config,notify){
   function step(dt){
     if(tutorial===0||!CFG) return;
     if(locked) return;
-    const ctl=!voPause;
     const right=keys.ArrowRight||keys.d, left=keys.ArrowLeft||keys.a;
     const touch=drag?.move??((buffer>0||jumpActive)?swipeCarry:0);
-    const dx=ctl?(right||left?Number(!!right)-Number(!!left):touch):0;
+    const dx=right||left?Number(!!right)-Number(!!left):touch;
     if(dx) face=Math.sign(dx);
     speed+=(dx*6.5-speed)*Math.min(1,.25*dt); if(Math.abs(speed)<.08) speed=0;
     const standing=y===surfaceBelow(x,y);
     grace=standing?6:Math.max(0,grace-dt);
-    if(ctl&&buffer>0&&grace>0){
+    if(buffer>0&&grace>0){
       const rock=launchRock;
       const onLaunchRock=rock&&y===rock.top&&x+FOOT_HALF>rock.x&&x-FOOT_HALF<rock.x+rock.w;
       v=-(onLaunchRock?LAUNCH_ROCK_JUMP_SPEED:JUMP_SPEED);
@@ -615,7 +643,7 @@ function mountSwiftpalPlatform(root,config,notify){
       if(box){
         ny=bumpY;
         v=0;
-        if(jumpActive&&ctl&&Math.abs(bumpX-box.x)<=BOX_HALF-12) selected=box;
+        if(jumpActive) selected=box;
         jumpActive=false;
       }
     }
@@ -680,11 +708,20 @@ function mountSwiftpalPlatform(root,config,notify){
     if(x<finishX-300) earlyWarned=false;
     if(x>finishX-45){
       if(finishReady()) startBalloonRide();
-      else { x=finishX-45; speed=0; if(!earlyWarned){ earlyWarned=true; sfx('wrong'); } }
+      else{
+        x=finishX-45;
+        speed=0;
+        if(!earlyWarned){
+          earlyWarned=true;
+          if(total===stageStartTotal) basketMisses++;
+          sfx('wrong');
+        }
+      }
     }
     cam+=(Math.max(0,Math.min(finishX-680,x-350))-cam)*.1*dt;
   }
   function hitPictureBox(box){
+    stopFeedback();
     if(!box.ok){
       dropWrongTurtle(box);
       box.shakeUntil=time+380;
@@ -692,7 +729,7 @@ function mountSwiftpalPlatform(root,config,notify){
       sfx('wrong');
       if(stage===0&&box.img==='obj_gend'&&!gendExplained){
         gendExplained=true;
-        vo('game-gend-feedback.mp3',{once:true});
+        vo('game-gend-feedback.mp3');
       }
       post('card_wrong',{stage:stage+1,word:box.word,category:CFG.stages[stage].cat});
       return;
@@ -723,11 +760,12 @@ function mountSwiftpalPlatform(root,config,notify){
     total++;
     sfx('correct');
     if(guided) guide(4);
-    if(stage===0&&box.img==='obj_dadi') vo('game-dadi-feedback.mp3',{once:true});
+    if(stage===0&&box.img==='obj_dadi') vo('game-dadi-feedback.mp3');
     post('card_correct',{stage:stage+1,word:box.word,guided});
   }
   const finishReady=()=>items.every(card=>!card.ok||card.done);
   function startBalloonRide(){
+    stopFeedback();
     loadRoundPictures(stage+1);
     locked=true;
     speed=0; keys={}; face=1;
@@ -982,21 +1020,6 @@ function mountSwiftpalPlatform(root,config,notify){
       context.restore();
     }
     context.restore();
-  }
-  function drawCategorySign(label){
-    const cx=146, width=152, height=172, base=ground+4;
-    const top=base-height, sign=art.category_sign;
-    E(cx,ground+2,15,4,'#55482E55');
-    if(sign.complete&&sign.naturalWidth){
-      g.drawImage(sign,cx-width/2,top,width,height);
-    } else {
-      RS(cx-6,top+37,12,height-37,3,'#A67447',INK,2);
-      RS(cx-64,top,128,60,11,'#FFF4CC',INK,2);
-    }
-    g.save();
-    g.textBaseline='middle';
-    T(label,cx,top+31,28,'#3F3028');
-    g.restore();
   }
   function drawObstacle(x,y,w,h,image,fallback){
     if(image.complete&&image.naturalWidth) g.drawImage(image,x,y,w,h);
@@ -1302,7 +1325,6 @@ function mountSwiftpalPlatform(root,config,notify){
     for(const pit of ps) drawRavine(pit);
     for(const p of ps){ grassPath(a,p.x); a=p.x+p.w; }
     grassPath(a,finishX+900);
-    drawCategorySign(CFG.stages[stage].cat);
     for(const log of logs) drawObstacle(log.x,ground-52,log.w,52,art.crate,'#B38755');
     for(const platform of plats)
       drawObstacle(platform.x,ground-platform.h,platform.w,platform.h,art.ledge,'#9D8893');
@@ -1329,11 +1351,12 @@ function mountSwiftpalPlatform(root,config,notify){
       }
       pictureBox(box);
       line(box.x-22,ground+4,box.x+22,ground+4,'#FFF0A0',2.4);
-      if(stage===0&&tutorial===3&&box===items[0]){
-        const tip=BOX_TOP-12+(CALM?0:Math.sin(time/160)*4);
-        P([[box.x-15,tip-22],[box.x+15,tip-22],[box.x,tip]],'#1D3150','#FFF2C2');
-      }
     }
+    if(!cue.hidden){
+      cue.style.left=Math.max(78,Math.min(W-78,x-cam))/W*100+'%';
+      cue.style.top=(ground+10)/H*100+'%';
+    }
+    showBoxAssist(travelling);
     for(const diamond of diamonds) if(!diamond.collected) drawDiamond(diamond.x,diamondY(diamond));
     const departing=ride?.fromStage===stage;
     if(!departing) drawBalloon(finishX+32,ground,finishReady());
@@ -1389,7 +1412,7 @@ function mountSwiftpalPlatform(root,config,notify){
     backdropHost.classList.remove('pg-airborne');
     scenery.remove();
     BED.audio.pause();
-    if(voCur) voCur.a.pause();
+    stopFeedback();
     effects.forEach(audio=>audio.pause());
     window.gsap?.killTweensOf(SQ);
   }
