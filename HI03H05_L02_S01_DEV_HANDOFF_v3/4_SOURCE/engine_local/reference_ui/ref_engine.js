@@ -737,7 +737,7 @@ function popStar(el, r){
   try{
     el.classList.add("popped");
     el.addEventListener("animationiteration", function back(e){
-      if(e.animationName !== "sgFly") return;
+      if(e.animationName !== "sgFly" && e.animationName !== "coverRise") return;
       el.classList.remove("popped");
       el.removeEventListener("animationiteration", back);
     });
@@ -771,7 +771,8 @@ function popStar(el, r){
         b.appendChild(p);
       }
     }
-    document.body.appendChild(b);
+    const coverEffects = document.body.classList.contains("is-start") && el.closest(".sg-effects");
+    (coverEffects || document.body).appendChild(b);
     skyBoom();
     setTimeout(()=>{ try{ b.remove(); }catch(e){} }, SKY_BURST.life);
   }catch(e){}
@@ -792,6 +793,11 @@ function armSkyBurst(){
       const bc = document.body.classList;
       if(!bc.contains("is-start") && !bc.contains("is-end")) return;
       const sky = document.querySelector(".sg-sky"); if(!sky) return;
+      if(bc.contains("is-start")){
+        const card = document.querySelector("#startGate .sg-card")?.getBoundingClientRect();
+        if(card && e.clientX >= card.left && e.clientX <= card.right &&
+           e.clientY >= card.top && e.clientY <= card.bottom) return;
+      }
       const els = sky.querySelectorAll("i:not(.popped)");
       for(let i = 0; i < els.length; i++){
         const el = els[i], r = el.getBoundingClientRect();
@@ -1016,8 +1022,27 @@ function buildSky(){
       console.warn("[animation-kit] sky lanes too tight: arc " + arc.toFixed(2) +
                    "vmax vs element " + maxSize.toFixed(2) + "vmax.");
 
-    bg.parentNode.insertBefore(glow, bg.nextSibling);
-    bg.parentNode.insertBefore(sky, glow.nextSibling);   // both above the plate, below the gate
+    const effects = document.createElement("div");
+    effects.className = "sg-effects";
+    effects.setAttribute("aria-hidden", "true");
+    effects.append(glow, sky);
+    bg.after(effects);
+
+    const card = document.querySelector("#startGate .sg-card");
+    if(card){
+      const fitCoverCutout = ()=>{
+        const bounds = card.getBoundingClientRect();
+        if(!bounds.width || !bounds.height) return;
+        effects.style.setProperty("--cover-left", bounds.left - 1 + "px");
+        effects.style.setProperty("--cover-top", bounds.top - 1 + "px");
+        effects.style.setProperty("--cover-right", bounds.right + 1 + "px");
+        effects.style.setProperty("--cover-bottom", bounds.bottom + 1 + "px");
+      };
+      fitCoverCutout();
+      if(typeof ResizeObserver === "function") new ResizeObserver(fitCoverCutout).observe(card);
+      window.addEventListener("resize", fitCoverCutout);
+      window.visualViewport?.addEventListener("resize", fitCoverCutout);
+    }
     armSkyBurst();
   }catch(e){}
 }

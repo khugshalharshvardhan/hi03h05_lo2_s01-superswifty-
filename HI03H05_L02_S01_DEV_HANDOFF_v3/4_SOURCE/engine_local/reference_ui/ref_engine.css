@@ -2711,6 +2711,17 @@ html.no-anim .ck-crown, html.no-anim .fx-confetti{display:none;}
    the centre outward exactly as the kit intends and are simply occluded while behind the card, so
    there is nothing left to trade off. The hole is 40 design px inside the card, i.e. 20px of card
    edge on each side, which hides the join. */
+.sg-effects{position:fixed;inset:0;pointer-events:none;z-index:1;}
+/* Cut out the live cover rectangle from both the drifting particles and their pop effects. */
+body.is-start .sg-effects{
+  clip-path:polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+    var(--cover-left,0px) var(--cover-top,0px),
+    var(--cover-right,100%) var(--cover-top,0px),
+    var(--cover-right,100%) var(--cover-bottom,100%),
+    var(--cover-left,0px) var(--cover-bottom,100%),
+    var(--cover-left,0px) var(--cover-top,0px));
+}
+body.is-start .sg-effects .sg-sky{ -webkit-mask:none; mask:none; }
 .sg-glow,.sg-sky{position:fixed;inset:0;display:none;pointer-events:none;z-index:1;}
 /* [S01r5v] THE END SCREEN GETS THE SKY TOO. The kit shows it on BOTH screens
    ("body.is-start ... body.is-end ... {display:block}") and recipe 2 is live on both by default

@@ -2752,6 +2752,17 @@ html.no-anim .ck-crown, html.no-anim .fx-confetti{display:none;}
    the centre outward exactly as the kit intends and are simply occluded while behind the card, so
    there is nothing left to trade off. The hole is 40 design px inside the card, i.e. 20px of card
    edge on each side, which hides the join. */
+.sg-effects{position:fixed;inset:0;pointer-events:none;z-index:1;}
+/* Cut out the live cover rectangle from both the drifting particles and their pop effects. */
+body.is-start .sg-effects{
+  clip-path:polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+    var(--cover-left,0px) var(--cover-top,0px),
+    var(--cover-right,100%) var(--cover-top,0px),
+    var(--cover-right,100%) var(--cover-bottom,100%),
+    var(--cover-left,0px) var(--cover-bottom,100%),
+    var(--cover-left,0px) var(--cover-top,0px));
+}
+body.is-start .sg-effects .sg-sky{ -webkit-mask:none; mask:none; }
 .sg-glow,.sg-sky{position:fixed;inset:0;display:none;pointer-events:none;z-index:1;}
 /* [S01r5v] THE END SCREEN GETS THE SKY TOO. The kit shows it on BOTH screens
    ("body.is-start ... body.is-end ... {display:block}") and recipe 2 is live on both by default
@@ -8479,7 +8490,7 @@ function popStar(el, r){
   try{
     el.classList.add("popped");
     el.addEventListener("animationiteration", function back(e){
-      if(e.animationName !== "sgFly") return;
+      if(e.animationName !== "sgFly" && e.animationName !== "coverRise") return;
       el.classList.remove("popped");
       el.removeEventListener("animationiteration", back);
     });
@@ -8513,7 +8524,8 @@ function popStar(el, r){
         b.appendChild(p);
       }
     }
-    document.body.appendChild(b);
+    const coverEffects = document.body.classList.contains("is-start") && el.closest(".sg-effects");
+    (coverEffects || document.body).appendChild(b);
     skyBoom();
     setTimeout(()=>{ try{ b.remove(); }catch(e){} }, SKY_BURST.life);
   }catch(e){}
@@ -8534,6 +8546,11 @@ function armSkyBurst(){
       const bc = document.body.classList;
       if(!bc.contains("is-start") && !bc.contains("is-end")) return;
       const sky = document.querySelector(".sg-sky"); if(!sky) return;
+      if(bc.contains("is-start")){
+        const card = document.querySelector("#startGate .sg-card")?.getBoundingClientRect();
+        if(card && e.clientX >= card.left && e.clientX <= card.right &&
+           e.clientY >= card.top && e.clientY <= card.bottom) return;
+      }
       const els = sky.querySelectorAll("i:not(.popped)");
       for(let i = 0; i < els.length; i++){
         const el = els[i], r = el.getBoundingClientRect();
@@ -8758,8 +8775,27 @@ function buildSky(){
       console.warn("[animation-kit] sky lanes too tight: arc " + arc.toFixed(2) +
                    "vmax vs element " + maxSize.toFixed(2) + "vmax.");
 
-    bg.parentNode.insertBefore(glow, bg.nextSibling);
-    bg.parentNode.insertBefore(sky, glow.nextSibling);   // both above the plate, below the gate
+    const effects = document.createElement("div");
+    effects.className = "sg-effects";
+    effects.setAttribute("aria-hidden", "true");
+    effects.append(glow, sky);
+    bg.after(effects);
+
+    const card = document.querySelector("#startGate .sg-card");
+    if(card){
+      const fitCoverCutout = ()=>{
+        const bounds = card.getBoundingClientRect();
+        if(!bounds.width || !bounds.height) return;
+        effects.style.setProperty("--cover-left", bounds.left - 1 + "px");
+        effects.style.setProperty("--cover-top", bounds.top - 1 + "px");
+        effects.style.setProperty("--cover-right", bounds.right + 1 + "px");
+        effects.style.setProperty("--cover-bottom", bounds.bottom + 1 + "px");
+      };
+      fitCoverCutout();
+      if(typeof ResizeObserver === "function") new ResizeObserver(fitCoverCutout).observe(card);
+      window.addEventListener("resize", fitCoverCutout);
+      window.visualViewport?.addEventListener("resize", fitCoverCutout);
+    }
     armSkyBurst();
   }catch(e){}
 }
