@@ -4676,7 +4676,12 @@ function mountSwiftpalPlatform(root,config,notify){
     BED.play();
     locked=true;
     intro.hidden=false;
-    later(beginCourse,9500);
+    preloadVO([CFG.stages[0].instr,...Object.values(CFG.vo||{}),...CFG.stages[0].cards.map(c=>c.vo),CFG.stages[0].wrong]);
+    /* the "how to play" card stays up while round 1's instruction is spoken, then the course opens */
+    const opened=time;
+    let introVoDone=false;
+    vo(CFG.stages[0].instr,()=>{ introVoDone=true; later(beginCourse,Math.max(1200,5200-(time-opened))); });
+    later(()=>{ if(!introVoDone) beginCourse(); },14000);
   }
   function beginCourse(){
     if(intro.hidden) return;
@@ -4692,32 +4697,53 @@ function mountSwiftpalPlatform(root,config,notify){
      or card.json cannot supply the words, pictures and voice-over references. */
   const EMBEDDED_CFG={"src":"Game.html","stages":[{"cat":"व्यक्ति","cards":[{"word":"दादी","img":"obj_dadi","emoji":"👵","ok":true,"vo":"vo_gm_ok_1_dadi"},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"किसान","img":"obj_kisan","emoji":"👨‍🌾","ok":true,"vo":"vo_gm_ok_1_kisan"},{"word":"स्कूल","img":"obj_school","emoji":"🏫","ok":false},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":true,"vo":"vo_gm_ok_1_meena"},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":false}],"instr":"vo_gm_instr_1","wrong":"vo_gm_wrong_1"},{"cat":"जानवर","cards":[{"word":"कलम","img":"obj_kalam","emoji":"🖊️","ok":false},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":true,"vo":"vo_gm_ok_2_kutta"},{"word":"गाय","img":"obj_gaay","emoji":"🐄","ok":true,"vo":"vo_gm_ok_2_gaay"},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"तोता","img":"obj_tota","emoji":"🦜","ok":true,"vo":"vo_gm_ok_2_tota"}],"instr":"vo_gm_instr_2","wrong":"vo_gm_wrong_2"},{"cat":"चीज़","cards":[{"word":"गाँव","img":"scn_gaon","emoji":"🏘️","ok":false},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":true,"vo":"vo_gm_ok_3_gend"},{"word":"छाता","img":"obj_chhata","emoji":"☂️","ok":true,"vo":"vo_gm_ok_3_chhata"},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":false},{"word":"कलम","img":"obj_kalam","emoji":"🖊️","ok":true,"vo":"vo_gm_ok_3_kalam"},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false}],"instr":"vo_gm_instr_3","wrong":"vo_gm_wrong_3"},{"cat":"जगह","cards":[{"word":"स्कूल","img":"obj_school","emoji":"🏫","ok":true,"vo":"vo_gm_ok_4_school"},{"word":"बिल्ली","img":"obj_billi","emoji":"🐈","ok":false},{"word":"गाँव","img":"scn_gaon","emoji":"🏘️","ok":true,"vo":"vo_gm_ok_4_gaon"},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false},{"word":"लखनऊ","img":"scn_lucknow","emoji":"🕌","ok":true,"vo":"vo_gm_ok_4_lucknow"}],"instr":"vo_gm_instr_4","wrong":"vo_gm_wrong_4"}],"vo":{"tut_move":"vo_gm_tut_move","tut_jump":"vo_gm_tut_jump","tut_collect":"vo_gm_tut_collect","tut_guide":"vo_gm_tut_guide","tut_guide2":"vo_gm_tut_guide2","fall":"vo_gm_fall","early":"vo_gm_early","stage_done":"vo_gm_stage_done","final":"vo_gm_final"},"no_heading":true,"gate_before":true};
 
-  // Preload feedback so it can start on the matching hit. A newer hit supersedes the clip.
-  const feedbackClips=new Map(['game-dadi-feedback.mp3','game-gend-feedback.mp3'].map(id=>{
-    const a=new Audio('assets/Audio/'+id);
-    a.preload='auto';
-    return [id,a];
-  }));
+  /* Game voice-over: the vo_gm_* clips named in the lesson card (stage instr / wrong, each right
+     card's vo, and CFG.vo: tut_move, tut_jump, tut_guide, tut_guide2, tut_collect, fall, early,
+     stage_done, final). One clip at a time; a newer clip replaces the one playing. `then` runs when
+     the clip ends (or fails / is blocked), so a chain never stalls. */
+  const voFile=id=>{
+    try{ const m=(typeof CARD!=='undefined'&&CARD.assets&&CARD.assets.audio)||null; if(m&&m[id]) return m[id]; }catch(e){}
+    return 'assets/Audio/'+id+'.ogg';
+  };
+  const voCache=new Map();
+  function voAudio(id){
+    let a=voCache.get(id);
+    if(!a){ a=new Audio(voFile(id)); a.preload='auto'; voCache.set(id,a); }
+    return a;
+  }
+  function preloadVO(ids){ for(const id of ids) if(id) voAudio(id); }
   let voCur=null;
   function stopFeedback(){
     if(!voCur) return;
-    const {a}=voCur;
+    const {a,cap}=voCur;
     voCur=null;
+    clearTimeout(cap);
     a.onended=null;
     a.onerror=null;
     a.pause();
   }
-  function vo(id){
-    const a=feedbackClips.get(id);
-    if(!a||disposed||document.hidden) return;
+  function vo(id,then){
+    if(!id||disposed){ if(then&&!disposed) later(then,0); return; }
     stopFeedback();
-    a.currentTime=0;
-    const cue={a};
+    if(document.hidden){ if(then) later(then,0); return; }
+    const a=voAudio(id);
+    try{ a.currentTime=0; }catch(e){}
+    const cue={a,id};
     voCur=cue;
-    const clear=()=>{ if(voCur===cue) stopFeedback(); };
-    a.onended=clear;
-    a.onerror=clear;
-    Promise.resolve(a.play()).catch(clear);
+    let fired=false;
+    const end=()=>{ if(fired) return; fired=true; if(voCur===cue) stopFeedback(); if(then&&!disposed) then(); };
+    a.onended=end;
+    a.onerror=end;
+    cue.cap=setTimeout(end,12000);
+    Promise.resolve(a.play()).catch(end);
+  }
+  const VO=k=>CFG&&CFG.vo?CFG.vo[k]:null;
+  /* tutorial lines wait for the line before them instead of cutting it off */
+  function voQueued(id,then){
+    if(!voCur){ vo(id,then); return; }
+    const cur=voCur, prevEnd=cur.a.onended;
+    const go=()=>{ if(!disposed&&!voCur) vo(id,then); };
+    cur.a.onended=()=>{ if(prevEnd) prevEnd(); go(); };
   }
   /* The browser can block audio on a direct visit. Controls stay live and retry audio on input. */
   const BED={
@@ -4849,6 +4875,10 @@ function mountSwiftpalPlatform(root,config,notify){
   function guide(n){
     tutorial=n;
     showGestureCue(n===1?'drag':n===2?'swipe':null);
+    if(stage!==0) return;
+    if(n===1) vo(VO('tut_move'));
+    else if(n===2) voQueued(VO('tut_jump'));
+    else if(n===3) voQueued(VO('tut_guide'),()=>{ if(tutorial===3) vo(VO('tut_guide2')); });
   }
   /* ---------------------------------------------------------------- controls */
   function jump(){ if(!locked&&tutorial!==0){ buffer=8; lastInput=time; } }
@@ -5136,6 +5166,7 @@ function mountSwiftpalPlatform(root,config,notify){
       recoveryDust={x,start:time};
       sfx('land');
       falls[k]=(falls[k]||0)+1;
+      vo(VO('fall'));
       if(falls[k]>=2){
         const hint=showGestureCue('swipe');
         later(()=>{ if(tutorial!==2&&hint===cueRevision) showGestureCue(null); },2600);
@@ -5174,6 +5205,7 @@ function mountSwiftpalPlatform(root,config,notify){
           earlyWarned=true;
           if(total===stageStartTotal) basketMisses++;
           sfx('wrong');
+          vo(VO('early'));
         }
       }
     }
@@ -5186,10 +5218,7 @@ function mountSwiftpalPlatform(root,config,notify){
       box.shakeUntil=time+380;
       errors++;
       sfx('wrong');
-      if(stage===0&&box.img==='obj_gend'&&!gendExplained){
-        gendExplained=true;
-        vo('game-gend-feedback.mp3');
-      }
+      vo(CFG.stages[stage].wrong);
       post('card_wrong',{stage:stage+1,word:box.word,category:CFG.stages[stage].cat});
       return;
     }
@@ -5219,7 +5248,7 @@ function mountSwiftpalPlatform(root,config,notify){
     total++;
     sfx('correct');
     if(guided) guide(4);
-    if(stage===0&&box.img==='obj_dadi') vo('game-dadi-feedback.mp3');
+    vo(box.vo,guided?()=>{ if(!done&&!ride) vo(VO('tut_collect')); }:null);
     post('card_correct',{stage:stage+1,word:box.word,guided});
   }
   const finishReady=()=>items.every(card=>!card.ok||card.done);
@@ -5233,6 +5262,10 @@ function mountSwiftpalPlatform(root,config,notify){
     ride={phase:'board',start:time,fromStage:stage,cx:finishX+32,base:ground,fromX:x,fromY:y};
     burst(ride.cx,ground-235,'#FFE69D');
     sfx('stage');
+    if(stage<CFG.stages.length-1){
+      preloadVO([CFG.stages[stage+1].instr,CFG.stages[stage+1].wrong,...CFG.stages[stage+1].cards.map(c=>c.vo)]);
+      later(()=>vo(VO('stage_done')),250);
+    }
     post('stage_complete',{stage:stage+1});
   }
   function setRidePhase(phase){
@@ -5309,6 +5342,7 @@ function mountSwiftpalPlatform(root,config,notify){
         if(t===1){
           placeAt(90); face=1; locked=false;
           main.classList.remove('balloon-flight');
+          vo(CFG.stages[stage].instr);
           if(CALM) ride=null;
           else setRidePhase('drift');
         }
@@ -5338,7 +5372,8 @@ function mountSwiftpalPlatform(root,config,notify){
       main.classList.add('leaving');
       later(()=>post('complete',{cards:total,stages:CFG.stages.length,errors,coins}),CALM?0:600);
     };
-    later(go,1000);
+    later(()=>vo(VO('final'),()=>later(go,500)),400);
+    later(go,9000);
   }
 
   /* ---------------------------------------------------------------- drawing */
@@ -17784,8 +17819,8 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
      data: { scene_img, scene_emoji, sentence_pre, sentence_post, answer,
              options:[{word, img, emoji, audio}] } */
   const SENTENCE_ANSWER_CUES = {
-    G7: {correct:[2.38, 2.96], sentence:[0.83, 1.42]},
-    G8: {correct:[1.89, 2.38], sentence:[0.46, 0.93]}
+    G7: {correct:[2.20, 2.78], sentence:[0.84, 1.52]},
+    G8: {correct:[2.15, 2.80], sentence:[0.68, 1.08]}
   };
   SlideModules.SENTENCE_COMPLETE = {
     mount(host, slide){
@@ -17873,6 +17908,8 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
         blank.innerHTML = '<span class="sc-fill">' + d.answer + "</span>";
         hlWord(blank.querySelector(".sc-fill"), d.matra, { glow:true });
         el.classList.add("is-correct");
+        /* the right word is chosen: the other options are greyed out and can no longer be tapped */
+        [...optRow.children].forEach(x => { if(x !== el){ x.classList.remove("is-nudge", "is-reading"); x.classList.add("is-frozen"); x.setAttribute("aria-disabled", "true"); } });
         card.classList.add("sc-done");
         if(typeof sfxCorrect === "function") sfxCorrect();
         if(typeof confettiCannon === "function") confettiCannon();
@@ -18307,7 +18344,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
 
       state.ownsAudio = true; state.demoRunning = true; setNavActive(false);
       if(typeof setSwMood === "function") setSwMood("teach");
-      const onsets = [.48, .72, .62, .63];
+      const onsets = [0.76, 1.05, 0.67, 0.83];  /* where the word starts in vo_t1_w1..w4 (re-timed to the 2026-12-14 recordings) */
       const done = ()=>{
         state.demoRunning = false;
         cards.forEach(f => { f.className = "nm-float"; });
@@ -18364,20 +18401,20 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
                steps?:[{i, ask, early, explain}], after?:[{i, audio}],   // Page 4 — guided ghost-tap
                hint3_hand? }
        audio: prompt?, line, summary? (auto/steps), hint1, hint2, correct (free hunt) */
-  // Word onsets followed by the end of speech, in seconds from the recorded clips.
+  // Word onsets followed by the end of speech, in seconds - re-timed to the 2026-12-14 recordings.
   const WORD_HUNT_LINE_CUES = {
-    vo_t2_line: [0.26, 0.71, 1.06, 1.43, 1.85, 2.18, 2.38],
-    vo_t3_line: [0.24, 0.71, 1.04, 1.32, 1.70, 2.06, 2.22],
-    vo_g3_line: [0.25, 0.53, 0.84, 1.15, 1.40, 2.10, 2.24],
+    vo_t2_line: [0.26, 0.78, 1.23, 1.49, 1.93, 2.30, 2.43],
+    vo_t3_line: [0.29, 0.82, 1.20, 1.42, 1.76, 2.13, 2.23],
+    vo_g3_line: [0.23, 0.61, 1.15, 1.52, 1.88, 2.71, 2.80],
     // Line breaks occupy a token slot, so the highlight clears during each pause.
-    vo_g6_line: [0.10, 0.42, 0.60, 0.84, 1.10, 1.54, 1.88,
-                 2.39, 2.74, 3.00, 3.50, 3.82, 4.00,
-                 4.56, 4.73, 5.25, 5.41, 5.76, 6.00]
+    vo_g6_line: [0.27, 0.57, 0.78, 1.00, 1.37, 1.94, 2.29,
+                 2.85, 3.14, 3.48, 3.99, 4.33, 4.52,
+                 5.09, 5.34, 5.88, 6.02, 6.37, 6.47]
   };
   const WORD_HUNT_SUMMARY_CUES = {
-    vo_t2_summary: [2.69, 3.15, 3.49, 4.01, 4.27, 4.85],
-    vo_t3_summary: [2.70, 3.22, 3.48, 3.94, 4.17, 4.76],
-    vo_g3_summary: [2.715, 3.178, 3.298, 3.725, 4.022, 4.418]
+    vo_t2_summary: [3.37, 3.96, 4.22, 4.83, 5.07, 5.76],
+    vo_t3_summary: [3.24, 3.91, 4.30, 4.91, 5.23, 5.99],
+    vo_g3_summary: [2.85, 3.61, 3.73, 4.26, 4.72, 5.08]
   };
   SlideModules.WORD_HUNT = {
     mount(host, slide){
