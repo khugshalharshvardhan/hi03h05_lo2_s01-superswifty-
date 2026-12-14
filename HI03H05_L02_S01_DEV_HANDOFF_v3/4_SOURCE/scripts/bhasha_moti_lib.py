@@ -171,13 +171,13 @@ class Lesson:
             a["correct"] = self.vo("vo_%s_correct" % sid.lower(), correct)
         return a
 
-    def hunt(self, sid, heading, prompt, tokens, hint1, hint2, correct, scene=None, scene_emoji=None, summary=None):
+    def hunt(self, sid, heading, prompt, tokens, hint1, hint2, correct, scene=None, scene_emoji=None, summary=None, no_heading=True):
         toks, line = self._tokens(sid, tokens)
         a = self._rungs(sid, prompt, hint1, hint2, correct=correct)
         a["line"] = self.vo("vo_%s_line" % sid.lower(), line)
         if summary:
             a["summary"] = self.vo("vo_%s_summary" % sid.lower(), summary, ext="wav")
-        d = {"tokens": toks, "hint3_hand": self.hand.get(sid, True), "no_heading": True}
+        d = {"tokens": toks, "hint3_hand": self.hand.get(sid, True), "no_heading": no_heading}
         self._scene(d, scene, scene_emoji)
         return {"id": sid, "phase": "guided", "eis": "enactive", "type": "WORD_HUNT",
                 "prompt_hi": heading, "audio": a, "data": d}

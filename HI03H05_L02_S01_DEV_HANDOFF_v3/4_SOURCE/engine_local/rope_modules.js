@@ -314,7 +314,7 @@
       const d = slide.data, a = slide.audio || {};
       const lines = d.tokens.filter(t => t.br).length + 1;
       const wrap = document.createElement("div");
-      const side = d.auto || lines > 1 || !d.no_heading || slide.id === "G3";
+      const side = d.auto || lines > 1 || !d.no_heading;
       wrap.className = "wh-stage" + (lines > 1 ? " wh-multi" : " wh-single") + (side ? " wh-side" : "");
       wrap.classList.toggle("wh-large", slide.id !== "G6");
       wrap.classList.toggle("wh-narrated", Boolean(d.auto || d.steps));
@@ -607,12 +607,9 @@
       });
       state.ownsAudio = true; setNavActive(false);
       state.replayAudio = ()=> say(A(slide, "prompt"), ()=>{});
-      const effects = {
-        vo_name_hansna:"assets/Audio/word-giggle.mp3",
-        vo_name_khelna:"assets/Audio/word-ball-bounce.wav"
-      };
       const readAll = (done)=> liveSeq(d.cards.map((c, i) => ({
-        clip:clip(c.audio), el:cards[i], effect:slide.id==="G2" ? effects[c.audio] : null
+        clip:clip(c.audio), el:cards[i],
+        effect:slide.id==="G2" && c.audio==="vo_name_hansna" ? "assets/Audio/word-giggle.mp3" : null
       })),
         (it)=> it.el.classList.add("is-reading"), done);
       let armed = false;
