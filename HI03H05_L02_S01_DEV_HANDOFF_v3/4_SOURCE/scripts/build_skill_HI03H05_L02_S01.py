@@ -77,9 +77,9 @@ slides = [
     L.hunt_demo("T2", "वाक्य में नाम वाले शब्द देखिए।", "आइए, इस वाक्य में नाम वाले शब्द ढूँढें।", [
         ("मीना", True, "व्यक्ति", "meena"), ("स्कूल", True, "जगह", "school"), ("में",),
         ("किताब", True, "चीज़", "kitab"), ("पढ़ती",), ("है।",),
-    ], [(0, "मीना, एक लड़की का नाम है।"), (1, "स्कूल, एक जगह का नाम है।"),
+    ], [(0, "मीना एक व्यक्ति का नाम है।"), (1, "स्कूल, एक जगह का नाम है।"),
         (3, "किताब, एक चीज़ का नाम है।")],
-        "इस वाक्य में तीन नाम वाले शब्द हैं: मीना, स्कूल और किताब।",
+        "इस वाक्य में तीन नाम वाले शब्द हैं—मीना, स्कूल और किताब।",
         scene="scn_meena_school", scene_emoji="📖"),
 
     # ================================================================ guided
@@ -118,7 +118,8 @@ slides = [
         ("चराता", False, None, "charata", "चराता, " + WHY_NAHIN),
         ("है।", False, None, "hai", "है, " + WHY_NAHIN),
     ], HUNT_H1, HUNT_H2, "शाबाश! आपने सारे नाम वाले शब्द ढूँढ लिए।",
-        scene="scn_raju_khet", scene_emoji="🐄"),
+        scene="scn_raju_khet", scene_emoji="🐄",
+        summary="इस वाक्य में तीन नाम वाले शब्द हैं—राजू, खेत और गाय।"),
 
     L.sort("G4", "नाम वाले शब्दों को रस्सी की क्लिप पर लगाइए।",
            "नाम वाले शब्दों को रस्सी की क्लिप पर लगाइए।",
@@ -181,7 +182,17 @@ slides = [
         ("चाँद", "chand", "obj_chand", "🌙"),
     ], "चित्र में आसमान में सूरज चमक रहा है। सूरज पर टैप कीजिए।",
        "शाबाश! आसमान में सूरज चमक रहा है।",
-       demo=dict(pre="रात में ", post=" दिखाई देता है।", answer="चाँद", img="obj_chand")),
+       demo={
+           "pre": "रात में ", "post": " दिखाई देता है।", "answer": "चाँद", "img": "obj_chand",
+           "intro": L.vo("vo_g7_demo_intro", "आइए जानते हैं कि सही शब्द चुनकर वाक्य पूरा कैसे करना है।", ext="wav"),
+           "question": L.vo("vo_g7_demo_question", "देखिए, रात में क्या दिखाई देता है?", ext="wav"),
+           "recap": L.vo("vo_g7_demo_recap", "रात में चाँद दिखाई देता है।", ext="wav"),
+           "cues": [0.727, 1.101],
+           "replacements": {
+               "तारा": {"word": "चिड़िया", "img": L.img("obj_chidiya", "🐦"), "emoji": "🐦"},
+               "सूरज": {"word": "गुब्बारा", "img": L.img("obj_gubbara", "🎈"), "emoji": "🎈"},
+           },
+       }),
 
     L.sentence("G8", "माँ ", " में खाना बनाती है।", "रसोई", "scn_maa_rasoi", "👩‍🍳", [
         ("सोती", "soti", "obj_soti", "😴"),
@@ -227,6 +238,9 @@ slides = [
 
     L.celebration(),
 ]
+
+# T2 shares the recorded Meena explanation with the introductory cards.
+next(slide for slide in slides if slide["id"] == "T2")["data"]["demo"][0]["audio"] = "vo_t1_c1"
 
 if __name__ == "__main__":
     L.emit(slides)

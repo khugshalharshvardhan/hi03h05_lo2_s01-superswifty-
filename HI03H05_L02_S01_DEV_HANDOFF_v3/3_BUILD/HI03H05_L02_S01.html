@@ -4146,12 +4146,14 @@ body.guided-page .stage{ background:#E2F4DE url("assets/UI/mint_watercolor.jpg")
 .wh-large .wh-w{ padding-inline:2px; }
 .wh-large .wh-w > .ink-box{ padding-inline:5px; }
 .nudge-hand.nh-edge .nh-tapfx{ display:none; }
+.sc-demo{ position:relative; }
 .sc-demo .sc-opt:has(.sc-demo-ghost){ overflow:visible; }
 .sc-demo .sc-demo-ghost{ right:auto; left:50%; bottom:auto; top:calc(100% - 9px); translate:-41% 0; }
 .sc-card .sc-blank, .sc-card .sc-blank.filled{
   display:inline-grid; place-items:center; min-width:146px; min-height:58px;
   height:auto; padding:2px 12px; text-align:center;
 }
+.sc-tapfill .sc-card:has(.sc-blank.hover){ border-color:#2BA79B; }
 .sc-tapfill .sc-card.sc-done{ background:#fff; border-color:#E4ECF7; }
 .sc-tapfill .sc-card .sc-blank.filled{
   padding-inline:0; min-width:0; border:0; background:transparent; box-shadow:none;
@@ -4276,7 +4278,8 @@ body:has(.pg-view.pg-airborne){ background:linear-gradient(#866294,#D890AA 47%,#
   background:#ffca45; color:#123e8c; font:inherit; cursor:pointer; }
 .stage.game-on .mascot-wrap, .stage.game-on .header-row, .stage.game-on .nav-btn{ display:none !important; }
 
-.sc-opt.sc-tap{ cursor:pointer; }
+.sc-opt.sc-tap{ cursor:grab; }
+.sc-opt.sc-tap.dragging{ cursor:grabbing; }
 
 /* == TRAIN STYLES :: END == */
 </style>
@@ -4424,19 +4427,25 @@ canvas:active{cursor:grabbing}
 @keyframes demoBack{0%,100%{transform:translateX(50%);opacity:.65}60%{transform:translateX(-70%);opacity:1}}
 .game-hand[hidden],.balloon-flight .game-hand,.balloon-flight #categoryReminder,
 main:has(> #intro:not([hidden])) #categoryReminder{display:none}
-@keyframes demoDrag{0%,100%{transform:translateX(-70%)}50%{transform:translateX(70%)}}
-@keyframes demoSwipe{0%,100%{transform:translateY(15%);opacity:.65}60%{transform:translateY(-65%);opacity:1}}
 #categoryReminder{
-  position:absolute;z-index:2;top:2%;left:3%;pointer-events:none;
-  display:flex;align-items:center;gap:.65cqw;padding:.65cqw 1.1cqw;
-  color:#4D3228;background:#FFF3CB;border:2px solid #AA7346;border-radius:12px;
-  box-shadow:0 4px 10px #663B3850;font-size:clamp(12px,1.9cqw,25px);font-weight:700;
+  position:absolute;z-index:2;top:2.5%;left:3%;pointer-events:none;transform-origin:50% -24%;
+  display:flex;align-items:center;gap:.72cqw;padding:.68cqw 1.3cqw .58cqw;
+  color:#512C27;background:linear-gradient(155deg,#FFF7DB,#FFDCA0);
+  border:2px solid #9F5F36;border-radius:15px;
+  box-shadow:inset 0 0 0 2px #FFF0CA,0 4px 0 #813C3D54,0 6px 10px #53322942;
+  font-size:clamp(12px,2.12cqw,27px);font-weight:700;
 }
 #categoryReminder::before,#categoryReminder::after{
-  content:"";position:absolute;bottom:100%;height:2.3cqw;width:2px;background:#9D693C;
+  content:"";position:absolute;bottom:100%;height:2.7cqw;width:3px;border-radius:2px;
+  background:repeating-linear-gradient(116deg,#8E5B3B 0 2px,#CA955D 2px 4px);
 }
 #categoryReminder::before{left:24%}
 #categoryReminder::after{right:24%}
+#categoryReminder.idle{animation:categoryWiggle 3.2s ease-in-out infinite}
+@keyframes categoryWiggle{
+  0%,48%,100%{rotate:0deg} 12%{rotate:-2.6deg} 24%{rotate:2.3deg} 36%{rotate:-1.1deg}
+}
+@media(prefers-reduced-motion:reduce){#categoryReminder.idle{animation:none}}
 @media(prefers-reduced-motion:reduce){.game-hand,#tutorialCue,#boxHand{animation:none!important}}
 .overlay{position:absolute;inset:0;display:none;place-items:center;background:#153d4666;backdrop-filter:blur(3px);z-index:6}
 article{background:#fff8df;border:5px solid white;border-radius:30px;padding:3%;text-align:center;color:#16446b;font-size:2.4cqw;box-shadow:0 15px 50px #12394f66}
@@ -4444,28 +4453,95 @@ article{animation:panelArrive .48s cubic-bezier(.2,.8,.25,1.15) both}
 @keyframes panelArrive{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 article h1{margin:.2em;font-size:4cqw}
 #intro:not([hidden]){display:grid}
-#intro article{width:min(79%,920px);font:700 clamp(12px,2.1cqw,27px)/1.43 "Noto Sans Devanagari","Nirmala UI",Mangal,sans-serif}
-#intro h1{font-size:clamp(18px,3.6cqw,46px);margin:0 0 .25em}
+#intro article{
+  width:min(48%,560px);aspect-ratio:1.12;max-height:89%;padding:3.2% 3%;
+  display:flex;flex-direction:column;justify-content:center;gap:1.6cqw;
+}
+#intro h1{font-size:clamp(16px,3.45cqw,42px);margin:0}
+.intro-tablet{
+  width:100%;aspect-ratio:1.60;padding:1.1cqw 1.7cqw;position:relative;
+  background:linear-gradient(145deg,#425671,#233049);border-radius:2.2cqw;
+  border:.24cqw solid #738498;box-shadow:0 .7cqw 1.2cqw #54384a55;
+}
+.intro-tablet::after{
+  content:"";position:absolute;right:.5cqw;top:calc(50% - .25cqw);
+  width:.5cqw;height:.5cqw;border-radius:50%;background:#B3C8DE;
+}
 .intro-course{
-  height:20cqw;max-height:208px;position:relative;margin:.55em auto;width:min(90%,600px);
-  overflow:hidden;border-radius:15px;background:url(assets/UI/runner_mela.webp) center 70%/cover;
+  height:100%;position:relative;overflow:hidden;border-radius:1.1cqw;
+  background:url(assets/UI/runner_mela.webp) center 66%/cover;
 }
-.intro-hand{left:44%;top:51%;z-index:2;animation:introGesture 4s ease-in-out infinite}
-.intro-arrow{
-  position:absolute;left:50%;top:44%;width:26%;height:9%;translate:-50% -50%;
-  border-radius:2px;background:#213A58;clip-path:polygon(0 50%,16% 0,16% 31%,84% 31%,84% 0,100% 50%,84% 100%,84% 69%,16% 69%,16% 100%);
-  animation:introDirection 4s ease-in-out infinite;
+.intro-trail{
+  position:absolute;inset:auto 0 0;height:14%;
+  background:url(assets/UI/runner_trail.webp) left top/auto 440%;
 }
-@keyframes introGesture{
-  0%,46%{transform:translate(-55%,10%)}25%{transform:translate(90%,10%)}
-  52%,100%{transform:translate(10%,34%)}76%{transform:translate(10%,-68%)}
+.intro-swifty{
+  position:absolute;left:22%;bottom:14%;width:15%;aspect-ratio:88/112;
+  translate:-50% 0;z-index:2;
+  background:url(assets/UI/runner_swifty.webp) 0 0/400% 200% no-repeat;
+  animation:tabletJump 9.5s ease-in-out both,tabletPose 9.5s step-end both;
 }
-@keyframes introDirection{
-  0%,46%{rotate:0deg;scale:1}53%,100%{rotate:-90deg;scale:.64}
+.intro-target{
+  position:absolute;left:62%;top:12%;width:18%;aspect-ratio:1;translate:-50% 0;
+  background:url(assets/Images/obj_dadi.webp) center 23%/56% 53% no-repeat,
+    url(assets/UI/runner_brick_box.webp) center/100% 100% no-repeat;
+  animation:tabletBox 9.5s ease-out both;
+}
+.intro-crack{
+  position:absolute;inset:10% 8%;background:#864B3F;
+  clip-path:polygon(81% 0,77% 10%,85% 23%,76% 45%,88% 60%,85% 74%,94% 100%,80% 77%,82% 61%,70% 45%,80% 23%,72% 10%);
+  animation:tabletCrack 9.5s step-end both;
+}
+.intro-hand{
+  left:19%;top:73%;z-index:4;width:20%;animation:tabletSwipe 9.5s ease-in-out both;
+}
+.intro-word{
+  position:absolute;left:62%;top:23%;translate:-50% 0;z-index:3;
+  color:#5C3196;background:#FFF4C6;border-radius:8px;padding:1% 3%;
+  font-size:clamp(10px,1.85cqw,23px);font-weight:700;
+  animation:tabletReward 9.5s ease-in-out both;
+}
+.intro-pop{
+  position:absolute;left:62%;top:28%;width:10%;aspect-ratio:1;translate:-50% -50%;z-index:3;
+  background:#FFE878;clip-path:polygon(50% 0,58% 37%,87% 13%,69% 42%,100% 50%,69% 58%,87% 87%,58% 69%,50% 100%,42% 69%,13% 87%,31% 58%,0 50%,31% 42%,13% 13%,42% 37%);
+  animation:tabletPop 9.5s ease-out both;
+}
+@keyframes tabletJump{
+  0%,9%{left:22%;bottom:14%} 25%,31%{left:62%;bottom:14%}
+  39%{left:62%;bottom:28%} 46%,59%{left:62%;bottom:14%}
+  67%{left:62%;bottom:28%} 75%,100%{left:62%;bottom:14%}
+}
+@keyframes tabletPose{
+  0%,25%,46%,75%{background-position:0 0}
+  10%,18%{background-position:33.333% 0}
+  14%,22%{background-position:100% 0}
+  32%,60%{background-position:66.667% 100%}
+  40%,68%{background-position:100% 100%}
+}
+@keyframes tabletSwipe{
+  0%,8%{left:19%;top:73%;opacity:0} 11%{left:19%;top:73%;opacity:1}
+  24%{left:54%;top:73%;opacity:1} 27%{left:54%;top:73%;opacity:0}
+  30%{left:55%;top:73%;opacity:1} 37%{left:55%;top:43%;opacity:1} 44%{left:55%;top:43%;opacity:0}
+  55%{left:55%;top:73%;opacity:0} 58%{left:55%;top:73%;opacity:1} 65%{left:55%;top:43%;opacity:1}
+  72%,100%{left:55%;top:43%;opacity:0}
+}
+@keyframes tabletBox{
+  0%,38%,43%,66%{opacity:1;transform:none}
+  40%{transform:translateY(-7%) rotate(-3deg)}
+  70%,100%{opacity:0;transform:scale(1.14)}
+}
+@keyframes tabletCrack{0%{opacity:0}39%{opacity:1}}
+@keyframes tabletPop{
+  0%,38%,47%,66%,79%,100%{opacity:0;transform:scale(.35)}
+  40%,69%{opacity:1;transform:scale(1.35)}
+}
+@keyframes tabletReward{
+  0%,67%{opacity:0;transform:none}
+  70%{opacity:1;transform:translateY(0)}
+  90%,100%{opacity:1;transform:translateY(65%)}
 }
 @media(prefers-reduced-motion:reduce){
-  .intro-hand,.intro-arrow{animation:none}
-  .intro-arrow{rotate:-90deg;scale:.64}
+  .intro-swifty,.intro-hand,.intro-target,.intro-word{animation-timing-function:step-end}
 }
 #end article{width:52%}
 #end .row{display:flex;gap:2cqw;justify-content:center;margin-top:.6em}
@@ -4499,7 +4575,11 @@ main{width:100%;height:100%;aspect-ratio:auto}
 <div id="categoryReminder"><span aria-hidden="true"></span><b></b></div>
 <div id="intro" class="overlay" hidden><article>
   <h1>कैसे खेलें</h1>
-  <div class="intro-course" aria-hidden="true"><span class="intro-arrow"></span><span class="game-hand intro-hand"></span></div>
+  <div class="intro-tablet" aria-hidden="true"><div class="intro-course">
+    <span class="intro-trail"></span><span class="intro-swifty"></span>
+    <span class="intro-target"><span class="intro-crack"></span></span>
+    <span class="intro-pop"></span><span class="intro-word">दादी</span><span class="game-hand intro-hand"></span>
+  </div></div>
 </article></div>
 <div id="end" class="overlay"><article><div style="font-size:7cqw">🏆</div><h1>खज़ाना मिल गया!</h1><p id="endStats"></p>
   <div class="row"><button id="replay" aria-label="फिर से खेलिए">↻</button></div></article></div>
@@ -4566,7 +4646,7 @@ function mountSwiftpalPlatform(root,config,notify){
   const art={
     mela:new Image(), swifty:new Image(), swifty_wave:new Image(), swifty_fall:new Image(),
     swifty_bonk:new Image(), sandstone:new Image(), marigold:new Image(), coin:new Image(),
-    crate:new Image(), brick_box:new Image(), ledge:new Image(), turtle_atlas:new Image(), trail:new Image()
+    crate:new Image(), brick_box:new Image(), ledge:new Image(), turtle_atlas:new Image(), trail:new Image(), category_sign:new Image()
   };
   for(const [name,image] of Object.entries(art)){
     image.src='assets/UI/runner_'+name+'.webp';
@@ -4596,13 +4676,14 @@ function mountSwiftpalPlatform(root,config,notify){
     BED.play();
     locked=true;
     intro.hidden=false;
-    later(beginCourse,7200);
+    later(beginCourse,9500);
   }
   function beginCourse(){
     if(intro.hidden) return;
     intro.hidden=true;
     keys={};
     locked=false;
+    lastInput=time;
     guide(1);
     main.focus({preventScroll:true});
   }
@@ -4690,7 +4771,7 @@ function mountSwiftpalPlatform(root,config,notify){
   let fallReaction=null, recoveryDust=null;
   let airT=0, jumpActive=false, checkpoint=90, hurtUntil=0;
   let tutorial=0,locked=true,finishX=2700,safeX=90,falls={},earlyWarned=false,done=false;
-  let stageStartTotal=0,basketMisses=0;
+  let stageStartTotal=0,basketMisses=0,lastInput=0;
   let ride=null;
   const BALLOON_ARRIVAL_X=228, BALLOON_SKY=650, BALLOON_ENTRY_X=340;
   const flightLabel=$('#flightLabel');
@@ -4701,6 +4782,7 @@ function mountSwiftpalPlatform(root,config,notify){
     main.dataset.theme=theme();
     stageStartTotal=total;
     basketMisses=0;
+    lastInput=time;
     stopFeedback();
     const reminder=$('#categoryReminder');
     reminder.querySelector('span').textContent=({'व्यक्ति':'👤','जानवर':'🐾','चीज़':'🎒','जगह':'📍'})[st.cat]||'';
@@ -4769,7 +4851,7 @@ function mountSwiftpalPlatform(root,config,notify){
     showGestureCue(n===1?'drag':n===2?'swipe':null);
   }
   /* ---------------------------------------------------------------- controls */
-  function jump(){ if(!locked&&tutorial!==0) buffer=8; }
+  function jump(){ if(!locked&&tutorial!==0){ buffer=8; lastInput=time; } }
   function clearGesture(){
     const id=drag?.id;
     drag=null;
@@ -4778,6 +4860,7 @@ function mountSwiftpalPlatform(root,config,notify){
   }
   function updateGesture(event){
     if(drag?.id!==event.pointerId) return;
+    lastInput=time;
     const {clientX,clientY}=event, scale=drag.scale;
     const limit=44*scale, deadzone=9*scale;
     const offset=Math.max(-limit,Math.min(limit,clientX-drag.anchorX));
@@ -4806,6 +4889,7 @@ function mountSwiftpalPlatform(root,config,notify){
     }
   }
   listen(canvas,'pointerdown',event=>{
+    lastInput=time;
     if(drag||!event.isPrimary||event.button!==0||locked||!tutorial) return;
     const {clientX,clientY,pointerId}=event;
     const scale=Math.max(.65,Math.min(1,canvas.getBoundingClientRect().width/950));
@@ -4974,7 +5058,7 @@ function mountSwiftpalPlatform(root,config,notify){
     const right=keys.ArrowRight||keys.d, left=keys.ArrowLeft||keys.a;
     const touch=drag?.move??((buffer>0||jumpActive)?swipeCarry:0);
     const dx=right||left?Number(!!right)-Number(!!left):touch;
-    if(dx) face=Math.sign(dx);
+    if(dx){ face=Math.sign(dx); lastInput=time; }
     speed+=(dx*6.5-speed)*Math.min(1,.25*dt); if(Math.abs(speed)<.08) speed=0;
     const standing=y===surfaceBelow(x,y);
     grace=standing?6:Math.max(0,grace-dt);
@@ -5396,6 +5480,19 @@ function mountSwiftpalPlatform(root,config,notify){
     }
     context.restore();
   }
+  function drawStartingFlag(label){
+    const cx=182,width=150,height=146,top=ground-height;
+    const sign=art.category_sign;
+    if(sign.complete&&sign.naturalWidth) g.drawImage(sign,cx-width/2,top,width,height);
+    else{
+      RS(cx-5,top+39,10,height-39,3,'#A2643F','#773E2B',2);
+      RS(cx-width/2,top,width,47,10,'#FFE3AA','#773E2B',2);
+    }
+    g.save();
+    g.textBaseline='middle';
+    T(label,cx,top+26,26,'#4A2C26');
+    g.restore();
+  }
   function drawObstacle(x,y,w,h,image,fallback){
     if(image.complete&&image.naturalWidth) g.drawImage(image,x,y,w,h);
     else RS(x,y,w,h,8,fallback,INK,2);
@@ -5700,6 +5797,8 @@ function mountSwiftpalPlatform(root,config,notify){
     for(const pit of ps) drawRavine(pit);
     for(const p of ps){ grassPath(a,p.x); a=p.x+p.w; }
     grassPath(a,finishX+900);
+    drawStartingFlag(CFG.stages[stage].cat);
+    $('#categoryReminder').classList.toggle('idle',!locked&&time-lastInput>=4200);
     for(const log of logs) drawObstacle(log.x,ground-52,log.w,52,art.crate,'#B38755');
     for(const platform of plats)
       drawObstacle(platform.x,ground-platform.h,platform.w,platform.h,art.ledge,'#9D8893');
@@ -6116,7 +6215,12 @@ function mountSwiftpalPlatform(root,config,notify){
       "sfx_wrong": "assets/Audio/sfx_wrong.ogg",
       "sfx_tap": "assets/Audio/sfx_tap.ogg",
       "sfx_pop": "assets/Audio/sfx_pop.ogg",
-      "sfx_bg_music": "assets/Audio/sfx_bg_music.ogg"
+      "sfx_bg_music": "assets/Audio/sfx_bg_music.ogg",
+      "vo_g3_summary": "assets/Audio/vo_g3_summary.wav",
+      "vo_sentence_instruction": "assets/Audio/vo_sentence_instruction.wav",
+      "vo_g7_demo_intro": "assets/Audio/vo_g7_demo_intro.wav",
+      "vo_g7_demo_question": "assets/Audio/vo_g7_demo_question.wav",
+      "vo_g7_demo_recap": "assets/Audio/vo_g7_demo_recap.wav"
     },
     "audio_text": {
       "vo_t1_w1": "यह है मीना।",
@@ -6136,7 +6240,7 @@ function mountSwiftpalPlatform(root,config,notify){
       "vo_t2_d3": "किताब, एक चीज़ का नाम है।",
       "vo_t2_prompt": "आइए, इस वाक्य में नाम वाले शब्द ढूँढें।",
       "vo_t2_line": "मीना स्कूल में किताब पढ़ती है।",
-      "vo_t2_summary": "इस वाक्य में तीन नाम वाले शब्द हैं: मीना, स्कूल और किताब।",
+      "vo_t2_summary": "इस वाक्य में तीन नाम वाले शब्द हैं—मीना, स्कूल और किताब।",
       "vo_name_bandar": "बंदर",
       "vo_name_baag": "बाग़",
       "vo_name_kela": "केला",
@@ -6296,7 +6400,12 @@ function mountSwiftpalPlatform(root,config,notify){
       "vo_try_again": "एक बार फिर सुनिए।",
       "vo_pt_tutorial": "चलिए, शुरू करें!",
       "vo_pt_guided": "चलिए, साथ में करें!",
-      "vo_pt_practice": "अब आपकी बारी! खेल में सही नाम वाले कार्ड इकट्ठे कीजिए।"
+      "vo_pt_practice": "अब आपकी बारी! खेल में सही नाम वाले कार्ड इकट्ठे कीजिए।",
+      "vo_g3_summary": "इस वाक्य में तीन नाम वाले शब्द हैं—राजू, खेत और गाय।",
+      "vo_sentence_instruction": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "vo_g7_demo_intro": "आइए जानते हैं कि सही शब्द चुनकर वाक्य पूरा कैसे करना है।",
+      "vo_g7_demo_question": "देखिए, रात में क्या दिखाई देता है?",
+      "vo_g7_demo_recap": "रात में चाँद दिखाई देता है।"
     },
     "image": {
       "obj_billi": "assets/Images/obj_billi.webp",
@@ -6333,7 +6442,9 @@ function mountSwiftpalPlatform(root,config,notify){
       "scn_raju_khet": "assets/Images/scn_raju_khet.webp",
       "scn_rasoi": "assets/Images/scn_rasoi.webp",
       "scn_seema_billi": "assets/Images/scn_seema_billi.webp",
-      "scn_suraj": "assets/Images/scn_suraj.webp"
+      "scn_suraj": "assets/Images/scn_suraj.webp",
+      "obj_chidiya": "assets/Images/obj_chidiya.png",
+      "obj_gubbara": "assets/Images/obj_gubbara.png"
     },
     "audio_ext": "ogg",
     "img_ext": "webp",
@@ -6521,7 +6632,12 @@ function mountSwiftpalPlatform(root,config,notify){
       "vo_why_peeti": 3.051,
       "vo_why_rahti": 3.251,
       "vo_why_roz": 3.091,
-      "vo_why_vah": 3.851
+      "vo_why_vah": 3.851,
+      "vo_g3_summary": 4.583,
+      "vo_sentence_instruction": 3.63,
+      "vo_g7_demo_intro": 4.542,
+      "vo_g7_demo_question": 2.93,
+      "vo_g7_demo_recap": 2.429
     }
   },
   "slides": [
@@ -6617,7 +6733,7 @@ function mountSwiftpalPlatform(root,config,notify){
         "demo": [
           {
             "i": 0,
-            "audio": "vo_t2_d1"
+            "audio": "vo_t1_c1"
           },
           {
             "i": 1,
@@ -6792,6 +6908,7 @@ function mountSwiftpalPlatform(root,config,notify){
         "hint1": "vo_g3_hint1",
         "hint2": "vo_g3_hint2",
         "correct": "vo_g3_correct",
+        "summary": "vo_g3_summary",
         "line": "vo_g3_line"
       },
       "data": {
@@ -6831,7 +6948,7 @@ function mountSwiftpalPlatform(root,config,notify){
           }
         ],
         "hint3_hand": true,
-        "no_heading": false,
+        "no_heading": true,
         "scene_img": "scn_raju_khet",
         "scene_emoji": "🐄"
       }
@@ -7101,9 +7218,9 @@ function mountSwiftpalPlatform(root,config,notify){
       "phase": "guided",
       "eis": "symbolic",
       "type": "SENTENCE_COMPLETE",
-      "prompt_hi": "सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "prompt_hi": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
       "audio": {
-        "prompt": "vo_g7_prompt",
+        "prompt": "vo_sentence_instruction",
         "hint1": "vo_g7_hint1",
         "hint2": "vo_g7_hint2",
         "hint3": "vo_g7_hint3",
@@ -7119,7 +7236,31 @@ function mountSwiftpalPlatform(root,config,notify){
         "hint3_hand": false,
         "scene_img": "scn_suraj",
         "scene_emoji": "☀️",
-        "demo": {"pre": "रात में ", "post": " दिखाई देता है।", "answer": "चाँद", "img": "obj_chand"},
+        "demo": {
+          "pre": "रात में ",
+          "post": " दिखाई देता है।",
+          "answer": "चाँद",
+          "img": "obj_chand",
+          "intro": "vo_g7_demo_intro",
+          "question": "vo_g7_demo_question",
+          "recap": "vo_g7_demo_recap",
+          "cues": [
+            0.727,
+            1.101
+          ],
+          "replacements": {
+            "तारा": {
+              "word": "चिड़िया",
+              "img": "obj_chidiya",
+              "emoji": "🐦"
+            },
+            "सूरज": {
+              "word": "गुब्बारा",
+              "img": "obj_gubbara",
+              "emoji": "🎈"
+            }
+          }
+        },
         "options": [
           {
             "word": "तारा",
@@ -7150,9 +7291,9 @@ function mountSwiftpalPlatform(root,config,notify){
       "phase": "guided",
       "eis": "symbolic",
       "type": "SENTENCE_COMPLETE",
-      "prompt_hi": "सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "prompt_hi": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
       "audio": {
-        "prompt": "vo_g8_prompt",
+        "prompt": "vo_sentence_instruction",
         "hint1": "vo_g8_hint1",
         "hint2": "vo_g8_hint2",
         "hint3": "vo_g8_hint3",
@@ -8846,7 +8987,8 @@ function btCraneMeet(host, slide){
    them with base64 data URIs. We resolve to assets/Audio/{id}.mp3 with fallback. */
 function audioFor(slide, key){
   if(!slide.audio || !slide.audio[key]) return null;
-  return "assets/Audio/" + slide.audio[key] + "." + AUDIO_EXT;
+  const id = slide.audio[key];
+  return CARD.assets?.audio?.[id] || "assets/Audio/" + id + "." + AUDIO_EXT;
 }
 /* audioText(slide,key): the exact Hindi line the VO for this slot speaks, so a
    popup can SHOW what it SAYS (shown == spoken). Looks up the build-injected
@@ -9932,7 +10074,8 @@ function sortSeqReveal(tray, slide){
 function imgOrEmoji(imgKey, emoji, imgClass, emojiClass){
   if(imgKey){
     const fb = String(emoji||"❓").replace(/'/g,"");
-    return `<img class="${imgClass}" src="assets/Images/${imgKey}.${IMG_EXT}" alt="" `+
+    const src = CARD.assets?.image?.[imgKey] || `assets/Images/${imgKey}.${IMG_EXT}`;
+    return `<img class="${imgClass}" src="${src}" alt="" `+
       `onerror="var s=document.createElement('span');s.className='${emojiClass}';s.textContent='${fb}';this.replaceWith(s);">`;
   }
   return `<span class="${emojiClass}">${emoji||"❓"}</span>`;
@@ -10326,45 +10469,67 @@ function refreshMatraWords(root){
 /* ---------- 11. DRAG-DROP PRIMITIVE ---------- */
 function makeDraggable(tileEl, onDrop, opts){
   let startX=0, startY=0, dx=0, dy=0, dragging=false;
+  const usePointer = Boolean(opts?.pointer && window.PointerEvent);
+  let pointerId, moved = false;
   let scale = 1;
+  const ownPointer = e=> !usePointer || e.pointerId === pointerId;
   const refScale = ()=> scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale")) || 1;
   function onDown(e){
+    if(dragging || (opts?.canPick && !opts.canPick(e))) return;
     if(tileEl.classList.contains("snapped") || tileEl.classList.contains("matched")) return;
     if(state.revealing) return;   // [24a N8] tray still revealing one-by-one → no grabs yet (parity with the tap path's lock)
     refScale();
     dragging = true;
     // bind move/up on the document ONLY while dragging (removed in onUp) — otherwise every tile leaves
     // stale document listeners that pile up across the 11 drag slides.
-    document.addEventListener("mousemove", onMove);
-    document.addEventListener("touchmove", onMove, {passive:false});
-    document.addEventListener("mouseup", onUp);
-    document.addEventListener("touchend", onUp);
-    document.addEventListener("touchcancel", onCancel);     // [24a bug-hunt F3] a cancelled touch (call, gesture-nav) must abort, not orphan listeners + leave the tile stuck mid-drag
+    if(usePointer){
+      pointerId = e.pointerId;
+      // Document-level listeners also work if the browser refuses capture.
+      try{ tileEl.setPointerCapture(pointerId); } catch(e){}
+      document.addEventListener("pointermove", onMove);
+      document.addEventListener("pointerup", onUp);
+      window.addEventListener("blur", onCancel);
+    } else {
+      document.addEventListener("mousemove", onMove);
+      document.addEventListener("touchmove", onMove, {passive:false});
+      document.addEventListener("mouseup", onUp);
+      document.addEventListener("touchend", onUp);
+      document.addEventListener("touchcancel", onCancel);
+    }     // [24a bug-hunt F3] a cancelled touch (call, gesture-nav) must abort, not orphan listeners + leave the tile stuck mid-drag
     document.addEventListener("pointercancel", onCancel);
     const p = e.touches ? e.touches[0] : e;
     startX = p.clientX; startY = p.clientY;
-    dx = 0; dy = 0;
+    dx = 0; dy = 0; moved = false;
     tileEl.classList.add("dragging");
     if(opts && opts.onPick) opts.onPick();   // e.g. show a nudge at the slot this tile belongs in
     e.preventDefault();
   }
   function onMove(e){
-    if(!dragging) return;
+    if(!dragging || !ownPointer(e)) return;
     const p = e.touches ? e.touches[0] : e;
     dx = (p.clientX - startX) / scale; dy = (p.clientY - startY) / scale;
+    moved ||= Math.hypot(dx,dy) >= 6;
     tileEl.style.transform = `translate(${dx}px,${dy}px) scale(1.08)`;
     // highlight zone under — hide the tile from hit-testing so the dragged tile
     // (z-index 50, now covering the zone) doesn't mask the zone beneath it.
     const cx = p.clientX, cy = p.clientY;
     document.querySelectorAll(".dd-zone").forEach(z => z.classList.remove("hover"));
-    tileEl.style.pointerEvents = "none";
-    const under = document.elementFromPoint(cx, cy);
-    tileEl.style.pointerEvents = "";
-    const zone = under?.closest?.(".dd-zone");
+    const zone = zoneAt(cx,cy);
     if(zone && !zone.classList.contains("filled")) zone.classList.add("hover");
     e.preventDefault();
   }
+  function zoneAt(x,y){
+    if(opts?.hitTest) return opts.hitTest(x,y,tileEl.getBoundingClientRect());
+    tileEl.style.pointerEvents = "none";
+    const under = document.elementFromPoint(x,y);
+    tileEl.style.pointerEvents = "";
+    return under?.closest?.(".dd-zone");
+  }
   function _unbind(){
+    document.removeEventListener("pointermove", onMove);
+    document.removeEventListener("pointerup", onUp);
+    window.removeEventListener("blur", onCancel);
+    if(usePointer && tileEl.hasPointerCapture(pointerId)) tileEl.releasePointerCapture(pointerId);
     document.removeEventListener("mousemove", onMove);
     document.removeEventListener("touchmove", onMove);
     document.removeEventListener("mouseup", onUp);
@@ -10372,23 +10537,19 @@ function makeDraggable(tileEl, onDrop, opts){
     document.removeEventListener("touchcancel", onCancel);
     document.removeEventListener("pointercancel", onCancel);
   }
-  function onCancel(){   // [24a bug-hunt F3] abort an interrupted drag: unbind + spring the tile back, never drop
-    if(!dragging) return;
+  function onCancel(e){
+    if(!dragging || (e.pointerId != null && !ownPointer(e))) return;
     dragging = false; _unbind();
     tileEl.classList.remove("dragging"); tileEl.style.transform = "";
     document.querySelectorAll(".dd-zone,.sort-bin").forEach(z => z.classList.remove("hover"));
   }
   function onUp(e){
-    if(!dragging) return;
+    if(!dragging || !ownPointer(e)) return;
     dragging = false;
     _unbind();
-    tileEl.classList.remove("dragging");
     const p = e.changedTouches ? e.changedTouches[0] : e;
-    // hide the tile from hit-testing so we detect the zone underneath it
-    tileEl.style.pointerEvents = "none";
-    const under = document.elementFromPoint(p.clientX, p.clientY);
-    tileEl.style.pointerEvents = "";
-    const zone = under?.closest?.(".dd-zone");
+    const zone = zoneAt(p.clientX,p.clientY);
+    tileEl.classList.remove("dragging");
     document.querySelectorAll(".dd-zone").forEach(z => z.classList.remove("hover"));
     if(zone && !zone.classList.contains("filled")){
       // snap
@@ -10396,11 +10557,15 @@ function makeDraggable(tileEl, onDrop, opts){
       onDrop(zone, tileEl);
     } else {
       tileEl.style.transform = "";
-      if(Math.abs(dx) < 6 && Math.abs(dy) < 6 && opts && opts.onTap) opts.onTap();   // a tap (not a drag) → speak the word
+      const tap = usePointer ? !moved : Math.abs(dx) < 6 && Math.abs(dy) < 6;
+      if(tap) opts?.onTap?.();
     }
   }
-  tileEl.addEventListener("mousedown", onDown);
-  tileEl.addEventListener("touchstart", onDown, {passive:false});
+  if(usePointer) tileEl.addEventListener("pointerdown", onDown);
+  else{
+    tileEl.addEventListener("mousedown", onDown);
+    tileEl.addEventListener("touchstart", onDown, {passive:false});
+  }
 }
 /* [24a A1] DRAG VO-GATE (Yasir 2026-07-24, fork-proven in the HI01H08 gender file): while a VO is
    sounding, a press that would start a NEW drag is IGNORED, so picking up a tile can't cut the
@@ -15704,7 +15869,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
   function clip(idOrPath){
     if(!idOrPath) return null;
     if(idOrPath.indexOf("/") >= 0 || idOrPath.indexOf(".") >= 0) return idOrPath;  // already a path
-    return "assets/Audio/" + idOrPath + "." + AUDIO_EXT;
+    return CARD.assets?.audio?.[idOrPath] || "assets/Audio/" + idOrPath + "." + AUDIO_EXT;
   }
 
   /* SIGNS DRAWN, NOT TYPESET — S05 review (2026-10-08), on every screen showing ◌ः:
@@ -16424,10 +16589,10 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
     const announced = {};                       // one hint_shown per rung, not per miss
     /* A timer armed on this slide must not fire on the next one. mountSlide has no teardown
        hook to hang this on, so every tick re-checks that we are still the slide on screen. */
-    const myIdx = (state && typeof state.idx === "number") ? state.idx : null;
-    const stale = ()=> state.locked ||
-                       (myIdx !== null && state.idx !== myIdx) ||
-                       (hooks.host && !hooks.host.isConnected);
+    const myIdx = state.idx, started = state.slideStart;
+    const live = ()=> state.idx === myIdx && state.slideStart === started &&
+      (!hooks.host || hooks.host.isConnected);
+    const stale = ()=> state.locked || !live();
 
     const scope = (key)=> (hooks.scope ? hooks.scope(key) : "_");
     const at = (key)=> misses.get(scope(key)) || 0;
@@ -16439,9 +16604,16 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
     function rung(fn){
       lockInput(hooks.host, true);
       let done = false;
-      const release = ()=>{ if(done) return; done = true; lockInput(hooks.host, false); arm(); };
+      const release = ()=>{
+        if(done) return;
+        done = true;
+        clearTimeout(watchdog);
+        if(!live()) return;
+        lockInput(hooks.host, false);
+        arm();
+      };
+      const watchdog = setTimeout(release, 20000);
       try { fn(release); } catch(e){ release(); throw e; }
-      setTimeout(release, 20000);              // a clip that never ends must not freeze the screen
     }
 
     function wrong(key, target){
@@ -17760,43 +17932,59 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
          sentence means anything for a tap. It also keeps the gesture consistent with every
          other card in the lesson. Tapping a card still SPEAKS it, which is how a child who
          cannot yet read `पैन` tells the options apart. */
-      /* Options are live as soon as practice arrives. A child's tap can interrupt the read-in. */
+      /* A picture can be tapped or dragged into the sentence as soon as practice opens. */
       if(d.tap_fill){
         wrap.classList.add("sc-tapfill");
-        let armed = false, readingPractice = false;
-        const canRead = ()=> readingPractice && wrap.isConnected;
-        const whileReading = (next)=> ()=>{ if(canRead()) next(); };
-        const cancelRead = ()=>{
-          readingPractice = false;
-          optRow.querySelectorAll(".is-reading").forEach(el => el.classList.remove("is-reading"));
-          if(isPlaying) stopAudio();
-        };
-        state.replayAudio = ()=>{
-          cancelRead();
-          say(A(slide, "prompt"));
+        let armed = false;
+        state.replayAudio = ()=> say(A(slide, "prompt"));
+        const canAnswer = ()=> armed && wrap.isConnected && !state.locked &&
+          !state.revealing && !host.classList.contains("hint-locked");
+        const dropOnSentence = (x,y,tile)=>{
+          if(!canAnswer()) return null;
+          const r = card.getBoundingClientRect();
+          if(x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return blank;
+          const b = blank.getBoundingClientRect();
+          const centerX = (b.left + b.right) / 2, centerY = (b.top + b.bottom) / 2;
+          return centerX >= tile.left && centerX <= tile.right &&
+            centerY >= tile.top && centerY <= tile.bottom ? blank : null;
         };
         [...optRow.children].forEach(el => {
           el.classList.add("sc-tap");
+          el.querySelectorAll("img").forEach(img=>{ img.draggable = false; });
           el.dataset.nudgeEdge = "1";
-          el.onclick = ()=>{
-            if(!armed || state.locked || state.revealing || host.classList.contains("hint-locked")) return;
+          el.tabIndex = 0;
+          el.setAttribute("role", "button");
+          const choose = ()=>{
+            if(!canAnswer()) return;
             if(hints.revealed() && el !== rightOpt()){
               el.classList.remove("sc-shake"); void el.offsetWidth; el.classList.add("sc-shake"); return; }
-            cancelRead();
+            if(isPlaying) stopAudio();
             hints.touch();
             if(typeof sfxTap === "function") sfxTap();
             if(el.dataset.word === d.answer){ settle(el); return; }
             hints.wrong("_", el);
           };
+          makeDraggable(el, zone=>{ if(zone === blank) choose(); }, {
+            pointer: true,
+            hitTest: dropOnSentence,
+            canPick: e=> canAnswer() && e.isPrimary !== false &&
+              (e.pointerType === "touch" || e.button === undefined || e.button === 0),
+            onPick: ()=>{ if(isPlaying) stopAudio(); },
+            onTap: choose
+          });
+          // The pointer gesture handles taps as well as drops. A semantic click still works.
+          el.onclick = e=>{ if(e.detail === 0) choose(); };
+          el.onkeydown = e=>{
+            if(e.key === "Enter" || e.key === " "){
+              e.preventDefault();
+              if(!e.repeat) choose();
+            }
+          };
         });
-        const readOpts = ()=> liveSeq([...optRow.children].map(el => ({ clip: clip(el.dataset.audio), el: el })),
-          (it)=> it.el.classList.add("is-reading"), ()=>{ readingPractice = false; }, canRead);
         const readPractice = ()=>{
-          armed = readingPractice = true;
+          armed = true;
           hints.arm();
-          say(A(slide, "prompt"), whileReading(()=> say(A(slide, "line_pre"),
-            whileReading(()=> setTimeout(whileReading(()=> say(A(slide, "line_post"),
-              whileReading(readOpts))), 650)))));
+          say(A(slide, "prompt"));
         };
         if(d.demo){
           const demo = wrap.cloneNode(true);
@@ -17805,6 +17993,13 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
           const box = demo.querySelector(".sc-blank");
           demo.inert = true;
           demo.classList.add("sc-demo");
+          demo.querySelectorAll(".sc-opt").forEach(option=>{
+            const replacement = d.demo.replacements?.[option.dataset.word];
+            if(!replacement) return;
+            option.dataset.word = replacement.word;
+            option.innerHTML = imgOrEmoji(replacement.img, replacement.emoji, "sc-optpic", "sc-optemoji") +
+              '<span class="sc-optlbl">' + replacement.word + "</span>";
+          });
           demo.querySelector(".sc-pre").textContent = d.demo.pre;
           demo.querySelector(".sc-post").textContent = d.demo.post;
           demo.querySelector(".sc-scene").innerHTML = imgOrEmoji(d.demo.img, null, "sc-img", "sc-emoji");
@@ -17827,7 +18022,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
           const hand = document.createElement("span");
           hand.className = "sc-demo-ghost";
           hand.setAttribute("aria-hidden","true");
-          setTimeout(()=>{
+          sayAll([clip(d.demo.intro), clip(d.demo.question)], ()=>{
             if(!demo.isConnected) return;
             target.classList.add("is-nudge");
             target.append(hand);
@@ -17836,15 +18031,18 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
               hand.remove();
               target.classList.remove("is-nudge");
               target.classList.add("is-correct");
-              box.classList.add("filled");
-              const word = document.createElement("span");
-              word.className = "sc-fill";
-              word.textContent = d.demo.answer;
-              box.append(word);
               if(typeof sfxTap === "function") sfxTap();
-              sayHighlighted(clip(target.dataset.audio), [word], [0], ()=> setTimeout(practice,720));
-            },950);
-          },900);
+              flyCopy(demo, target.querySelector(".sc-optlbl"), box, d.demo.answer, ()=>{
+                if(!demo.isConnected) return;
+                box.classList.add("filled");
+                const word = document.createElement("span");
+                word.className = "sc-fill";
+                word.textContent = d.demo.answer;
+                box.append(word);
+                sayHighlighted(clip(d.demo.recap), [word], d.demo.cues, ()=> setTimeout(practice,720));
+              });
+            },1050);
+          });
         } else readPractice();
         return;
       }
@@ -18204,7 +18402,9 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
                  4.56, 4.73, 5.25, 5.41, 5.76, 6.00]
   };
   const WORD_HUNT_SUMMARY_CUES = {
-    vo_t3_summary: [2.70, 3.22, 3.48, 3.94, 4.17, 4.76]
+    vo_t2_summary: [2.69, 3.15, 3.49, 4.01, 4.27, 4.85],
+    vo_t3_summary: [2.70, 3.22, 3.48, 3.94, 4.17, 4.76],
+    vo_g3_summary: [2.715, 3.178, 3.298, 3.725, 4.022, 4.418]
   };
   SlideModules.WORD_HUNT = {
     mount(host, slide){
@@ -18212,7 +18412,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
       const d = slide.data, a = slide.audio || {};
       const lines = d.tokens.filter(t => t.br).length + 1;
       const wrap = document.createElement("div");
-      const side = d.auto || lines > 1 || !d.no_heading;
+      const side = d.auto || lines > 1 || !d.no_heading || slide.id === "G3";
       wrap.className = "wh-stage" + (lines > 1 ? " wh-multi" : " wh-single") + (side ? " wh-side" : "");
       wrap.classList.toggle("wh-large", slide.id !== "G6");
       wrap.classList.toggle("wh-narrated", Boolean(d.auto || d.steps));
@@ -18304,6 +18504,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
           c.classList.add(d.tokens[s.i].t ? "wh-hit" : "wh-not", d.tokens[s.i].t ? "wh-seq-hidden-hit" : "wh-seq-hidden-not"); });
         targets.forEach((ti, k) => {
           const rc = ropeCard({ word: d.tokens[ti].w.replace(/[।,?!]/g, ""), cls: "wh-rcard rp-seq-hidden-card" });
+          collectedCards[ti] = rc;
           hang(rope.slots[k], rc, false);
           rope.slots[k].el.classList.add("rp-seq-hidden-slot");
         });
@@ -18319,7 +18520,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
         const step = ()=>{
           if(!live()) return;
           wrap.querySelectorAll(".wh-w.is-reading").forEach(x => x.classList.remove("is-reading"));
-          if(k >= steps.length){ say(A(slide, "summary"), ()=> setTimeout(()=>{ if(live()) finish(); }, 300)); return; }
+          if(k >= steps.length){ readSummary(()=> setTimeout(()=>{ if(live()) finish(); }, 300)); return; }
           const s = steps[k++], c = chips[s.i];
           if(c){
             c.classList.add("is-reading");
@@ -18345,19 +18546,16 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
         return;
       }
 
-      /* The guided prompt names the word. The hand appears only after feedback on a missed tap. */
+      /* Point at each word as its guided tap instruction is spoken. */
       if(d.steps){
-        state.replayAudio = ()=>{ if(cur) say(clip(cur.ask)); };
+        state.replayAudio = ()=>{ if(cur) ask(); };
         let k = -1, cur = null, busy = true;
         const showHand = ()=>{ if(cur && live() && chips[cur.i]) { if(typeof pointNudgeAt === "function") pointNudgeAt(chips[cur.i], true); } };
         const hideHand = ()=>{ if(typeof stopNudge === "function") stopNudge(); };
-        const ask = (withHint = false)=>{
+        const ask = ()=>{
           busy = true;
-          say(clip(cur.ask), ()=>{
-            if(!live()) return;
-            busy = false;
-            if(withHint) showHand();
-          });
+          showHand();
+          say(clip(cur.ask), ()=>{ if(live()) busy = false; });
         };
         const nextStep = ()=>{
           if(!live()) return;
@@ -18403,13 +18601,14 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
               sayCardWord(clip(cur.explain), c, ()=>{ c.classList.remove("is-reading"); setTimeout(nextStep, 300); });
             } else if(d.tokens[i].t){
               busy = true; hideHand();
-              say(clip(cur.early), ()=>{ if(!live()) return; busy = false; showHand(); });
+              showHand();
+              say(clip(cur.early), ()=>{ if(live()) busy = false; });
             } else {
               busy = true;
               shakeEl(c, "wh-shake");
               if(typeof sfxWrongSoft === "function") sfxWrongSoft();
               SwiftPAL.emit("answer_wrong", { slide_id: slide.id, phase: slide.phase, item: d.tokens[i].w, guided: true });
-              setTimeout(()=>{ if(live()) ask(true); }, 450);
+              setTimeout(()=>{ if(live()) ask(); }, 450);
             }
           };
         });
@@ -18471,7 +18670,8 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
               const unlock = ()=>{ if(!live()) return; lockInput(host, false); setNavActive(true);
                 $("navBtn").onclick = ()=> completeSlide(hints.total() === 0); };
               /* the found word is spoken, then the praise — silent if Hint 3 named this last word */
-              sayCardWord(clip(d.tokens[i].audio), c, ()=>{ if(wasReveal) setTimeout(unlock, 700);
+              sayCardWord(clip(d.tokens[i].audio), c, ()=>{ if(a.summary) readSummary(unlock);
+                else if(wasReveal) setTimeout(unlock, 700);
                 else say(A(slide, "correct"), unlock); });
             } else {
               sayCardWord(clip(d.tokens[i].audio), c, ()=>{ if(live()) lockInput(host, false); });
@@ -18928,7 +19128,9 @@ function clearHost(){
      the gray gate mid-flight — breaking the transition built two bumps ago to fix a different report. */
   const _es = $("endScreen");
   if(_es) _es.classList.remove("show", "hint-glow");
-  $("slideHost").innerHTML = "";
+  const host = $("slideHost");
+  host.classList.remove("hint-locked");
+  host.innerHTML = "";
   $("hintBtn").classList.remove("show");
   $("hintBtn").disabled = false;
   setNavActive(false);

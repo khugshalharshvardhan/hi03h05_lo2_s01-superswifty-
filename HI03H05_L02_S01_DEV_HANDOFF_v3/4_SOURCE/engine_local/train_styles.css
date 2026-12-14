@@ -853,12 +853,14 @@ body.guided-page .stage{ background:#E2F4DE url("assets/UI/mint_watercolor.jpg")
 .wh-large .wh-w{ padding-inline:2px; }
 .wh-large .wh-w > .ink-box{ padding-inline:5px; }
 .nudge-hand.nh-edge .nh-tapfx{ display:none; }
+.sc-demo{ position:relative; }
 .sc-demo .sc-opt:has(.sc-demo-ghost){ overflow:visible; }
 .sc-demo .sc-demo-ghost{ right:auto; left:50%; bottom:auto; top:calc(100% - 9px); translate:-41% 0; }
 .sc-card .sc-blank, .sc-card .sc-blank.filled{
   display:inline-grid; place-items:center; min-width:146px; min-height:58px;
   height:auto; padding:2px 12px; text-align:center;
 }
+.sc-tapfill .sc-card:has(.sc-blank.hover){ border-color:#2BA79B; }
 .sc-tapfill .sc-card.sc-done{ background:#fff; border-color:#E4ECF7; }
 .sc-tapfill .sc-card .sc-blank.filled{
   padding-inline:0; min-width:0; border:0; background:transparent; box-shadow:none;

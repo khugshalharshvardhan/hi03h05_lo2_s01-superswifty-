@@ -305,7 +305,12 @@
       "sfx_wrong": "assets/Audio/sfx_wrong.ogg",
       "sfx_tap": "assets/Audio/sfx_tap.ogg",
       "sfx_pop": "assets/Audio/sfx_pop.ogg",
-      "sfx_bg_music": "assets/Audio/sfx_bg_music.ogg"
+      "sfx_bg_music": "assets/Audio/sfx_bg_music.ogg",
+      "vo_g3_summary": "assets/Audio/vo_g3_summary.wav",
+      "vo_sentence_instruction": "assets/Audio/vo_sentence_instruction.wav",
+      "vo_g7_demo_intro": "assets/Audio/vo_g7_demo_intro.wav",
+      "vo_g7_demo_question": "assets/Audio/vo_g7_demo_question.wav",
+      "vo_g7_demo_recap": "assets/Audio/vo_g7_demo_recap.wav"
     },
     "audio_text": {
       "vo_t1_w1": "यह है मीना।",
@@ -325,7 +330,7 @@
       "vo_t2_d3": "किताब, एक चीज़ का नाम है।",
       "vo_t2_prompt": "आइए, इस वाक्य में नाम वाले शब्द ढूँढें।",
       "vo_t2_line": "मीना स्कूल में किताब पढ़ती है।",
-      "vo_t2_summary": "इस वाक्य में तीन नाम वाले शब्द हैं: मीना, स्कूल और किताब।",
+      "vo_t2_summary": "इस वाक्य में तीन नाम वाले शब्द हैं—मीना, स्कूल और किताब।",
       "vo_name_bandar": "बंदर",
       "vo_name_baag": "बाग़",
       "vo_name_kela": "केला",
@@ -485,7 +490,12 @@
       "vo_try_again": "एक बार फिर सुनिए।",
       "vo_pt_tutorial": "चलिए, शुरू करें!",
       "vo_pt_guided": "चलिए, साथ में करें!",
-      "vo_pt_practice": "अब आपकी बारी! खेल में सही नाम वाले कार्ड इकट्ठे कीजिए।"
+      "vo_pt_practice": "अब आपकी बारी! खेल में सही नाम वाले कार्ड इकट्ठे कीजिए।",
+      "vo_g3_summary": "इस वाक्य में तीन नाम वाले शब्द हैं—राजू, खेत और गाय।",
+      "vo_sentence_instruction": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "vo_g7_demo_intro": "आइए जानते हैं कि सही शब्द चुनकर वाक्य पूरा कैसे करना है।",
+      "vo_g7_demo_question": "देखिए, रात में क्या दिखाई देता है?",
+      "vo_g7_demo_recap": "रात में चाँद दिखाई देता है।"
     },
     "image": {
       "obj_billi": "assets/Images/obj_billi.webp",
@@ -522,7 +532,9 @@
       "scn_raju_khet": "assets/Images/scn_raju_khet.webp",
       "scn_rasoi": "assets/Images/scn_rasoi.webp",
       "scn_seema_billi": "assets/Images/scn_seema_billi.webp",
-      "scn_suraj": "assets/Images/scn_suraj.webp"
+      "scn_suraj": "assets/Images/scn_suraj.webp",
+      "obj_chidiya": "assets/Images/obj_chidiya.png",
+      "obj_gubbara": "assets/Images/obj_gubbara.png"
     },
     "audio_ext": "ogg",
     "img_ext": "webp",
@@ -710,7 +722,12 @@
       "vo_why_peeti": 3.051,
       "vo_why_rahti": 3.251,
       "vo_why_roz": 3.091,
-      "vo_why_vah": 3.851
+      "vo_why_vah": 3.851,
+      "vo_g3_summary": 4.583,
+      "vo_sentence_instruction": 3.63,
+      "vo_g7_demo_intro": 4.542,
+      "vo_g7_demo_question": 2.93,
+      "vo_g7_demo_recap": 2.429
     }
   },
   "slides": [
@@ -806,7 +823,7 @@
         "demo": [
           {
             "i": 0,
-            "audio": "vo_t2_d1"
+            "audio": "vo_t1_c1"
           },
           {
             "i": 1,
@@ -981,6 +998,7 @@
         "hint1": "vo_g3_hint1",
         "hint2": "vo_g3_hint2",
         "correct": "vo_g3_correct",
+        "summary": "vo_g3_summary",
         "line": "vo_g3_line"
       },
       "data": {
@@ -1020,7 +1038,7 @@
           }
         ],
         "hint3_hand": true,
-        "no_heading": false,
+        "no_heading": true,
         "scene_img": "scn_raju_khet",
         "scene_emoji": "🐄"
       }
@@ -1290,9 +1308,9 @@
       "phase": "guided",
       "eis": "symbolic",
       "type": "SENTENCE_COMPLETE",
-      "prompt_hi": "सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "prompt_hi": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
       "audio": {
-        "prompt": "vo_g7_prompt",
+        "prompt": "vo_sentence_instruction",
         "hint1": "vo_g7_hint1",
         "hint2": "vo_g7_hint2",
         "hint3": "vo_g7_hint3",
@@ -1308,7 +1326,31 @@
         "hint3_hand": false,
         "scene_img": "scn_suraj",
         "scene_emoji": "☀️",
-        "demo": {"pre": "रात में ", "post": " दिखाई देता है।", "answer": "चाँद", "img": "obj_chand"},
+        "demo": {
+          "pre": "रात में ",
+          "post": " दिखाई देता है।",
+          "answer": "चाँद",
+          "img": "obj_chand",
+          "intro": "vo_g7_demo_intro",
+          "question": "vo_g7_demo_question",
+          "recap": "vo_g7_demo_recap",
+          "cues": [
+            0.727,
+            1.101
+          ],
+          "replacements": {
+            "तारा": {
+              "word": "चिड़िया",
+              "img": "obj_chidiya",
+              "emoji": "🐦"
+            },
+            "सूरज": {
+              "word": "गुब्बारा",
+              "img": "obj_gubbara",
+              "emoji": "🎈"
+            }
+          }
+        },
         "options": [
           {
             "word": "तारा",
@@ -1339,9 +1381,9 @@
       "phase": "guided",
       "eis": "symbolic",
       "type": "SENTENCE_COMPLETE",
-      "prompt_hi": "सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "prompt_hi": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
       "audio": {
-        "prompt": "vo_g8_prompt",
+        "prompt": "vo_sentence_instruction",
         "hint1": "vo_g8_hint1",
         "hint2": "vo_g8_hint2",
         "hint3": "vo_g8_hint3",

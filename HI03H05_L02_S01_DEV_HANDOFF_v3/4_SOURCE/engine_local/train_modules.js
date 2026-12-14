@@ -51,7 +51,7 @@
   function clip(idOrPath){
     if(!idOrPath) return null;
     if(idOrPath.indexOf("/") >= 0 || idOrPath.indexOf(".") >= 0) return idOrPath;  // already a path
-    return "assets/Audio/" + idOrPath + "." + AUDIO_EXT;
+    return CARD.assets?.audio?.[idOrPath] || "assets/Audio/" + idOrPath + "." + AUDIO_EXT;
   }
 
   /* SIGNS DRAWN, NOT TYPESET — S05 review (2026-10-08), on every screen showing ◌ः:
@@ -765,10 +765,10 @@
     const announced = {};                       // one hint_shown per rung, not per miss
     /* A timer armed on this slide must not fire on the next one. mountSlide has no teardown
        hook to hang this on, so every tick re-checks that we are still the slide on screen. */
-    const myIdx = (state && typeof state.idx === "number") ? state.idx : null;
-    const stale = ()=> state.locked ||
-                       (myIdx !== null && state.idx !== myIdx) ||
-                       (hooks.host && !hooks.host.isConnected);
+    const myIdx = state.idx, started = state.slideStart;
+    const live = ()=> state.idx === myIdx && state.slideStart === started &&
+      (!hooks.host || hooks.host.isConnected);
+    const stale = ()=> state.locked || !live();
 
     const scope = (key)=> (hooks.scope ? hooks.scope(key) : "_");
     const at = (key)=> misses.get(scope(key)) || 0;
@@ -780,9 +780,16 @@
     function rung(fn){
       lockInput(hooks.host, true);
       let done = false;
-      const release = ()=>{ if(done) return; done = true; lockInput(hooks.host, false); arm(); };
+      const release = ()=>{
+        if(done) return;
+        done = true;
+        clearTimeout(watchdog);
+        if(!live()) return;
+        lockInput(hooks.host, false);
+        arm();
+      };
+      const watchdog = setTimeout(release, 20000);
       try { fn(release); } catch(e){ release(); throw e; }
-      setTimeout(release, 20000);              // a clip that never ends must not freeze the screen
     }
 
     function wrong(key, target){
@@ -2106,43 +2113,59 @@
          sentence means anything for a tap. It also keeps the gesture consistent with every
          other card in the lesson. Tapping a card still SPEAKS it, which is how a child who
          cannot yet read `पैन` tells the options apart. */
-      /* Options are live as soon as practice arrives. A child's tap can interrupt the read-in. */
+      /* A picture can be tapped or dragged into the sentence as soon as practice opens. */
       if(d.tap_fill){
         wrap.classList.add("sc-tapfill");
-        let armed = false, readingPractice = false;
-        const canRead = ()=> readingPractice && wrap.isConnected;
-        const whileReading = (next)=> ()=>{ if(canRead()) next(); };
-        const cancelRead = ()=>{
-          readingPractice = false;
-          optRow.querySelectorAll(".is-reading").forEach(el => el.classList.remove("is-reading"));
-          if(isPlaying) stopAudio();
-        };
-        state.replayAudio = ()=>{
-          cancelRead();
-          say(A(slide, "prompt"));
+        let armed = false;
+        state.replayAudio = ()=> say(A(slide, "prompt"));
+        const canAnswer = ()=> armed && wrap.isConnected && !state.locked &&
+          !state.revealing && !host.classList.contains("hint-locked");
+        const dropOnSentence = (x,y,tile)=>{
+          if(!canAnswer()) return null;
+          const r = card.getBoundingClientRect();
+          if(x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return blank;
+          const b = blank.getBoundingClientRect();
+          const centerX = (b.left + b.right) / 2, centerY = (b.top + b.bottom) / 2;
+          return centerX >= tile.left && centerX <= tile.right &&
+            centerY >= tile.top && centerY <= tile.bottom ? blank : null;
         };
         [...optRow.children].forEach(el => {
           el.classList.add("sc-tap");
+          el.querySelectorAll("img").forEach(img=>{ img.draggable = false; });
           el.dataset.nudgeEdge = "1";
-          el.onclick = ()=>{
-            if(!armed || state.locked || state.revealing || host.classList.contains("hint-locked")) return;
+          el.tabIndex = 0;
+          el.setAttribute("role", "button");
+          const choose = ()=>{
+            if(!canAnswer()) return;
             if(hints.revealed() && el !== rightOpt()){
               el.classList.remove("sc-shake"); void el.offsetWidth; el.classList.add("sc-shake"); return; }
-            cancelRead();
+            if(isPlaying) stopAudio();
             hints.touch();
             if(typeof sfxTap === "function") sfxTap();
             if(el.dataset.word === d.answer){ settle(el); return; }
             hints.wrong("_", el);
           };
+          makeDraggable(el, zone=>{ if(zone === blank) choose(); }, {
+            pointer: true,
+            hitTest: dropOnSentence,
+            canPick: e=> canAnswer() && e.isPrimary !== false &&
+              (e.pointerType === "touch" || e.button === undefined || e.button === 0),
+            onPick: ()=>{ if(isPlaying) stopAudio(); },
+            onTap: choose
+          });
+          // The pointer gesture handles taps as well as drops. A semantic click still works.
+          el.onclick = e=>{ if(e.detail === 0) choose(); };
+          el.onkeydown = e=>{
+            if(e.key === "Enter" || e.key === " "){
+              e.preventDefault();
+              if(!e.repeat) choose();
+            }
+          };
         });
-        const readOpts = ()=> liveSeq([...optRow.children].map(el => ({ clip: clip(el.dataset.audio), el: el })),
-          (it)=> it.el.classList.add("is-reading"), ()=>{ readingPractice = false; }, canRead);
         const readPractice = ()=>{
-          armed = readingPractice = true;
+          armed = true;
           hints.arm();
-          say(A(slide, "prompt"), whileReading(()=> say(A(slide, "line_pre"),
-            whileReading(()=> setTimeout(whileReading(()=> say(A(slide, "line_post"),
-              whileReading(readOpts))), 650)))));
+          say(A(slide, "prompt"));
         };
         if(d.demo){
           const demo = wrap.cloneNode(true);
@@ -2151,6 +2174,13 @@
           const box = demo.querySelector(".sc-blank");
           demo.inert = true;
           demo.classList.add("sc-demo");
+          demo.querySelectorAll(".sc-opt").forEach(option=>{
+            const replacement = d.demo.replacements?.[option.dataset.word];
+            if(!replacement) return;
+            option.dataset.word = replacement.word;
+            option.innerHTML = imgOrEmoji(replacement.img, replacement.emoji, "sc-optpic", "sc-optemoji") +
+              '<span class="sc-optlbl">' + replacement.word + "</span>";
+          });
           demo.querySelector(".sc-pre").textContent = d.demo.pre;
           demo.querySelector(".sc-post").textContent = d.demo.post;
           demo.querySelector(".sc-scene").innerHTML = imgOrEmoji(d.demo.img, null, "sc-img", "sc-emoji");
@@ -2173,7 +2203,7 @@
           const hand = document.createElement("span");
           hand.className = "sc-demo-ghost";
           hand.setAttribute("aria-hidden","true");
-          setTimeout(()=>{
+          sayAll([clip(d.demo.intro), clip(d.demo.question)], ()=>{
             if(!demo.isConnected) return;
             target.classList.add("is-nudge");
             target.append(hand);
@@ -2182,15 +2212,18 @@
               hand.remove();
               target.classList.remove("is-nudge");
               target.classList.add("is-correct");
-              box.classList.add("filled");
-              const word = document.createElement("span");
-              word.className = "sc-fill";
-              word.textContent = d.demo.answer;
-              box.append(word);
               if(typeof sfxTap === "function") sfxTap();
-              sayHighlighted(clip(target.dataset.audio), [word], [0], ()=> setTimeout(practice,720));
-            },950);
-          },900);
+              flyCopy(demo, target.querySelector(".sc-optlbl"), box, d.demo.answer, ()=>{
+                if(!demo.isConnected) return;
+                box.classList.add("filled");
+                const word = document.createElement("span");
+                word.className = "sc-fill";
+                word.textContent = d.demo.answer;
+                box.append(word);
+                sayHighlighted(clip(d.demo.recap), [word], d.demo.cues, ()=> setTimeout(practice,720));
+              });
+            },1050);
+          });
         } else readPractice();
         return;
       }
@@ -2550,7 +2583,9 @@
                  4.56, 4.73, 5.25, 5.41, 5.76, 6.00]
   };
   const WORD_HUNT_SUMMARY_CUES = {
-    vo_t3_summary: [2.70, 3.22, 3.48, 3.94, 4.17, 4.76]
+    vo_t2_summary: [2.69, 3.15, 3.49, 4.01, 4.27, 4.85],
+    vo_t3_summary: [2.70, 3.22, 3.48, 3.94, 4.17, 4.76],
+    vo_g3_summary: [2.715, 3.178, 3.298, 3.725, 4.022, 4.418]
   };
   SlideModules.WORD_HUNT = {
     mount(host, slide){
@@ -2558,7 +2593,7 @@
       const d = slide.data, a = slide.audio || {};
       const lines = d.tokens.filter(t => t.br).length + 1;
       const wrap = document.createElement("div");
-      const side = d.auto || lines > 1 || !d.no_heading;
+      const side = d.auto || lines > 1 || !d.no_heading || slide.id === "G3";
       wrap.className = "wh-stage" + (lines > 1 ? " wh-multi" : " wh-single") + (side ? " wh-side" : "");
       wrap.classList.toggle("wh-large", slide.id !== "G6");
       wrap.classList.toggle("wh-narrated", Boolean(d.auto || d.steps));
@@ -2651,6 +2686,7 @@
           c.classList.add(d.tokens[s.i].t ? "wh-hit" : "wh-not", d.tokens[s.i].t ? "wh-seq-hidden-hit" : "wh-seq-hidden-not"); });
         targets.forEach((ti, k) => {
           const rc = ropeCard({ word: d.tokens[ti].w.replace(/[।,?!]/g, ""), cls: "wh-rcard rp-seq-hidden-card" });
+          collectedCards[ti] = rc;
           hang(rope.slots[k], rc, false);
         });
         rope.setProgress(1); rope.el.classList.add("rp-seq-hidden-line");
@@ -2665,7 +2701,7 @@
         const step = ()=>{
           if(!live()) return;
           wrap.querySelectorAll(".wh-w.is-reading").forEach(x => x.classList.remove("is-reading"));
-          if(k >= steps.length){ say(A(slide, "summary"), ()=> setTimeout(()=>{ if(live()) finish(); }, 300)); return; }
+          if(k >= steps.length){ readSummary(()=> setTimeout(()=>{ if(live()) finish(); }, 300)); return; }
           const s = steps[k++], c = chips[s.i];
           if(c){
             c.classList.add("is-reading");
@@ -2690,19 +2726,16 @@
         return;
       }
 
-      /* The guided prompt names the word. The hand appears only after feedback on a missed tap. */
+      /* Point at each word as its guided tap instruction is spoken. */
       if(d.steps){
-        state.replayAudio = ()=>{ if(cur) say(clip(cur.ask)); };
+        state.replayAudio = ()=>{ if(cur) ask(); };
         let k = -1, cur = null, busy = true;
         const showHand = ()=>{ if(cur && live() && chips[cur.i]) { if(typeof pointNudgeAt === "function") pointNudgeAt(chips[cur.i], true); } };
         const hideHand = ()=>{ if(typeof stopNudge === "function") stopNudge(); };
-        const ask = (withHint = false)=>{
+        const ask = ()=>{
           busy = true;
-          say(clip(cur.ask), ()=>{
-            if(!live()) return;
-            busy = false;
-            if(withHint) showHand();
-          });
+          showHand();
+          say(clip(cur.ask), ()=>{ if(live()) busy = false; });
         };
         const nextStep = ()=>{
           if(!live()) return;
@@ -2748,13 +2781,14 @@
               sayCardWord(clip(cur.explain), c, ()=>{ c.classList.remove("is-reading"); setTimeout(nextStep, 300); });
             } else if(d.tokens[i].t){
               busy = true; hideHand();
-              say(clip(cur.early), ()=>{ if(!live()) return; busy = false; showHand(); });
+              showHand();
+              say(clip(cur.early), ()=>{ if(live()) busy = false; });
             } else {
               busy = true;
               shakeEl(c, "wh-shake");
               if(typeof sfxWrongSoft === "function") sfxWrongSoft();
               SwiftPAL.emit("answer_wrong", { slide_id: slide.id, phase: slide.phase, item: d.tokens[i].w, guided: true });
-              setTimeout(()=>{ if(live()) ask(true); }, 450);
+              setTimeout(()=>{ if(live()) ask(); }, 450);
             }
           };
         });
@@ -2816,7 +2850,8 @@
               const unlock = ()=>{ if(!live()) return; lockInput(host, false); setNavActive(true);
                 $("navBtn").onclick = ()=> completeSlide(hints.total() === 0); };
               /* the found word is spoken, then the praise — silent if Hint 3 named this last word */
-              sayCardWord(clip(d.tokens[i].audio), c, ()=>{ if(wasReveal) setTimeout(unlock, 700);
+              sayCardWord(clip(d.tokens[i].audio), c, ()=>{ if(a.summary) readSummary(unlock);
+                else if(wasReveal) setTimeout(unlock, 700);
                 else say(A(slide, "correct"), unlock); });
             } else {
               sayCardWord(clip(d.tokens[i].audio), c, ()=>{ if(live()) lockInput(host, false); });

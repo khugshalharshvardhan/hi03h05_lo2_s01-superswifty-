@@ -61,16 +61,19 @@ class Lesson:
         self.gate_vo = dict(gate_vo or {})
         self.sibling = sibling_engine_from
         self.audio = {}
+        self.audio_extensions = {}
         self.images = {}                        # key -> emoji fallback
         self.bundle = os.path.join(FLN_ROOT, "G3", code)
         self.engine = os.path.join(self.bundle, "engine_local", "lesson_template.html")
 
     # ------------------------------------------------------------------ primitives
-    def vo(self, vid, text):
+    def vo(self, vid, text, ext=None):
         text = _tts_safe(text)
         if vid in self.audio and self.audio[vid] != text:
             raise ValueError("clip %s registered twice:\n  %s\n  %s" % (vid, self.audio[vid], text))
         self.audio[vid] = text
+        if ext:
+            self.audio_extensions[vid] = ext
         return vid
 
     def img(self, key, emoji):
@@ -168,10 +171,12 @@ class Lesson:
             a["correct"] = self.vo("vo_%s_correct" % sid.lower(), correct)
         return a
 
-    def hunt(self, sid, heading, prompt, tokens, hint1, hint2, correct, scene=None, scene_emoji=None):
+    def hunt(self, sid, heading, prompt, tokens, hint1, hint2, correct, scene=None, scene_emoji=None, summary=None):
         toks, line = self._tokens(sid, tokens)
         a = self._rungs(sid, prompt, hint1, hint2, correct=correct)
         a["line"] = self.vo("vo_%s_line" % sid.lower(), line)
+        if summary:
+            a["summary"] = self.vo("vo_%s_summary" % sid.lower(), summary, ext="wav")
         d = {"tokens": toks, "hint3_hand": self.hand.get(sid, True), "no_heading": True}
         self._scene(d, scene, scene_emoji)
         return {"id": sid, "phase": "guided", "eis": "enactive", "type": "WORD_HUNT",
@@ -208,17 +213,15 @@ class Lesson:
                 "prompt_hi": heading, "audio": self._rungs(sid, prompt, hint1, hint2), "data": d}
 
     def sentence(self, sid, pre, post, answer, scene, scene_emoji, options, hint3, correct, demo=None):
-        """options = [(word, slug, img_key, emoji)]. Tap-to-fill; the sentence is read with a
-        pause at the blank (two clips), then the option names."""
+        """Options stay visible while the common practice instruction is spoken."""
         p = "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।"
         opts = [{"word": w, "img": self.img(k, e), "emoji": e, "audio": self.name_clip(s, w),
                  "sent": self.vo("vo_sent_%s_%s" % (sid.lower(), s), pre + w + post)}
                 for w, s, k, e in options]
         a = self._rungs(sid, p, "फिर से देखिए। " + p, p, hint3, correct)
-        a["line_pre"] = self.vo("vo_%s_pre" % sid.lower(), pre.strip())
-        a["line_post"] = self.vo("vo_%s_post" % sid.lower(), post.strip())
+        a["prompt"] = self.vo("vo_sentence_instruction", p, ext="wav")
         return {"id": sid, "phase": "guided", "eis": "symbolic", "type": "SENTENCE_COMPLETE",
-                "prompt_hi": "सही शब्द चुनकर वाक्य पूरा कीजिए।", "audio": a,
+                "prompt_hi": p, "audio": a,
                 "data": {"sentence_pre": pre, "sentence_post": post, "answer": answer, "tap_fill": True,
                          "hint3_hand": self.hand.get(sid, False),
                          "scene_img": self.img(scene, scene_emoji), "scene_emoji": scene_emoji,
@@ -260,7 +263,8 @@ class Lesson:
         counts = {}
         for s in slides:
             counts[s["phase"]] = counts.get(s["phase"], 0) + 1
-        audio = {v: "assets/Audio/%s.ogg" % v for v in sorted(self.audio)}
+        audio = {v: "assets/Audio/%s.%s" % (v, self.audio_extensions.get(v, "ogg"))
+                 for v in sorted(self.audio)}
         for v in COPY_AUDIO + KIT_GATE_AUDIO:
             audio.setdefault(v, "assets/Audio/%s.ogg" % v)
         cells = [{"word": w, "img": self.img(k, e), "emoji": e} for w, k, e in self.landing_cards]
@@ -458,7 +462,7 @@ class Lesson:
         with open(os.path.join(self.bundle, "_vo_script.json"), "w", encoding="utf-8") as f:
             json.dump(self.audio, f, ensure_ascii=False, indent=2)
         have = sum(1 for v in self.audio
-                   if os.path.exists(os.path.join(self.bundle, "assets", "Audio", v + ".ogg")))
+                   if os.path.exists(os.path.join(self.bundle, card["assets"]["audio"][v])))
         imgs = [k for k in self.images
                 if not os.path.exists(os.path.join(self.bundle, "assets", "Images", k + ".png"))]
         print("  OK  card:   %d slides  %s" % (len(slides), card["phase_distribution"]))

@@ -1093,7 +1093,8 @@ function btCraneMeet(host, slide){
    them with base64 data URIs. We resolve to assets/Audio/{id}.mp3 with fallback. */
 function audioFor(slide, key){
   if(!slide.audio || !slide.audio[key]) return null;
-  return "assets/Audio/" + slide.audio[key] + "." + AUDIO_EXT;
+  const id = slide.audio[key];
+  return CARD.assets?.audio?.[id] || "assets/Audio/" + id + "." + AUDIO_EXT;
 }
 /* audioText(slide,key): the exact Hindi line the VO for this slot speaks, so a
    popup can SHOW what it SAYS (shown == spoken). Looks up the build-injected
@@ -2159,7 +2160,8 @@ function sortSeqReveal(tray, slide){
 function imgOrEmoji(imgKey, emoji, imgClass, emojiClass){
   if(imgKey){
     const fb = String(emoji||"❓").replace(/'/g,"");
-    return `<img class="${imgClass}" src="assets/Images/${imgKey}.${IMG_EXT}" alt="" `+
+    const src = CARD.assets?.image?.[imgKey] || `assets/Images/${imgKey}.${IMG_EXT}`;
+    return `<img class="${imgClass}" src="${src}" alt="" `+
       `onerror="var s=document.createElement('span');s.className='${emojiClass}';s.textContent='${fb}';this.replaceWith(s);">`;
   }
   return `<span class="${emojiClass}">${emoji||"❓"}</span>`;
@@ -2553,45 +2555,67 @@ function refreshMatraWords(root){
 /* ---------- 11. DRAG-DROP PRIMITIVE ---------- */
 function makeDraggable(tileEl, onDrop, opts){
   let startX=0, startY=0, dx=0, dy=0, dragging=false;
+  const usePointer = Boolean(opts?.pointer && window.PointerEvent);
+  let pointerId, moved = false;
   let scale = 1;
+  const ownPointer = e=> !usePointer || e.pointerId === pointerId;
   const refScale = ()=> scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale")) || 1;
   function onDown(e){
+    if(dragging || (opts?.canPick && !opts.canPick(e))) return;
     if(tileEl.classList.contains("snapped") || tileEl.classList.contains("matched")) return;
     if(state.revealing) return;   // [24a N8] tray still revealing one-by-one → no grabs yet (parity with the tap path's lock)
     refScale();
     dragging = true;
     // bind move/up on the document ONLY while dragging (removed in onUp) — otherwise every tile leaves
     // stale document listeners that pile up across the 11 drag slides.
-    document.addEventListener("mousemove", onMove);
-    document.addEventListener("touchmove", onMove, {passive:false});
-    document.addEventListener("mouseup", onUp);
-    document.addEventListener("touchend", onUp);
-    document.addEventListener("touchcancel", onCancel);     // [24a bug-hunt F3] a cancelled touch (call, gesture-nav) must abort, not orphan listeners + leave the tile stuck mid-drag
+    if(usePointer){
+      pointerId = e.pointerId;
+      // Document-level listeners also work if the browser refuses capture.
+      try{ tileEl.setPointerCapture(pointerId); } catch(e){}
+      document.addEventListener("pointermove", onMove);
+      document.addEventListener("pointerup", onUp);
+      window.addEventListener("blur", onCancel);
+    } else {
+      document.addEventListener("mousemove", onMove);
+      document.addEventListener("touchmove", onMove, {passive:false});
+      document.addEventListener("mouseup", onUp);
+      document.addEventListener("touchend", onUp);
+      document.addEventListener("touchcancel", onCancel);
+    }     // [24a bug-hunt F3] a cancelled touch (call, gesture-nav) must abort, not orphan listeners + leave the tile stuck mid-drag
     document.addEventListener("pointercancel", onCancel);
     const p = e.touches ? e.touches[0] : e;
     startX = p.clientX; startY = p.clientY;
-    dx = 0; dy = 0;
+    dx = 0; dy = 0; moved = false;
     tileEl.classList.add("dragging");
     if(opts && opts.onPick) opts.onPick();   // e.g. show a nudge at the slot this tile belongs in
     e.preventDefault();
   }
   function onMove(e){
-    if(!dragging) return;
+    if(!dragging || !ownPointer(e)) return;
     const p = e.touches ? e.touches[0] : e;
     dx = (p.clientX - startX) / scale; dy = (p.clientY - startY) / scale;
+    moved ||= Math.hypot(dx,dy) >= 6;
     tileEl.style.transform = `translate(${dx}px,${dy}px) scale(1.08)`;
     // highlight zone under — hide the tile from hit-testing so the dragged tile
     // (z-index 50, now covering the zone) doesn't mask the zone beneath it.
     const cx = p.clientX, cy = p.clientY;
     document.querySelectorAll(".dd-zone").forEach(z => z.classList.remove("hover"));
-    tileEl.style.pointerEvents = "none";
-    const under = document.elementFromPoint(cx, cy);
-    tileEl.style.pointerEvents = "";
-    const zone = under?.closest?.(".dd-zone");
+    const zone = zoneAt(cx,cy);
     if(zone && !zone.classList.contains("filled")) zone.classList.add("hover");
     e.preventDefault();
   }
+  function zoneAt(x,y){
+    if(opts?.hitTest) return opts.hitTest(x,y,tileEl.getBoundingClientRect());
+    tileEl.style.pointerEvents = "none";
+    const under = document.elementFromPoint(x,y);
+    tileEl.style.pointerEvents = "";
+    return under?.closest?.(".dd-zone");
+  }
   function _unbind(){
+    document.removeEventListener("pointermove", onMove);
+    document.removeEventListener("pointerup", onUp);
+    window.removeEventListener("blur", onCancel);
+    if(usePointer && tileEl.hasPointerCapture(pointerId)) tileEl.releasePointerCapture(pointerId);
     document.removeEventListener("mousemove", onMove);
     document.removeEventListener("touchmove", onMove);
     document.removeEventListener("mouseup", onUp);
@@ -2599,23 +2623,19 @@ function makeDraggable(tileEl, onDrop, opts){
     document.removeEventListener("touchcancel", onCancel);
     document.removeEventListener("pointercancel", onCancel);
   }
-  function onCancel(){   // [24a bug-hunt F3] abort an interrupted drag: unbind + spring the tile back, never drop
-    if(!dragging) return;
+  function onCancel(e){
+    if(!dragging || (e.pointerId != null && !ownPointer(e))) return;
     dragging = false; _unbind();
     tileEl.classList.remove("dragging"); tileEl.style.transform = "";
     document.querySelectorAll(".dd-zone,.sort-bin").forEach(z => z.classList.remove("hover"));
   }
   function onUp(e){
-    if(!dragging) return;
+    if(!dragging || !ownPointer(e)) return;
     dragging = false;
     _unbind();
-    tileEl.classList.remove("dragging");
     const p = e.changedTouches ? e.changedTouches[0] : e;
-    // hide the tile from hit-testing so we detect the zone underneath it
-    tileEl.style.pointerEvents = "none";
-    const under = document.elementFromPoint(p.clientX, p.clientY);
-    tileEl.style.pointerEvents = "";
-    const zone = under?.closest?.(".dd-zone");
+    const zone = zoneAt(p.clientX,p.clientY);
+    tileEl.classList.remove("dragging");
     document.querySelectorAll(".dd-zone").forEach(z => z.classList.remove("hover"));
     if(zone && !zone.classList.contains("filled")){
       // snap
@@ -2623,11 +2643,15 @@ function makeDraggable(tileEl, onDrop, opts){
       onDrop(zone, tileEl);
     } else {
       tileEl.style.transform = "";
-      if(Math.abs(dx) < 6 && Math.abs(dy) < 6 && opts && opts.onTap) opts.onTap();   // a tap (not a drag) → speak the word
+      const tap = usePointer ? !moved : Math.abs(dx) < 6 && Math.abs(dy) < 6;
+      if(tap) opts?.onTap?.();
     }
   }
-  tileEl.addEventListener("mousedown", onDown);
-  tileEl.addEventListener("touchstart", onDown, {passive:false});
+  if(usePointer) tileEl.addEventListener("pointerdown", onDown);
+  else{
+    tileEl.addEventListener("mousedown", onDown);
+    tileEl.addEventListener("touchstart", onDown, {passive:false});
+  }
 }
 /* [24a A1] DRAG VO-GATE (Yasir 2026-07-24, fork-proven in the HI01H08 gender file): while a VO is
    sounding, a press that would start a NEW drag is IGNORED, so picking up a tile can't cut the
@@ -7953,7 +7977,9 @@ function clearHost(){
      the gray gate mid-flight — breaking the transition built two bumps ago to fix a different report. */
   const _es = $("endScreen");
   if(_es) _es.classList.remove("show", "hint-glow");
-  $("slideHost").innerHTML = "";
+  const host = $("slideHost");
+  host.classList.remove("hint-locked");
+  host.innerHTML = "";
   $("hintBtn").classList.remove("show");
   $("hintBtn").disabled = false;
   setNavActive(false);

@@ -304,7 +304,9 @@
                  4.56, 4.73, 5.25, 5.41, 5.76, 6.00]
   };
   const WORD_HUNT_SUMMARY_CUES = {
-    vo_t3_summary: [2.70, 3.22, 3.48, 3.94, 4.17, 4.76]
+    vo_t2_summary: [2.69, 3.15, 3.49, 4.01, 4.27, 4.85],
+    vo_t3_summary: [2.70, 3.22, 3.48, 3.94, 4.17, 4.76],
+    vo_g3_summary: [2.715, 3.178, 3.298, 3.725, 4.022, 4.418]
   };
   SlideModules.WORD_HUNT = {
     mount(host, slide){
@@ -312,7 +314,7 @@
       const d = slide.data, a = slide.audio || {};
       const lines = d.tokens.filter(t => t.br).length + 1;
       const wrap = document.createElement("div");
-      const side = d.auto || lines > 1 || !d.no_heading;
+      const side = d.auto || lines > 1 || !d.no_heading || slide.id === "G3";
       wrap.className = "wh-stage" + (lines > 1 ? " wh-multi" : " wh-single") + (side ? " wh-side" : "");
       wrap.classList.toggle("wh-large", slide.id !== "G6");
       wrap.classList.toggle("wh-narrated", Boolean(d.auto || d.steps));
@@ -405,6 +407,7 @@
           c.classList.add(d.tokens[s.i].t ? "wh-hit" : "wh-not", d.tokens[s.i].t ? "wh-seq-hidden-hit" : "wh-seq-hidden-not"); });
         targets.forEach((ti, k) => {
           const rc = ropeCard({ word: d.tokens[ti].w.replace(/[।,?!]/g, ""), cls: "wh-rcard rp-seq-hidden-card" });
+          collectedCards[ti] = rc;
           hang(rope.slots[k], rc, false);
         });
         rope.setProgress(1); rope.el.classList.add("rp-seq-hidden-line");
@@ -419,7 +422,7 @@
         const step = ()=>{
           if(!live()) return;
           wrap.querySelectorAll(".wh-w.is-reading").forEach(x => x.classList.remove("is-reading"));
-          if(k >= steps.length){ say(A(slide, "summary"), ()=> setTimeout(()=>{ if(live()) finish(); }, 300)); return; }
+          if(k >= steps.length){ readSummary(()=> setTimeout(()=>{ if(live()) finish(); }, 300)); return; }
           const s = steps[k++], c = chips[s.i];
           if(c){
             c.classList.add("is-reading");
@@ -444,19 +447,16 @@
         return;
       }
 
-      /* The guided prompt names the word. The hand appears only after feedback on a missed tap. */
+      /* Point at each word as its guided tap instruction is spoken. */
       if(d.steps){
-        state.replayAudio = ()=>{ if(cur) say(clip(cur.ask)); };
+        state.replayAudio = ()=>{ if(cur) ask(); };
         let k = -1, cur = null, busy = true;
         const showHand = ()=>{ if(cur && live() && chips[cur.i]) { if(typeof pointNudgeAt === "function") pointNudgeAt(chips[cur.i], true); } };
         const hideHand = ()=>{ if(typeof stopNudge === "function") stopNudge(); };
-        const ask = (withHint = false)=>{
+        const ask = ()=>{
           busy = true;
-          say(clip(cur.ask), ()=>{
-            if(!live()) return;
-            busy = false;
-            if(withHint) showHand();
-          });
+          showHand();
+          say(clip(cur.ask), ()=>{ if(live()) busy = false; });
         };
         const nextStep = ()=>{
           if(!live()) return;
@@ -502,13 +502,14 @@
               sayCardWord(clip(cur.explain), c, ()=>{ c.classList.remove("is-reading"); setTimeout(nextStep, 300); });
             } else if(d.tokens[i].t){
               busy = true; hideHand();
-              say(clip(cur.early), ()=>{ if(!live()) return; busy = false; showHand(); });
+              showHand();
+              say(clip(cur.early), ()=>{ if(live()) busy = false; });
             } else {
               busy = true;
               shakeEl(c, "wh-shake");
               if(typeof sfxWrongSoft === "function") sfxWrongSoft();
               SwiftPAL.emit("answer_wrong", { slide_id: slide.id, phase: slide.phase, item: d.tokens[i].w, guided: true });
-              setTimeout(()=>{ if(live()) ask(true); }, 450);
+              setTimeout(()=>{ if(live()) ask(); }, 450);
             }
           };
         });
@@ -570,7 +571,8 @@
               const unlock = ()=>{ if(!live()) return; lockInput(host, false); setNavActive(true);
                 $("navBtn").onclick = ()=> completeSlide(hints.total() === 0); };
               /* the found word is spoken, then the praise — silent if Hint 3 named this last word */
-              sayCardWord(clip(d.tokens[i].audio), c, ()=>{ if(wasReveal) setTimeout(unlock, 700);
+              sayCardWord(clip(d.tokens[i].audio), c, ()=>{ if(a.summary) readSummary(unlock);
+                else if(wasReveal) setTimeout(unlock, 700);
                 else say(A(slide, "correct"), unlock); });
             } else {
               sayCardWord(clip(d.tokens[i].audio), c, ()=>{ if(live()) lockInput(host, false); });

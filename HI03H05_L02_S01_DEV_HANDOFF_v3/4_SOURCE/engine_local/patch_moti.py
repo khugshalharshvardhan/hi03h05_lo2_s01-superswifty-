@@ -156,7 +156,34 @@ rep('''        /* 3rd-attempt win celebrates but says nothing — the lesson-wid
         } else if(hints.revealed()) setTimeout(unlock, 900);
         else say(A(slide, "correct"), unlock);''')
 
+# Hint locks and their fallback timers belong to the slide that acquired them.
+rep('''    const myIdx = (state && typeof state.idx === "number") ? state.idx : null;
+    const stale = ()=> state.locked ||
+                       (myIdx !== null && state.idx !== myIdx) ||
+                       (hooks.host && !hooks.host.isConnected);''', '''    const myIdx = state.idx, started = state.slideStart;
+    const live = ()=> state.idx === myIdx && state.slideStart === started &&
+      (!hooks.host || hooks.host.isConnected);
+    const stale = ()=> state.locked || !live();''')
+rep('''      lockInput(hooks.host, true);
+      let done = false;
+      const release = ()=>{ if(done) return; done = true; lockInput(hooks.host, false); arm(); };
+      try { fn(release); } catch(e){ release(); throw e; }
+      setTimeout(release, 20000);              // a clip that never ends must not freeze the screen''', '''      lockInput(hooks.host, true);
+      let done = false;
+      const release = ()=>{
+        if(done) return;
+        done = true;
+        clearTimeout(watchdog);
+        if(!live()) return;
+        lockInput(hooks.host, false);
+        arm();
+      };
+      const watchdog = setTimeout(release, 20000);
+      try { fn(release); } catch(e){ release(); throw e; }''')
+
 # Keep the same tray lock when a replay highlights a word card.
+rep('    return "assets/Audio/" + idOrPath + "." + AUDIO_EXT;',
+    '    return CARD.assets?.audio?.[idOrPath] || "assets/Audio/" + idOrPath + "." + AUDIO_EXT;')
 rep("  function sayLocked(host, src, cb){", "  function sayLocked(host, src, cb, wordCard){")
 rep("    say(src, release);", "    if(wordCard) sayCardWord(src, wordCard, release);\n    else say(src, release);")
 
@@ -193,7 +220,7 @@ css += r'''
 '''
 
 css += io.open(os.path.join(D, "rope_styles.css"), encoding="utf-8").read()
-css += "\n.sc-opt.sc-tap{ cursor:pointer; }\n"
+css += "\n.sc-opt.sc-tap{ cursor:grab; }\n.sc-opt.sc-tap.dragging{ cursor:grabbing; }\n"
 
 io.open(os.path.join(D, "train_modules.js"), "w", encoding="utf-8").write(js)
 io.open(os.path.join(D, "train_styles.css"), "w", encoding="utf-8").write(css)
