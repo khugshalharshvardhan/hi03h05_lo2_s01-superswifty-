@@ -4677,11 +4677,8 @@ function mountSwiftpalPlatform(root,config,notify){
     locked=true;
     intro.hidden=false;
     preloadVO([CFG.stages[0].instr,...Object.values(CFG.vo||{}),...CFG.stages[0].cards.map(c=>c.vo),CFG.stages[0].wrong]);
-    /* the "how to play" card stays up while round 1's instruction is spoken, then the course opens */
-    const opened=time;
-    let introVoDone=false;
-    vo(CFG.stages[0].instr,()=>{ introVoDone=true; later(beginCourse,Math.max(1200,5200-(time-opened))); });
-    later(()=>{ if(!introVoDone) beginCourse(); },14000);
+    // Let the tablet animation finish before speaking the first gameplay instruction.
+    later(beginCourse,9500);
   }
   function beginCourse(){
     if(intro.hidden) return;
@@ -4876,7 +4873,9 @@ function mountSwiftpalPlatform(root,config,notify){
     tutorial=n;
     showGestureCue(n===1?'drag':n===2?'swipe':null);
     if(stage!==0) return;
-    if(n===1) vo(VO('tut_move'));
+    if(n===1) vo(CFG.stages[0].instr,()=>{
+      if(tutorial===1) vo(VO('tut_move'));
+    });
     else if(n===2) voQueued(VO('tut_jump'));
     else if(n===3) voQueued(VO('tut_guide'),()=>{ if(tutorial===3) vo(VO('tut_guide2')); });
   }
@@ -5005,16 +5004,17 @@ function mountSwiftpalPlatform(root,config,notify){
   function dropWrongTurtle(box){
     const turtle=makeTurtle(box.x,box.x);
     const left=Math.max(turtle.low,box.x-125), right=Math.min(turtle.high,box.x+125);
-    // Put the landing far enough from Swifty to leave room to react.
-    const landing=Math.abs(left-x)>Math.abs(right-x)?left:right;
+    turtles=turtles.filter(t=>t.mode!=='gone');
+    // Pick the landing with more space around Swifty and any turtles already there.
+    const clearance=at=>turtles.reduce((gap,t)=>Math.min(gap,Math.abs(at-t.x)),Math.abs(at-x));
+    const landing=clearance(left)>clearance(right)?left:right;
     turtle.x=landing;
     turtle.start=Math.max(turtle.low,landing-32);
     turtle.end=Math.min(turtle.high,landing+32);
     turtle.direction=landing>=box.x?-1:1;
     turtle.mode='drop';
     turtle.drop={from:box.x,start:time};
-    if(box.turtle) Object.assign(box.turtle,turtle);
-    else { box.turtle=turtle; turtles.push(turtle); }
+    turtles.push(turtle);
   }
   function moveTurtle(turtle,dt){
     const delta=x-turtle.x, distance=Math.abs(delta);
@@ -6490,7 +6490,7 @@ function mountSwiftpalPlatform(root,config,notify){
       "sfx_pop": 0.425,
       "sfx_tap": 0.1,
       "sfx_wrong": 0.72,
-      "vo_cel_prompt": 4.88,
+      "vo_cel_prompt": 3.64,
       "vo_g1_correct": 3.68,
       "vo_g1_hint1": 2.92,
       "vo_g1_hint2": 7.12,
@@ -6554,8 +6554,8 @@ function mountSwiftpalPlatform(root,config,notify){
       "vo_gm_tut_collect": 4.16,
       "vo_gm_tut_guide": 2.52,
       "vo_gm_tut_guide2": 3.04,
-      "vo_gm_tut_jump": 3.56,
-      "vo_gm_tut_move": 5.84,
+      "vo_gm_tut_jump": 4.48,
+      "vo_gm_tut_move": 8.12,
       "vo_gm_wrong_1": 2.32,
       "vo_gm_wrong_2": 2.52,
       "vo_gm_wrong_3": 2.4,
@@ -18041,6 +18041,11 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
               hand.remove();
               target.classList.remove("is-nudge");
               target.classList.add("is-correct");
+              demo.querySelectorAll(".sc-opt").forEach(option=>{
+                if(option === target) return;
+                option.classList.add("is-frozen");
+                option.setAttribute("aria-disabled", "true");
+              });
               if(typeof sfxTap === "function") sfxTap();
               flyCopy(demo, target.querySelector(".sc-optlbl"), box, d.demo.answer, ()=>{
                 if(!demo.isConnected) return;

@@ -97,6 +97,11 @@
               hand.remove();
               target.classList.remove("is-nudge");
               target.classList.add("is-correct");
+              demo.querySelectorAll(".sc-opt").forEach(option=>{
+                if(option === target) return;
+                option.classList.add("is-frozen");
+                option.setAttribute("aria-disabled", "true");
+              });
               if(typeof sfxTap === "function") sfxTap();
               flyCopy(demo, target.querySelector(".sc-optlbl"), box, d.demo.answer, ()=>{
                 if(!demo.isConnected) return;
