@@ -1,6 +1,9 @@
 {
-  "redirects": [
-    { "source": "/", "destination": "/HI03H05_L02_S01_DEV_HANDOFF_v3/3_BUILD/HI03H05_L02_S01.html", "permanent": false },
-    { "source": "/game", "destination": "/HI03H05_L02_S01_DEV_HANDOFF_v3/3_BUILD/Game.html", "permanent": false }
+  "rewrites": [
+    { "source": "/", "destination": "/HI03H05_L02_S01_file-1/3_BUILD/HI03H05_L02_S01.html" },
+    { "source": "/game", "destination": "/HI03H05_L02_S01_file-1/3_BUILD/Game.html" },
+    { "source": "/Game.html", "destination": "/HI03H05_L02_S01_file-1/3_BUILD/Game.html" },
+    { "source": "/card.json", "destination": "/HI03H05_L02_S01_file-1/3_BUILD/card.json" },
+    { "source": "/assets/:path*", "destination": "/HI03H05_L02_S01_file-1/3_BUILD/assets/:path*" }
   ]
 }
