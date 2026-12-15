@@ -4740,7 +4740,7 @@ function mountSwiftpalPlatform(root,config,notify){
   const art={
     mela:new Image(), swifty:new Image(), swifty_wave:new Image(), swifty_fall:new Image(),
     swifty_bonk:new Image(), swifty_ouch:new Image(), sandstone:new Image(), marigold:new Image(), coin:new Image(),
-    crate:new Image(), brick_box:new Image(), ledge:new Image(), turtle_atlas:new Image(), trail:new Image(), category_sign:new Image()
+    crate:new Image(), brick_box:new Image(), ledge:new Image(), turtle_atlas:new Image(), crab_atlas:new Image(), trail:new Image(), category_sign:new Image()
   };
   for(const [name,image] of Object.entries(art)){
     image.src='assets/UI/runner_'+name+'.webp';
@@ -5149,6 +5149,8 @@ function mountSwiftpalPlatform(root,config,notify){
     turtle.direction=landing>=box.x?-1:1;
     turtle.mode='drop';
     turtle.drop={from:box.x,fromBottom:box.bottom,start:time};
+    // [S01r9v] some boxes hide a turtle, the others a red crab (alternating along the stage)
+    turtle.kind=(items.indexOf(box)+stage)%2?'crab':'turtle';
     turtles.push(turtle);
   }
   function moveTurtle(turtle,dt){
@@ -5827,8 +5829,10 @@ function mountSwiftpalPlatform(root,config,notify){
     const dropping=mode==='drop', retreat=mode==='retreat', w=TURTLE_HALF*2, h=TURTLE_HEIGHT;
     const t=retreat?Math.min(1,(time-turtle.retreat.start)/TURTLE_RETREAT):0;
     const eased=1-(1-t)*(1-t);
-    let cx=retreat&&!CALM?turtle.retreat.from+(turtle.retreat.to-turtle.retreat.from)*eased:turtle.x;
-    let lift=retreat&&!CALM?Math.sin(Math.PI*t)*11:0;
+    const crab=turtle.kind==='crab';
+    // a stomped crab digs into the sand where it stands; a turtle slides away in its shell
+    let cx=retreat&&!CALM&&!crab?turtle.retreat.from+(turtle.retreat.to-turtle.retreat.from)*eased:retreat&&crab?turtle.retreat.from:turtle.x;
+    let lift=retreat&&!CALM&&!crab?Math.sin(Math.PI*t)*11:0;
     if(dropping&&!CALM){
       const progress=Math.min(1,(time-turtle.drop.start)/TURTLE_DROP_DURATION);
       cx=turtle.drop.from+(turtle.x-turtle.drop.from)*progress;
@@ -5843,10 +5847,11 @@ function mountSwiftpalPlatform(root,config,notify){
     E(cx,ground+2,w*.41,4,'#50392248');
     g.translate(cx,ground-lift);
     g.scale(turtle.direction,1);
-    const atlas=art.turtle_atlas;
+    const atlas=crab?art.crab_atlas:art.turtle_atlas;
     if(atlas.complete&&atlas.naturalWidth){
       const fw=atlas.naturalWidth/3, fh=atlas.naturalHeight/2;
-      g.drawImage(atlas,(frame%3)*fw,Math.floor(frame/3)*fh,fw,fh,-w/2,-h,w,h);
+      const k=crab?1.2:1;                         // the crab's body fills less of its frame
+      g.drawImage(atlas,(frame%3)*fw,Math.floor(frame/3)*fh,fw,fh,-w*k/2,-h*k,w*k,h*k);
     } else {
       E(0,-h*.48,w*.35,h*.47,'#9B923C');
       if(!retreat) E(w*.34,-h*.37,w*.15,h*.19,'#72A557');
