@@ -1,0 +1,42 @@
+[
+  {
+    "name": "obj_gaon",
+    "prompt": "Children's storybook illustration, flat vector style for a Grade 3 learning app: a small Indian village (gaon) — four mud huts with thatched roofs, a big tree and a well, green fields around, soft blue sky. Square, simple, bright cheerful flat colours, bold rounded outlines. No people. No text, no letters, no words anywhere."
+  },
+  {
+    "name": "obj_nadi",
+    "prompt": "Children's storybook illustration, flat vector style for a Grade 3 learning app: a calm blue river (nadi) flowing between two green banks with a few round trees and small stones, soft blue sky. Square, simple, bright cheerful flat colours, bold rounded outlines. No boat, no people. No text, no letters, no words anywhere."
+  },
+  {
+    "name": "obj_rasoi",
+    "prompt": "Children's storybook illustration, flat vector style for a Grade 3 learning app: a simple Indian home kitchen (rasoi) — a gas stove with a pressure cooker, a shelf with steel utensils and spice jars, a rolling board, warm cream walls. Square, bright cheerful flat colours, bold rounded outlines. No people. No text, no letters, no labels on jars, no words anywhere."
+  },
+  {
+    "name": "scn_meena_school",
+    "prompt": "Children's storybook illustration, flat vector style for a Grade 3 learning app: inside a bright Indian school classroom, a cheerful Indian girl of 8 with two black braids in a YELLOW kurta sits at a desk READING an open book with a plain BLUE cover; a blackboard behind her is EMPTY (nothing written on it). Square, bright cheerful flat colours, bold rounded outlines. No text, no letters, no numbers anywhere, NOT pink."
+  },
+  {
+    "name": "scn_bandar_baag",
+    "prompt": "Children's storybook illustration, flat vector style for a Grade 3 learning app: a playful brown monkey sitting on the grass in a green garden full of flowers and bushes, happily EATING a yellow banana held in both hands. Square, bright cheerful flat colours, bold rounded outlines. No people. No text, no letters, no words anywhere."
+  },
+  {
+    "name": "scn_raju_khet",
+    "prompt": "Children's storybook illustration, flat vector style for a Grade 3 learning app: an Indian boy of 9 (Raju) in an orange shirt holding a thin stick, grazing a white cow with light brown patches in a green farm field, crops in rows behind, soft blue sky. The boy and the cow are large and clearly visible. Square, bright cheerful flat colours, bold rounded outlines. No text, no letters, no words anywhere."
+  },
+  {
+    "name": "scn_seema_billi",
+    "prompt": "Children's storybook illustration, flat vector style for a Grade 3 learning app: inside a simple Indian home, a smiling Indian girl of 8 (Seema) in a GREEN frock kneels beside her orange-and-white cat, which is drinking white milk from a small steel bowl on the floor. The girl, the cat and the milk bowl are large and clearly visible. Square, bright cheerful flat colours, bold rounded outlines. No text, no letters, no words anywhere, NOT pink."
+  },
+  {
+    "name": "scn_suraj",
+    "prompt": "Children's storybook illustration, flat vector style for a Grade 3 learning app: a wide bright blue sky with a big smiling orange-yellow cartoon sun SHINING with short thick rays, two small white clouds, a strip of green hills at the bottom. The sun is large and in the centre. Square, bright cheerful flat colours, bold rounded outlines. No birds, no people. No text, no letters, no words anywhere."
+  },
+  {
+    "name": "scn_maa_rasoi",
+    "prompt": "Children's storybook illustration, flat vector style for a Grade 3 learning app: an Indian mother in a simple blue saree COOKING in a home kitchen, stirring a pot on a gas stove with a ladle, steam rising, a shelf with steel utensils and spice jars behind her, warm cream walls. The mother and the stove are large and clearly visible. Square, bright cheerful flat colours, bold rounded outlines. No text, no letters, no labels, no words anywhere."
+  },
+  {
+    "name": "scn_bazaar",
+    "prompt": "Children's storybook illustration, flat vector style for a Grade 3 learning app: a small busy Indian market (bazaar) street — three colourful stalls with striped awnings selling fruit and vegetables in baskets, a small shop behind, two shoppers. Square, simple, bright cheerful flat colours, bold rounded outlines. No text, no letters, no signboards with words anywhere."
+  }
+]

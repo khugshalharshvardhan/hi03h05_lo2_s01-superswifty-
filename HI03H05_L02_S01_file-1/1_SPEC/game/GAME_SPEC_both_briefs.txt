@@ -1,0 +1,529 @@
+THE PLATFORM GAME — built by the DEVELOPER from the supplied Game.html (screenshot: its start screen).
+!! TWO SPECS DISAGREE — the SME to confirm before development:
+   • the deck's Game Development Brief (slide 18): 4 levels × 2 correct + 2 distractors, 8 pearls, «मोती» collection, final VO about मोती;
+   • the later recommendations package: 4 stages × 3 correct + 3 distractors, 12 cards, cards not pearls (the rope look).
+   The handoff follows the later package and lists both.
+Assets made for it: _game_assets/ — obj_tota, obj_billi, obj_chhata, scn_lucknow (prompts in _prompts.json); the other words reuse the lesson's images.
+
+SME RECOMMENDATION — Game · Platform collection · Three names per category (verbatim):
+Recommendation
+
+Placement / Goal:
+After lesson Page 12, show the “अब आपकी बारी!” transition (PPT slide 17), then launch the supplied Game.html activity (PPT slide 18). After all game stages finish, proceed to the existing celebration Page 13 (PPT slide 19). Keep the established platform movement, camera, coins, flag and treasure idea.
+
+Category Sequence / New Targets — Suggested Final Card Sets:
+Keep four stages: व्यक्ति → जानवर → चीज़ → जगह. Increase from two correct cards to three correct cards per stage; total target count becomes 12. Use three distractors per stage, six cards total, with mixed spacing/order.
+Stage 1 व्यक्ति — दादी ✓, गेंद ×, किसान ✓, स्कूल ×, मीना ✓, कुत्ता ×.
+Stage 2 जानवर — कलम ×, कुत्ता ✓, गाय ✓, मीना ×, गेंद ×, तोता ✓.
+Stage 3 चीज़ — गाँव ×, गेंद ✓, छाता ✓, कुत्ता ×, कलम ✓, मीना ×.
+Stage 4 जगह — स्कूल ✓, बिल्ली ×, गाँव ✓, गेंद ×, मीना ×, लखनऊ ✓.
+Every distractor is a noun from another category. The child must select names belonging to the CURRENT category. Do not treat every noun as correct in every stage. Provide a clear image and written word for all cards, including new assets for तोता, छाता, बिल्ली and लखनऊ.
+
+Control Tutorial / Entry:
+Show the current category and “0/3” before the child reaches the cards. Retain the introductory movement tutorial in Stage 1 only. Teach right movement, then jumping over a low log/gap, then collecting one person card. Keep left/right buttons at lower left and jump at lower right; retain keyboard equivalents. Clear held keys on pause, loss of focus, respawn and stage changes.
+Suggested tutorial VO:
+“दाएँ जाने के लिए दायाँ तीर दबाइए। बाएँ जाने के लिए बायाँ तीर दबाइए।”
+“बाधा पार करने के लिए कूदने वाला बटन दबाइए।”
+“अब व्यक्ति के नाम वाले तीन कार्ड इकट्ठे कीजिए।”
+For the first example, point to दादी and play “दादी एक व्यक्ति का नाम है। कूदकर दादी वाला कार्ड लीजिए।” This guided first card counts as one of the three, leaving two for the child. Record it as guided, not an independent first-try answer.
+
+Stage Instruction VO:
+“व्यक्ति के नाम वाले तीन कार्ड इकट्ठे कीजिए।”
+“जानवरों के नाम वाले तीन कार्ड इकट्ठे कीजिए।”
+“चीज़ों के नाम वाले तीन कार्ड इकट्ठे कीजिए।”
+“जगहों के नाम वाले तीन कार्ड इकट्ठे कीजिए।”
+Play only the current stage instruction. Keep its category visible throughout.
+
+Collection Logic:
+Collect a card through the existing jump/contact gesture. Correct category contact collects and locks that unique card, increments stage progress once, and adds it to the collected-card record. Play only “[word]—[category] का नाम।” with a light success sound. Resolve jump physics to a safe landing before instructional VO pause; while that VO plays, pause gameplay/input so another collision cannot cancel it or score accidentally. Coins remain optional and use a separate counter; they cannot fulfil name targets or unlock the flag.
+Wrong-category contact: soft error cue, brief card shake, no target increment and no card removal. Explain “यह व्यक्ति का नाम नहीं है।” / “यह जानवर का नाम नहीं है।” / “यह चीज़ का नाम नहीं है।” / “यह जगह का नाम नहीं है।” as applicable. Say this about category membership, not whether the word is a noun. Count one error per distinct jump/contact entry; do not count continuous overlap again after a timer. Require contact exit before rearming the same card.
+
+Hurdles / Difficulty — Suggested Progression:
+Stage 1: one low log and one narrow gap, with safe flat ground around each learning card. Teach each movement before combining it with collection.
+Stage 2: two low logs and one narrow gap, separated by safe landing areas; vary card heights within comfortable jump reach.
+Stage 3: two logs and two short gaps, with one short raised platform and clear landing space. Mix target/distractor order more closely.
+Stage 4: combine the familiar logs, two gaps and platforms into a slightly longer route. Require backtracking for missed cards, but avoid blind jumps or mandatory precision timing.
+Keep all required jumps within the actual movement arc on touch and keyboard. Never place a required card above an unrecoverable pit or hide a target behind an impassable obstacle. Increase route decisions and category discrimination before increasing speed. Coins may suggest a safe route without pointing only to correct answers.
+
+Fall / Retry / Movement Support:
+On a fall, return to the latest safe checkpoint with a brief recovery cue: “फिर से कोशिश कीजिए।” Preserve already collected naming cards and coins; do not count a fall as a language error. Repeated falls at the same hurdle may pulse the jump control or replay a movement cue; this must not reveal category answers. Pause and replay controls must stop gameplay safely. Do not impose a game-over timer or erase learning progress because of one missed jump.
+
+Independent Practice Feedback:
+After the control tutorial, let the child choose category cards independently. Do not apply the guided slides' three-error answer-reveal hand to this game by default. Wrong-category feedback can repeat the category goal, with no automatic collection. Log tutorial-assisted and independent collections separately. Keep movement assistance separate from language-answer hints.
+
+Stage Completion / Backtracking:
+The flag opens only after all three correct cards in the current stage have been collected. If reached early, keep the child on the current route, allow moving left/back, and say “अभी कुछ सही कार्ड बाकी हैं। वापस जाकर उन्हें ढूँढिए।” Do not reset previously collected cards.
+After 3/3, reaching the flag plays the stage-success animation and “पड़ाव पूरा हुआ!” Show the next category, reset only its stage counter, retain total progress and coins, and start the next stage after audio finishes.
+
+HUD / Final Completion:
+Show stage 1/4…4/4, current category, per-stage cards 0/3…3/3, total cards 0/12…12/12 and separate coins. Replace the old eight circles with a readable 12-card total or a compact current-stage display plus total. Travel distance can remain a separate route bar; reaching 100% travel is not lesson completion.
+After Stage 4 reaches 3/3 and the final flag, open the treasure and show “12/12 कार्ड · 4/4 पड़ाव”. Play “शाबाश! आपने सभी तरह के नाम वाले शब्द पहचान लिए।” Then enable a continuation to Page 13. Keep replay/restart distinct: a full replay resets all stages, counts, tutorial state, keys and cards; a local fall retry does not.
+
+Source Review / Required Developer Changes:
+The supplied Game.html defines two correct entries in each stages[] set and uses length:8 plus a static “8 / 8 मोती · 3 / 4 पड़ाव” end label. Replace these with data-derived three-per-stage/12-total counts and the actual completed stage count.
+Its Stage-1 tutorial is hardcoded to मीना and a fixed x limit (805); update the example, target lookup and tutorial gating to match the new first card दादी without trapping the player.
+init() currently resets the same one-log/one-gap course every stage, and render() draws only pits[0]. Build stage-specific hurdle arrays and render/collide with every pit/platform. Update finishX and camera limits for six cards and the longer routes.
+The category currently appears only after x>675. Show it at stage entry. #hint and #stageToast are hidden by CSS; use a deliberate readable feedback area instead of relying on invisible status text. The current speech function cancels previous speech; sequence/queue required clips and drive transitions from audio completion, not just a fixed 2300 ms timer. Avoid repeated frame-triggered instructions at the flag.
+Use one consistent mascot appearance and recorded Hindi VO where available. Keep coin, language-success, landing and error SFX distinct and below VO. Add an explicit lesson continuation event/button; the current end panel offers only reload. This section is a source-based development recommendation, not a claim that the revised game has been implemented or play-tested.
+
+SME GAME DEVELOPMENT BRIEF (reviewed deck, slide 18, verbatim):
+Game Development Brief —
+1. Role and objective
+Act as a senior 2D game developer, UI/UX designer and educational game designer with over 10 years of experience in developing high-quality, child-centric educational games.
+Review the attached HTML prototype (V7) and learning module PPT. Transform the existing prototype into a visually polished, engaging and production-ready 2D side-scrolling platformer inspired by the gameplay experience of Super Mario.
+Do not replicate Mario's copyrighted characters or visual assets. Create an original game world featuring our mascot, Swiftee.
+Do not change the existing core gameplay logic or pedagogical progression. Improve the execution, visual quality, responsiveness, animations, game physics and overall user experience.
+2. Game specifications
+Game title: स्विफ्टी और भाषा के मोती
+Grade: 3
+Subject: Hindi
+Topic: नाम वाले शब्द (संज्ञा)
+Target audience: Indian government-school students
+Platform: Classroom smart panels, tablets and desktops
+Aspect ratio: 16:9
+Language: Hindi
+Game type: 2D side-scrolling platformer
+Estimated gameplay duration: 5–7 minutes
+Maximum package size: 10 MB
+Offline-compatible HTML5 game
+3. Core design philosophy
+The game must feel like a real adventure game in which learning happens naturally.
+The student should not feel that they are answering worksheet questions inside a decorative game environment.
+Follow this experience:
+Explore → Run → Jump → Discover → Identify → Collect → Celebrate → Continue
+Prioritise:
+One clear learning objective at a time.
+Minimal visual distractions.
+Large and readable learning elements.
+Smooth, responsive character movement.
+Meaningful rewards.
+Consistent visual language.
+Learning through gameplay rather than lengthy explanations.
+Every element on the screen must serve a gameplay, learning or navigation purpose. Remove any element that does not contribute to these objectives.
+4. Opening experience
+Do not begin with an academic introduction, definition of संज्ञा or a collection of learning cards.
+Create an attractive opening screen showing:
+Swiftee standing on a grassy platform.
+A beautiful outdoor adventure environment.
+A distant treasure chest or magical destination.
+Game title.
+One prominent play button at the bottom centre.
+On tapping Play, transition seamlessly into the actual gameplay environment.
+Avoid unnecessary loading screens, lengthy introductions, multiple pop-ups or story panels.
+Opening VO:
+“नमस्ते दोस्त! मेरे साथ आइए और भाषा के जादुई मोती ढूँढिए!”
+The VO should play without displaying its transcript on the screen.
+5. Interactive gameplay tutorial
+The tutorial must happen within the actual game environment. Do not create separate instructional slides.
+Tutorial 1 — Moving forward
+Swiftee stands on the left side of a safe platform.
+The right-arrow control gently glows.
+A subtle animated hand indicates the control.
+Place a few golden coins ahead to encourage movement.
+Wait for the student to move before continuing.
+VO:
+“आगे बढ़ने के लिए दाएँ तीर को दबाकर रखिए।”
+Tutorial 2 — Jumping
+Introduce one small wooden log.
+Stop camera progression naturally near the obstacle.
+Highlight the jump button.
+Let the student jump over the obstacle.
+VO:
+“लकड़ी के ऊपर से कूदने के लिए ऊपर वाले तीर को दबाइए।”
+If the student struggles, show a short animated hand hint.
+Tutorial 3 — Collecting a naming word
+Introduce the first illustrated word block containing मीना.
+Position it at an easily reachable jumping height.
+Let the student jump and touch the word block.
+The block releases a magical pearl.
+The pearl travels smoothly towards the collection indicator.
+VO:
+“मीना एक व्यक्ति का नाम है। कूदकर मीना वाला मोती लीजिए।”
+Once the student successfully collects the word, remove all tutorial hints.
+Do not repeat the complete tutorial in subsequent levels.
+6. Core gameplay mechanics
+Preserve the existing jump-and-choose gameplay.
+Swiftee must be able to:
+Move left and right.
+Run smoothly.
+Jump over obstacles.
+Collect golden coins.
+Jump towards illustrated word blocks.
+Collect correct naming words.
+Receive corrective feedback for incorrect selections.
+Reach a flagpole after completing each level.
+Unlock the final treasure after completing all levels.
+The child must remain in control of the character.
+Do not convert the word-selection mechanic into conventional MCQ screens or separate tap-based question panels.
+Character movement
+Implement:
+Smooth acceleration and deceleration.
+Idle animation.
+Running animation.
+Jump animation.
+Landing animation.
+Correct-answer celebration.
+Gentle incorrect-answer reaction.
+Character direction changes.
+Jumping should feel responsive and forgiving for young children.
+Use techniques such as jump-input buffering and a small coyote-time allowance to reduce frustration.
+Avoid difficult precision jumps, sudden speed changes or complicated combinations of controls.
+7. Level structure
+There must be four independent levels. Do not merge learning categories within a level.
+Each level should have its own environment variation while maintaining the same visual style, gameplay mechanics and UI.
+Level 1 — व्यक्ति
+Environment: Indian village pathway.
+Correct words:
+मीना
+किसान
+Distractors:
+कुत्ता
+गेंद
+Instruction VO:
+“व्यक्ति के नाम वाले शब्द इकट्ठा कीजिए।”
+Introduce only the category व्यक्ति as the learning objective.
+Level 2 — जानवर
+Environment: Green garden and countryside.
+Correct words:
+कुत्ता
+गाय
+Distractors:
+कलम
+स्कूल
+Instruction VO:
+“जानवरों के नाम वाले शब्द इकट्ठा कीजिए।”
+Level 3 — चीज़
+Environment: Village playground.
+Correct words:
+गेंद
+कलम
+Distractors:
+किसान
+गाय
+Instruction VO:
+“चीज़ों के नाम वाले शब्द इकट्ठा कीजिए।”
+Level 4 — जगह
+Environment: Riverside village pathway.
+Correct words:
+स्कूल
+नदी
+Distractors:
+मीना
+कुत्ता
+Instruction VO:
+“जगहों के नाम वाले शब्द इकट्ठा कीजिए।”
+Keep the distractors pedagogically meaningful. They must be familiar naming words belonging to other categories.
+Never highlight the correct answer through colour, size, position or animation before the student attempts the question.
+8. Level design and pacing
+Design each level as a continuous side-scrolling journey.
+Suggested sequence:
+Safe starting area.
+Short exploration section.
+Golden coin trail.
+One simple obstacle.
+First word-selection challenge.
+Short exploration section.
+Another manageable obstacle.
+Second word-selection challenge.
+Flagpole destination.
+Do not place multiple obstacles and learning challenges together.
+Maintain sufficient distance between gameplay elements so that the child has time to observe, read and respond.
+When the student approaches a learning challenge, allow them to stop and think without time pressure.
+Do not force the player to make an academic decision while crossing an obstacle.
+Allowed hurdles
+Small wooden logs.
+Shallow water gaps.
+Low stone platforms.
+Small raised grassy platforms.
+Use a maximum of two or three simple hurdles per level.
+Avoid:
+Enemies.
+Moving traps.
+Sharp spikes.
+Dangerous-looking objects.
+Complicated moving platforms.
+Countdown timers.
+Permanent life loss.
+Excessive obstacle density.
+If Swiftee falls into a gap, return the character to the nearest safe checkpoint without losing collected pearls.
+9. Word block design
+Word blocks are the main learning elements and must receive the highest visual priority.
+Each block should contain:
+One clear, high-quality illustration.
+One large Hindi word.
+A clean, rounded frame.
+A subtle shadow.
+Sufficient internal spacing.
+Position illustrations above their corresponding words.
+Ensure that:
+Hindi matras are fully visible.
+Words are not cropped.
+Illustrations do not overlap the labels.
+All answer blocks are equally prominent.
+All blocks are comfortably reachable.
+The jump collision area is forgiving.
+Use a subtle floating animation to communicate interactivity, but do not move the blocks so much that reading becomes difficult.
+Use illustrations from the supplied learning module wherever suitable. Extract individual illustrations cleanly rather than using complete slide screenshots as gameplay assets.
+Do not use emojis as substitutes for educational illustrations.
+10. Correct-answer experience
+When Swiftee touches a correct word block:
+The block reacts with a gentle bounce.
+A soft golden or purple glow appears.
+The word remains visible briefly.
+A magical pearl emerges.
+The pearl flies towards the collection indicator.
+A short rewarding sound plays.
+A concise Hindi feedback VO plays.
+Examples:
+“शाबाश! मीना एक व्यक्ति का नाम है।”
+“गाय एक जानवर का नाम है।”
+“गेंद एक चीज़ का नाम है।”
+“स्कूल एक जगह का नाम है।”
+Prevent duplicate rewards from the same word block.
+Keep the entire feedback experience smooth and brief.
+Do not open a separate success screen after every correct answer.
+11. Incorrect-answer experience
+When the student selects an incorrect word:
+Apply a gentle shake animation to the selected block.
+Play a soft corrective sound.
+Keep the correct options available.
+Provide a short explanatory VO.
+Allow the student to try again.
+Example:
+“कुत्ता एक जानवर का नाम है। किसी व्यक्ति का नाम ढूँढिए।”
+Hint progression:
+First incorrect attempt: gentle visual feedback.
+Second incorrect attempt: short conceptual VO explaining the category.
+Third incorrect attempt: highlight the correct block and provide a subtle hand hint.
+Do not deduct coins, pearls or lives for academic mistakes.
+Do not display large red crosses, failure screens or lengthy explanations.
+12. Visual art direction
+Create a professional-quality, original 2D adventure world.
+The visual style should combine:
+Beautiful hand-crafted cartoon environments.
+Soft, natural lighting.
+Rounded and friendly shapes.
+Vibrant but controlled colours.
+Clean silhouettes.
+Consistent illustration quality.
+Subtle depth through layered backgrounds.
+The environment must look like a coherent game world rather than a collection of unrelated SVG shapes.
+Background layers
+Use lightweight parallax scrolling with three main layers:
+Far background: sky and distant hills.
+Middle background: trees, fields and village houses.
+Foreground: playable terrain and essential interactive objects.
+Background colours should be slightly softer than gameplay elements.
+Maintain strong visual separation between decorative scenery and interactive objects.
+Indian context
+Use familiar surroundings such as:
+Modest village houses.
+Local trees.
+Grassy pathways.
+Agricultural fields.
+Government-school buildings.
+Small gardens.
+Rivers and countryside.
+Avoid luxurious houses, futuristic environments, excessive fantasy architecture and irrelevant decorative objects.
+13. Swiftee character design
+Use the existing official Swiftee mascot as the primary character.
+Do not unnecessarily redesign the mascot.
+Maintain the original:
+Facial features.
+Body proportions.
+Colour palette.
+Clothing and accessories.
+Friendly personality.
+Create a consistent animation sprite sheet for:
+Idle.
+Running.
+Jumping.
+Landing.
+Collecting a pearl.
+Celebrating.
+The character should always remain fully visible.
+Ensure that the mascot is large enough to be clearly recognised from the back of a classroom.
+Avoid excessive squash-and-stretch effects that distort the mascot's identity.
+14. UI/UX design
+The gameplay environment should occupy approximately 80–85% of the screen.
+Do not fill the screen with cards, borders, floating panels or decorative interfaces.
+Top-left
+Small level indicator.
+Current category label: व्यक्ति, जानवर, चीज़ or जगह.
+Top-centre
+Compact magical pearl collection indicator.
+Show empty pearl slots and collected pearls.
+Animate the pearl entering its slot.
+Top-right
+Audio control.
+Pause button.
+Avoid displaying unnecessary scores, multiple progress bars, health indicators, large logos or redundant counters.
+Bottom-left
+Two large controls:
+Left arrow.
+Right arrow.
+Bottom-right
+One prominent jump control.
+The jump button should be slightly larger than the movement buttons.
+Use:
+Rounded controls.
+Clear directional icons.
+Subtle shadows.
+Visible pressed states.
+Sufficient spacing.
+Comfortable touch targets.
+Keep the controls away from important word blocks and character movement areas.
+Support simultaneous movement and jumping on touchscreens.
+15. Text and typography
+The game must contain minimal on-screen text.
+Retain only essential text:
+Game title on the opening screen.
+Current naming-word category.
+Hindi words on learning blocks.
+Level number.
+Essential navigation labels where icons alone are insufficient.
+Remove all VO transcripts, instruction sentences, feedback sentences and unnecessary mascot speech bubbles from the gameplay screen.
+Instructions and explanations must be delivered through Hindi VO.
+Use a highly readable Devanagari font with appropriate font weight, line height and character spacing.
+Maintain readability on large classroom displays.
+Do not use decorative fonts for educational words.
+16. Audio experience
+Use clear, natural Hindi voice-overs with a friendly conversational delivery.
+Address the student respectfully using “आप”.
+Audio requirements:
+Short and essential instructions.
+No overlapping voice-overs.
+Replay button for the current instruction.
+Distinct coin collection sound.
+Magical pearl collection sound.
+Gentle jump and landing sounds.
+Soft incorrect-answer sound.
+Flagpole completion sound.
+Final celebration music.
+Background music, if used, must remain subtle and decrease in volume during VO playback.
+For production, use pre-recorded Hindi audio files instead of relying on browser-generated speech.
+Do not display VO text on the screen.
+17. Flagpole — end of each level
+Every level must end with a recognisable destination inspired by the classic platformer flagpole mechanic.
+Create an original magical flagpole with Swiftee-themed artwork.
+Behaviour:
+The flagpole remains locked until all required pearls are collected.
+Once all pearls are collected, the flagpole begins glowing gently.
+Swiftee approaches and touches or jumps towards the flagpole.
+The flag slides down smoothly.
+Swiftee performs a short celebration animation.
+A brief particle celebration appears.
+The next level unlocks.
+VO:
+“बहुत बढ़िया! आपने सभी सही नाम ढूँढ लिए।”
+Do not show a detailed scorecard or unnecessary reward screen between levels.
+Transition directly to the next environment with a short, smooth animation.
+If the student reaches the flagpole before collecting all required words, provide a short audio reminder and allow them to return to the missing word.
+18. Final treasure experience
+After the fourth level, Swiftee reaches the final treasure chest.
+The eight collected pearls travel towards the chest and activate its magical lock.
+The chest opens with:
+Golden light.
+Gentle particle effects.
+A completed magical necklace.
+Swiftee's celebration animation.
+Present a brief learning recap using four illustrations representing:
+व्यक्ति
+जानवर
+चीज़
+जगह
+Final VO:
+“शाबाश! आपने व्यक्ति, जानवर, चीज़ और जगह के नाम पहचान लिए। इन्हें नाम वाले शब्द या संज्ञा कहते हैं।”
+Keep the celebration visually rewarding but concise.
+Provide one clear replay button at the bottom centre.
+19. Camera and animation quality
+Implement smooth side-scrolling camera movement.
+The camera should:
+Follow Swiftee naturally.
+Provide sufficient visibility of upcoming obstacles.
+Avoid sudden horizontal movement.
+Keep the character visible during jumps.
+Avoid excessive vertical camera motion.
+Allow the student to revisit missed words.
+Use easing and interpolation for smooth transitions.
+Keep animations purposeful.
+Do not apply continuous bouncing, flashing or rotating animations to multiple elements simultaneously.
+20. Technical and performance requirements
+Use HTML5, CSS and JavaScript or a lightweight 2D game framework.
+Target smooth 60 FPS gameplay on supported devices.
+Use delta-time-based movement.
+Maintain a consistent 16:9 gameplay viewport.
+Prevent horizontal and vertical webpage scrolling.
+Support different screen resolutions without stretching assets.
+Use letterboxing when necessary.
+Support keyboard and multi-touch controls.
+Prevent accidental page scrolling during gameplay.
+Handle pointer release and window-focus loss correctly.
+Use optimised WebP, PNG or SVG assets where appropriate.
+Use lightweight sprite sheets for character animations.
+Preload essential assets.
+Avoid unnecessary external libraries.
+Do not depend on internet connectivity during gameplay.
+Keep the complete production package under 10 MB.
+Avoid console errors, broken assets and memory leaks.
+21. Remove unnecessary elements
+Strictly avoid the following:
+Excessive text.
+VO transcripts.
+Multiple instruction banners.
+Repeated academic introduction screens.
+Large score panels.
+Unnecessary HUD components.
+Excessive background decoration.
+Overlapping elements.
+Generic emoji assets.
+Unnecessary borders around the gameplay area.
+Excessive gradients and shadows.
+Unrelated collectibles.
+Multiple competing animations.
+Complicated obstacle mechanics.
+Frequent interruption of gameplay.
+Unnecessary buttons.
+Screen clutter.
+Do not introduce additional features simply to make the game appear more advanced.
+Polish the existing mechanics instead.
+22. Quality assurance and acceptance criteria
+Before delivery, verify:
+The student enters actual gameplay immediately after pressing Play.
+The interactive tutorial works without written instruction paragraphs.
+All four categories are presented independently.
+Correct and incorrect words are accurately classified.
+All word blocks are reachable.
+No essential word or image is cropped.
+The child can move backwards to collect missed words.
+The child can move and jump simultaneously.
+Incorrect selections do not cause academic penalties.
+Falling into a gap does not remove collected pearls.
+The flagpole cannot complete the level prematurely.
+All four levels can be completed successfully.
+The final treasure chest opens only after collecting all eight pearls.
+Hindi VO does not overlap.
+No VO transcript appears during gameplay.
+Pause and resume work correctly.
+Keyboard and touch controls function correctly.
+Gameplay is smooth on low-end supported devices.
+The interface remains readable on a classroom smart panel.
+The game works offline.
+The final package remains within the size limit.
+23. Final deliverables
+Deliver:
+A complete, fully playable HTML5 game.
+Organised source code.
+Optimised visual assets.
+Character animation sprite sheets.
+Hindi VO and sound assets.
+A separate configurable level-data file.
+A short QA report containing tested devices, gameplay issues and resolved bugs.
+Do not deliver only a static mock-up, storyboard or visual concept.
+Implement the complete functional game and test the gameplay from the opening screen through the final treasure celebration.
+Final instruction
+Review the existing prototype before making changes. Preserve its successful core gameplay.
+Do not consider adding more elements as an improvement.
+The final output should demonstrate professional game development quality through excellent visual composition, smooth controls, meaningful interactions, clear pedagogy, high-quality assets and minimal cognitive load.
+The experience should be simple enough for a Grade 3 child to understand independently, yet polished enough to feel like a professionally developed adventure game.
+Less clutter. Better assets. Better gameplay. Better learning.
