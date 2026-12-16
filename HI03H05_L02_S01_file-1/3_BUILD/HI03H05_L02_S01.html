@@ -4856,12 +4856,14 @@ function mountSwiftpalPlatform(root,config,notify){
     }
   };
   BED.audio.volume=0;
+  const balloonBurner=new Audio('assets/Audio/runner_balloon_burner.wav');
+  balloonBurner.preload='auto';
   const bedTimer=setInterval(()=>{
     const target=document.hidden ? 0 : (voCur ? .045 : .22);
     BED.audio.volume+=(target-BED.audio.volume)*.22;
   },55);
   listen(document,'visibilitychange',()=>{
-    if(document.hidden){ BED.audio.pause(); stopFeedback(); }
+    if(document.hidden){ BED.audio.pause(); balloonBurner.pause(); stopFeedback(); }
     else if(CFG) BED.play();
   });
   function enableGameAudio(){
@@ -5455,8 +5457,14 @@ function mountSwiftpalPlatform(root,config,notify){
     post('stage_complete',{stage:stage+1});
   }
   function setRidePhase(phase){
+    if(ride.phase==='rise') balloonBurner.pause();
     ride.phase=phase;
     ride.start=time;
+    if(phase==='rise'&&!CALM&&!document.hidden){
+      balloonBurner.volume=voCur ? .23 : .36;
+      balloonBurner.currentTime=0;
+      Promise.resolve(balloonBurner.play()).catch(()=>{});
+    }
   }
   function advanceBalloonRide(){
     if(!ride) return;
@@ -6100,9 +6108,10 @@ function mountSwiftpalPlatform(root,config,notify){
     g.save();
     if(sheet.complete&&sheet.naturalWidth){
       const k=104/140, shake=CALM||t>200?0:Math.sin(t/18)*2.5;
+      const width=sheet.naturalWidth/6, height=sheet.naturalHeight;
       g.translate(x+shake,y);
       g.scale(face*swScale,swScale);
-      g.drawImage(sheet,frame*180,0,180,200,-90*k,-188*k,180*k,200*k);
+      g.drawImage(sheet,frame*width,0,width,height,-90*k,-188*k,180*k,200*k);
     } else bird(x,y);
     g.restore();
   }
@@ -6274,11 +6283,12 @@ function mountSwiftpalPlatform(root,config,notify){
     let pose=0;
     if(airT>0) pose=v<-.5?6:7;
     else if(Math.abs(speed)>.5) pose=RUN_FRAMES[Math.floor(time/78)%RUN_FRAMES.length];
-    const fw=88, fh=112;
+    const fw=art.swifty.naturalWidth/4, fh=art.swifty.naturalHeight/2;
+    const width=88, height=112;
     g.save();
     g.translate(x,y);
     g.scale(face*Math.min(1.05,SQ.sx)*swScale,SQ.sy*swScale);
-    g.drawImage(art.swifty,(pose%4)*fw,Math.floor(pose/4)*fh,fw,fh,-fw/2,1-fh,fw,fh);
+    g.drawImage(art.swifty,(pose%4)*fw,Math.floor(pose/4)*fh,fw,fh,-width/2,1-height,width,height);
     g.restore();
   }
   function fallbackBird(x,y){g.save();g.translate(x,y);g.scale(face*Math.min(1.05,SQ.sx),Math.min(1,SQ.sy));let walk=Math.abs(speed)>.5&&grace>0?Math.sin(time/75)*9:0;g.translate(0,grace>0?-Math.abs(walk)*.35:0);g.rotate(grace>0?speed*.009:-.07);E(-13+walk,-4,13,6,'#e99b36');E(14-walk,-4,13,6,'#e99b36');E(0,-37,28,30,'#e4a62c');E(2,-40,27,28,'#ffca46');R(-27,-52,53,9,4,'#e3a430');E(-23,-33,12,18,'#fff6dc');E(0,-76,31,30,'#fdf9e9');P([[-13,-99],[-7,-116],[6,-101],[11,-111],[18,-99]],'#fdf9e9');E(5,-78,10,13,'#c6e8ef');E(-13,-63,6,3,'#f0b9a4');E(7,-78,7,10,'#1c465c');E(9,-82,2.5,3,'white');E(-16,-77,8,11,'#c6e8ef');E(-15,-77,5,8,'#1c465c');E(-14,-80,2,2,'white');P([[12,-68],[39,-61],[15,-52]],'#ee9b27');E(12,-63,4,2,'#cf761e');g.strokeStyle='#946031';g.lineWidth=7;g.beginPath();g.moveTo(-19,-54);g.lineTo(20,-15);g.stroke();R(9,-36,25,25,7,'#a9733c');R(11,-36,22,8,3,'#d7a15b');E(23,-25,3,3,'#f4d388');g.restore()}
@@ -6293,14 +6303,16 @@ function mountSwiftpalPlatform(root,config,notify){
     const k=mr.width/ow, vw=window.innerWidth, vh=window.innerHeight;
     const bl=Math.max(0,mr.left/k), bt=Math.max(0,mr.top/k);
     const br=Math.max(0,(vw-mr.right)/k), bb=Math.max(0,(vh-mr.bottom)/k);
-    const key=[bl,bt,br,bb,ow,oh].map(v=>Math.round(v)).join(',');
+    const pixelsPerUnit=Math.max(1,Math.min(2,Math.round(mr.width/W*(window.devicePixelRatio||1)*100)/100));
+    const key=[Math.round(bl),Math.round(bt),Math.round(br),Math.round(bb),ow,oh,pixelsPerUnit].join(',');
     if(key===B.key) return;
     B.key=key;
     const su=ow/W;                                   // CSS px per world unit
     B.x=bl/su; B.y=bt/su; B.w=W+(bl+br)/su; B.h=H+(bt+bb)/su;
     main.style.setProperty('--bl',bl+'px'); main.style.setProperty('--bt',bt+'px');
     main.style.setProperty('--br',br+'px'); main.style.setProperty('--bb',bb+'px');
-    canvas.width=Math.round(B.w); canvas.height=Math.round(B.h);   // same pixel density as the 1280x720 original
+    canvas.width=Math.round(B.w*pixelsPerUnit);
+    canvas.height=Math.round(B.h*pixelsPerUnit);
   }
   let _bleedTick=0;
   listen(window,'resize',()=>requestAnimationFrame(()=>{ B.key=''; fitBleed(); }));
@@ -6419,6 +6431,7 @@ function mountSwiftpalPlatform(root,config,notify){
     backdropHost.classList.remove('pg-airborne');
     scenery.remove();
     BED.audio.pause();
+    balloonBurner.pause();
     stopFeedback();
     effects.forEach(audio=>audio.pause());
     window.gsap?.killTweensOf(SQ);
