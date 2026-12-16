@@ -310,7 +310,9 @@
       "vo_sentence_instruction": "assets/Audio/vo_sentence_instruction.wav",
       "vo_g7_demo_intro": "assets/Audio/vo_g7_demo_intro.wav",
       "vo_g7_demo_question": "assets/Audio/vo_g7_demo_question.wav",
-      "vo_g7_demo_recap": "assets/Audio/vo_g7_demo_recap.wav"
+      "vo_g7_demo_recap": "assets/Audio/vo_g7_demo_recap.wav",
+      "vo_g7_demo_nudge": "assets/Audio/vo_g7_demo_nudge.wav",
+      "vo_shabash": "assets/Audio/vo_shabash.wav"
     },
     "audio_text": {
       "vo_t1_w1": "यह है मीना।",
@@ -492,10 +494,12 @@
       "vo_pt_guided": "चलिए, साथ में करें!",
       "vo_pt_practice": "अब आपकी बारी! खेल में सही नाम वाले कार्ड इकट्ठे कीजिए।",
       "vo_g3_summary": "इस वाक्य में तीन नाम वाले शब्द हैं—राजू, खेत और गाय।",
-      "vo_sentence_instruction": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "vo_sentence_instruction": "सही शब्द चुनकर वाक्य पूरा कीजिए।",
       "vo_g7_demo_intro": "आइए जानते हैं कि सही शब्द चुनकर वाक्य पूरा कैसे करना है।",
       "vo_g7_demo_question": "देखिए, रात में क्या दिखाई देता है?",
-      "vo_g7_demo_recap": "रात में चाँद दिखाई देता है।"
+      "vo_g7_demo_recap": "रात में चाँद दिखाई देता है।",
+      "vo_g7_demo_nudge": "चाँद पर टैप कीजिए।",
+      "vo_shabash": "शाबाश!"
     },
     "image": {
       "obj_billi": "assets/Images/obj_billi.webp",
@@ -724,10 +728,12 @@
       "vo_why_roz": 4.04,
       "vo_why_vah": 5.28,
       "vo_g3_summary": 5.24,
-      "vo_sentence_instruction": 4.4,
+      "vo_sentence_instruction": 2.809,
       "vo_g7_demo_intro": 4.44,
       "vo_g7_demo_question": 3.2,
-      "vo_g7_demo_recap": 2.76
+      "vo_g7_demo_recap": 2.76,
+      "vo_g7_demo_nudge": 1.525,
+      "vo_shabash": 1.53
     }
   },
   "slides": [
@@ -1308,13 +1314,13 @@
       "phase": "guided",
       "eis": "symbolic",
       "type": "SENTENCE_COMPLETE",
-      "prompt_hi": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "prompt_hi": "सही शब्द चुनकर वाक्य पूरा कीजिए।",
       "audio": {
         "prompt": "vo_sentence_instruction",
         "hint1": "vo_g7_hint1",
         "hint2": "vo_g7_hint2",
         "hint3": "vo_g7_hint3",
-        "correct": "vo_g7_correct",
+        "correct": "vo_shabash",
         "line_pre": "vo_g7_pre",
         "line_post": "vo_g7_post"
       },
@@ -1332,11 +1338,16 @@
           "answer": "चाँद",
           "img": "obj_chand",
           "intro": "vo_g7_demo_intro",
+          "instruction_hi": "सही नाम वाला शब्द चुनकर वाक्य पूरा कीजिए।",
           "question": "vo_g7_demo_question",
           "recap": "vo_g7_demo_recap",
           "cues": [
-            1.06,
-            1.62
+            0.23,
+            0.65,
+            1.07,
+            1.60,
+            1.91,
+            2.22
           ],
           "replacements": {
             "तारा": {
@@ -1349,7 +1360,8 @@
               "img": "obj_gubbara",
               "emoji": "🎈"
             }
-          }
+          },
+          "nudge": "vo_g7_demo_nudge"
         },
         "options": [
           {
@@ -1381,13 +1393,13 @@
       "phase": "guided",
       "eis": "symbolic",
       "type": "SENTENCE_COMPLETE",
-      "prompt_hi": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "prompt_hi": "सही शब्द चुनकर वाक्य पूरा कीजिए।",
       "audio": {
         "prompt": "vo_sentence_instruction",
         "hint1": "vo_g8_hint1",
         "hint2": "vo_g8_hint2",
         "hint3": "vo_g8_hint3",
-        "correct": "vo_g8_correct",
+        "correct": "vo_shabash",
         "line_pre": "vo_g8_pre",
         "line_post": "vo_g8_post"
       },
@@ -1655,8 +1667,39 @@
     "rest": "assets/UI/gate_rest.webp",
     "peek_ms": 1520,
     "hold_ms": 450,
-    "title_cue_ms": {"tutorial": 290, "guided": 300, "practice": 290},
-    "title_voice_ms": {"tutorial": [[290, 600], [1010, 1480]], "guided": [[300, 630], [930, 1550]], "practice": [[290, 1100]]}
+    "title_cue_ms": {
+      "tutorial": 290,
+      "guided": 300,
+      "practice": 290
+    },
+    "title_voice_ms": {
+      "tutorial": [
+        [
+          290,
+          600
+        ],
+        [
+          1010,
+          1480
+        ]
+      ],
+      "guided": [
+        [
+          300,
+          630
+        ],
+        [
+          930,
+          1550
+        ]
+      ],
+      "practice": [
+        [
+          290,
+          1100
+        ]
+      ]
+    }
   },
   "end_anim": {
     "cols": 6,

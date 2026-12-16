@@ -124,37 +124,11 @@ ROPE = io.open(os.path.join(D, "rope_modules.js"), encoding="utf-8").read()
 rep('''  /* ================================================================ the train LANDING''',
     NEW + ROPE + '''  /* ================================================================ the train LANDING''')
 
-# ---------------------------------------------------------------- 5 · SENTENCE_COMPLETE tap-to-fill
-# S01 review (2026-11-30): Pages 11-12 keep their layout, but the child TAPS the option (every VO
-# now says «… पर टैप कीजिए»); the sentence is read with a pause at the blank, then the option
-# names, before taps open. Behind data.tap_fill (tapfill_snippet.js), so the drag version is
-# untouched for any card without the flag.
-SC_ANCHOR = '''      [...optRow.children].forEach(el => {
-        el.onclick = ()=>{ hints.touch();'''
-rep(SC_ANCHOR, io.open(os.path.join(D, "tapfill_snippet.js"), encoding="utf-8").read() + SC_ANCHOR)
-
-# The sentence blank centers its label with CSS grid.
-rep('<span class="ink-glyph sc-fill">', '<span class="sc-fill">')
-rep("  SlideModules.SENTENCE_COMPLETE = {", '''
-  const SENTENCE_ANSWER_CUES = {
-    G7: {correct:[2.38, 2.96], sentence:[0.83, 1.42]},
-    G8: {correct:[1.89, 2.38], sentence:[0.46, 0.93]}
-  };
-  SlideModules.SENTENCE_COMPLETE = {'''.lstrip("\n"))
-rep('''        /* 3rd-attempt win celebrates but says nothing — the lesson-wide rule */
-        if(hints.revealed()) setTimeout(unlock, 900);
-        else say(A(slide, "correct"), unlock);''', '''        if(d.tap_fill){
-          const fill = blank.querySelector(".sc-fill");
-          const answerCues = SENTENCE_ANSWER_CUES[slide.id];
-          const readCompleted = (withPraise, done)=>{
-            const src = withPraise ? A(slide, "correct") : clip(el.dataset.sent);
-            const cues = withPraise ? answerCues?.correct : answerCues?.sentence;
-            sayHighlighted(src, [fill], cues, done);
-          };
-          state.replayAudio = ()=> readCompleted(false);
-          readCompleted(!hints.revealed(), unlock);
-        } else if(hints.revealed()) setTimeout(unlock, 900);
-        else say(A(slide, "correct"), unlock);''')
+# Replace sentence completion with the read-along and tap/drag module.
+SC_START = "  /* ================================================================ 10 · SENTENCE_COMPLETE */"
+SC_END = "  /* ================================================================ the moti LANDING */"
+start, end = js.index(SC_START), js.index(SC_END)
+js = js[:start] + io.open(os.path.join(D, "tapfill_snippet.js"), encoding="utf-8").read() + js[end:]
 
 # Hint locks and their fallback timers belong to the slide that acquired them.
 rep('''    const myIdx = (state && typeof state.idx === "number") ? state.idx : null;

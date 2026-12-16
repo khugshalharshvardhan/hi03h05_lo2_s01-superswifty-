@@ -4042,7 +4042,7 @@ body.guided-page .stage{ background:#E2F4DE url("assets/UI/mint_watercolor.jpg")
 .wh-w > .ink-box{ padding-inline:8px; }
 .wh-narrated .wh-w{ min-block-size:100px; }
 .wh-cat:is(.wh-cat-off, .wh-seq-hidden){ block-size:0; margin-block-start:0; overflow:hidden; }
-.rp-word, .wh-txt, .sc-optlbl, .sc-fill{ transition:scale 140ms ease-out; }
+.rp-word, .wh-txt, .sc-optlbl, .sc-pre, .sc-post, .sc-fill{ transition:scale 140ms ease-out; }
 .wh-txt{ --spoken-scale:1.24; }
 :is(.rp-card .rp-word, .wh-w .wh-txt, .sc-opt .sc-optlbl).wh-spoken{
   scale:var(--spoken-scale,1.14);
@@ -4127,12 +4127,17 @@ body.guided-page .stage{ background:#E2F4DE url("assets/UI/mint_watercolor.jpg")
   box-shadow:0 0 0 3px #F7B84F, 0 9px 18px rgba(90,60,20,.2);
 }
 .sc-card .sc-blank.filled .sc-fill{ color:#FF8A00; }
+.sc-card :is(.sc-word,.sc-pre,.sc-post).wh-spoken{
+  color:#FF8A00;
+  text-shadow:0 0 12px rgba(255,138,0,.44);
+}
 .sc-fill.wh-spoken{
   scale:1.18;
   text-shadow:0 0 12px rgba(255,138,0,.44);
 }
 @media(prefers-reduced-motion:reduce){
   .wh-rcard.wh-spoken{ translate:none; }
+  .sc-card :is(.sc-word,.sc-pre,.sc-post).wh-spoken{ text-decoration:underline; }
   .sc-fill.wh-spoken{ scale:1; text-decoration:underline; }
 }
 .wh-rcard{ padding:7px 16px; }
@@ -4184,9 +4189,6 @@ body.guided-page .stage{ background:#E2F4DE url("assets/UI/mint_watercolor.jpg")
 .sc-tapfill .sc-card.sc-done{ background:#fff; border-color:#E4ECF7; }
 .sc-tapfill .sc-card .sc-blank.filled{
   padding-inline:0; min-width:0; border:0; background:transparent; box-shadow:none;
-}
-.sc-tapfill .sc-opt.is-correct{
-  background:#fff; border-color:#8BBFFF; box-shadow:0 5px 0 rgba(11,61,140,.12);
 }
 .sc-opt{ width:152px; }
 .sc-optpic{ height:110px; }
@@ -6769,7 +6771,8 @@ function mountSwiftpalPlatform(root,config,notify){
       "vo_vakya_poora_short": "assets/Audio/vo_vakya_poora_short.wav",
       "vo_g7_demo_intro": "assets/Audio/vo_g7_demo_intro.wav",
       "vo_g7_demo_question": "assets/Audio/vo_g7_demo_question.wav",
-      "vo_g7_demo_recap": "assets/Audio/vo_g7_demo_recap.wav"
+      "vo_g7_demo_recap": "assets/Audio/vo_g7_demo_recap.wav",
+      "vo_g7_demo_nudge": "assets/Audio/vo_g7_demo_nudge.wav"
     },
     "audio_text": {
       "vo_t1_w1": "यह है मीना।",
@@ -6951,13 +6954,14 @@ function mountSwiftpalPlatform(root,config,notify){
       "vo_pt_guided": "चलिए, साथ में करें!",
       "vo_pt_practice": "अब आपकी बारी! खेल में सही नाम वाले कार्ड इकट्ठे कीजिए।",
       "vo_g3_summary": "इस वाक्य में तीन नाम वाले शब्द हैं—राजू, खेत और गाय।",
-      "vo_sentence_instruction": "चित्र देखकर सही शब्द चुनकर वाक्य पूरा कीजिए।",
+      "vo_sentence_instruction": "सही शब्द चुनकर वाक्य पूरा कीजिए।",
       "vo_shabash": "शाबाश!",
       "vo_naam_tap_short": "नाम वाले शब्दों पर टैप कीजिए।",
       "vo_vakya_poora_short": "वाक्य पूरा कीजिए।",
       "vo_g7_demo_intro": "आइए देखें, सही नाम वाला शब्द चुनकर वाक्य कैसे पूरा करते हैं।",
       "vo_g7_demo_question": "देखिए, रात में क्या दिखाई देता है?",
-      "vo_g7_demo_recap": "रात में चाँद दिखाई देता है।"
+      "vo_g7_demo_recap": "रात में चाँद दिखाई देता है।",
+      "vo_g7_demo_nudge": "चाँद पर टैप कीजिए।"
     },
     "image": {
       "obj_billi": "assets/Images/obj_billi.webp",
@@ -7186,13 +7190,14 @@ function mountSwiftpalPlatform(root,config,notify){
       "vo_why_roz": 4.04,
       "vo_why_vah": 5.28,
       "vo_g3_summary": 5.24,
-      "vo_sentence_instruction": 4.4,
+      "vo_sentence_instruction": 2.809,
       "vo_shabash": 1.53,
       "vo_naam_tap_short": 3.05,
       "vo_vakya_poora_short": 1.84,
       "vo_g7_demo_intro": 4.44,
       "vo_g7_demo_question": 3.2,
-      "vo_g7_demo_recap": 2.76
+      "vo_g7_demo_recap": 2.76,
+      "vo_g7_demo_nudge": 1.525
     }
   },
   "slides": [
@@ -7773,9 +7778,9 @@ function mountSwiftpalPlatform(root,config,notify){
       "phase": "guided",
       "eis": "symbolic",
       "type": "SENTENCE_COMPLETE",
-      "prompt_hi": "वाक्य पूरा कीजिए।",
+      "prompt_hi": "सही शब्द चुनकर वाक्य पूरा कीजिए।",
       "audio": {
-        "prompt": "vo_vakya_poora_short",
+        "prompt": "vo_sentence_instruction",
         "hint1": "vo_g7_hint1",
         "hint2": "vo_g7_hint2",
         "hint3": "vo_g7_hint3",
@@ -7801,8 +7806,12 @@ function mountSwiftpalPlatform(root,config,notify){
           "question": "vo_g7_demo_question",
           "recap": "vo_g7_demo_recap",
           "cues": [
-            1.06,
-            1.62
+            0.23,
+            0.65,
+            1.07,
+            1.60,
+            1.91,
+            2.22
           ],
           "replacements": {
             "तारा": {
@@ -7815,7 +7824,8 @@ function mountSwiftpalPlatform(root,config,notify){
               "img": "obj_gubbara",
               "emoji": "🎈"
             }
-          }
+          },
+          "nudge": "vo_g7_demo_nudge"
         },
         "options": [
           {
@@ -7847,9 +7857,9 @@ function mountSwiftpalPlatform(root,config,notify){
       "phase": "guided",
       "eis": "symbolic",
       "type": "SENTENCE_COMPLETE",
-      "prompt_hi": "वाक्य पूरा कीजिए।",
+      "prompt_hi": "सही शब्द चुनकर वाक्य पूरा कीजिए।",
       "audio": {
-        "prompt": "vo_vakya_poora_short",
+        "prompt": "vo_sentence_instruction",
         "hint1": "vo_g8_hint1",
         "hint2": "vo_g8_hint2",
         "hint3": "vo_g8_hint3",
@@ -8121,8 +8131,39 @@ function mountSwiftpalPlatform(root,config,notify){
     "rest": "assets/UI/gate_rest.webp",
     "peek_ms": 1520,
     "hold_ms": 450,
-    "title_cue_ms": {"tutorial": 290, "guided": 300, "practice": 290},
-    "title_voice_ms": {"tutorial": [[290, 600], [1010, 1480]], "guided": [[300, 630], [930, 1550]], "practice": [[290, 1100]]}
+    "title_cue_ms": {
+      "tutorial": 290,
+      "guided": 300,
+      "practice": 290
+    },
+    "title_voice_ms": {
+      "tutorial": [
+        [
+          290,
+          600
+        ],
+        [
+          1010,
+          1480
+        ]
+      ],
+      "guided": [
+        [
+          300,
+          630
+        ],
+        [
+          930,
+          1550
+        ]
+      ],
+      "practice": [
+        [
+          290,
+          1100
+        ]
+      ]
+    }
   },
   "end_anim": {
     "cols": 6,
@@ -18340,10 +18381,31 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
      data: { scene_img, scene_emoji, sentence_pre, sentence_post, answer,
              options:[{word, img, emoji, audio}] } */
   const SENTENCE_ANSWER_CUES = {
-    /* [S01r9m] `correct` cues dropped: the praise is now a plain «शाबाश!» with no word in it */
-    G7: {sentence:[0.84, 1.52]},
-    G8: {sentence:[0.68, 1.08]}
+    G7: [0.26, 0.94, 1.20, 1.81, 2.15, 2.44],
+    G8: [0.29, 0.72, 1.14, 1.36, 1.69, 2.15]
   };
+  function readCompletedSentence(card, src, cues, done){
+    const parts = [".sc-pre", ".sc-fill", ".sc-post"].map(selector=> card.querySelector(selector));
+    if(!cues || cues.length === 2){
+      sayHighlighted(src, parts, cues && [0, ...cues], done);
+      return;
+    }
+    const words = parts.flatMap(part=>{
+      if(part.classList.contains("sc-fill")) return [part];
+      if(!part.querySelector(".sc-word")){
+        const nodes = part.textContent.split(/(\s+)/u).filter(Boolean).map(token=>{
+          if(/^\s/u.test(token)) return document.createTextNode(token);
+          const word = document.createElement("span");
+          word.className = "sc-word";
+          word.textContent = token;
+          return word;
+        });
+        part.replaceChildren(...nodes);
+      }
+      return [...part.querySelectorAll(".sc-word")];
+    });
+    sayHighlighted(src, words, words.length === cues.length ? cues : null, done);
+  }
   SlideModules.SENTENCE_COMPLETE = {
     mount(host, slide){
       const d = slide.data;
@@ -18426,9 +18488,11 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
 
       const settle = (el)=>{
         state.locked = true;
+        blank.classList.remove("is-nudge");
         blank.classList.add("filled");
         blank.innerHTML = '<span class="sc-fill">' + d.answer + "</span>";
         hlWord(blank.querySelector(".sc-fill"), d.matra, { glow:true });
+        el.classList.remove("is-nudge", "is-reading");
         el.classList.add("is-correct");
         /* the right word is chosen: the other options are greyed out and can no longer be tapped */
         [...optRow.children].forEach(x => { if(x !== el){ x.classList.remove("is-nudge", "is-reading"); x.classList.add("is-frozen"); x.setAttribute("aria-disabled", "true"); } });
@@ -18445,18 +18509,15 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
         hints.stop();
         const unlock = ()=>{ setNavActive(true);
           $("navBtn").onclick = ()=> completeSlide(hints.total() === 0); };
-        if(d.tap_fill){
-          const fill = blank.querySelector(".sc-fill");
-          const answerCues = SENTENCE_ANSWER_CUES[slide.id];
-          const readCompleted = (withPraise, done)=>{
-            const src = withPraise ? A(slide, "correct") : clip(el.dataset.sent);
-            const cues = withPraise ? answerCues?.correct : answerCues?.sentence;
-            sayHighlighted(src, [fill], cues, done);
-          };
-          state.replayAudio = ()=> readCompleted(false);
-          readCompleted(!hints.revealed(), unlock);
-        } else if(hints.revealed()) setTimeout(unlock, 900);
-        else say(A(slide, "correct"), unlock);
+        const sentence = clip(el.dataset.sent);
+        const praise = hints.revealed() ? null : A(slide, "correct");
+        if(sentence){
+          const read = done=> readCompletedSentence(card, sentence, SENTENCE_ANSWER_CUES[slide.id], done);
+          state.replayAudio = ()=> read(unlock);
+          if(praise) say(praise, ()=> read(unlock));
+          else read(unlock);
+        } else if(praise) say(praise, unlock);
+        else setTimeout(unlock, 900);
       };
 
       /* DRAG, NOT TAP. The SME's note is explicit in two places — «the option card SNAPS INTO
@@ -18525,6 +18586,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
           const target = [...demo.querySelectorAll(".sc-opt")].find(el => el.dataset.word === d.demo.answer);
           if(!target){ readPractice(); return; }
           const box = demo.querySelector(".sc-blank");
+          const demoCard = demo.querySelector(".sc-card");
           demo.inert = true;
           demo.classList.add("sc-demo");
           demo.querySelectorAll(".sc-opt").forEach(option=>{
@@ -18569,9 +18631,10 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
             demo.querySelectorAll(".sc-opt").forEach(o=>{ if(o !== target) o.style.pointerEvents = "none"; });
             target.style.cursor = "pointer";
             /* demoRunning off while it waits: the speaker, the idle reminder and the "VO busy" input lock
-               all key off it, and a waiting demo is not busy. The speaker re-asks the demo question. */
+               all key off it, and a waiting demo is not busy. */
             state.demoRunning = false;
-            state.replayAudio = ()=> say(clip(d.demo.question), ()=>{});
+            const nudge = clip(d.demo.nudge);
+            state.replayAudio = ()=> sayAll([clip(d.demo.question), nudge].filter(Boolean));
             let tapped = false;
             const onDemoTap = (e)=>{
               if(tapped || !demo.isConnected || isPlaying) return;
@@ -18596,10 +18659,14 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
                 word.className = "sc-fill";
                 word.textContent = d.demo.answer;
                 box.append(word);
-                sayHighlighted(clip(d.demo.recap), [word], d.demo.cues, ()=> setTimeout(practice,720));
+                readCompletedSentence(demoCard, clip(d.demo.recap), d.demo.cues, ()=> setTimeout(practice,720));
               });
             };
             target.addEventListener("click", onDemoTap);
+            target.onkeydown = e=>{
+              if((e.key === "Enter" || e.key === " ") && !e.repeat) onDemoTap(e);
+            };
+            if(nudge) say(nudge);
           });
         } else readPractice();
         return;

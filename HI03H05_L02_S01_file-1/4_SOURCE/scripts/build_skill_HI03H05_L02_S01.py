@@ -187,7 +187,9 @@ slides = [
            "intro": L.vo("vo_g7_demo_intro", "आइए जानते हैं कि सही शब्द चुनकर वाक्य पूरा कैसे करना है।", ext="wav"),
            "question": L.vo("vo_g7_demo_question", "देखिए, रात में क्या दिखाई देता है?", ext="wav"),
            "recap": L.vo("vo_g7_demo_recap", "रात में चाँद दिखाई देता है।", ext="wav"),
-           "cues": [0.727, 1.101],
+           "instruction_hi": "सही नाम वाला शब्द चुनकर वाक्य पूरा कीजिए।",
+           "nudge": L.vo("vo_g7_demo_nudge", "चाँद पर टैप कीजिए।", ext="wav"),
+           "cues": [0.23, 0.65, 1.07, 1.60, 1.91, 2.22],
            "replacements": {
                "तारा": {"word": "चिड़िया", "img": L.img("obj_chidiya", "🐦"), "emoji": "🐦"},
                "सूरज": {"word": "गुब्बारा", "img": L.img("obj_gubbara", "🎈"), "emoji": "🎈"},

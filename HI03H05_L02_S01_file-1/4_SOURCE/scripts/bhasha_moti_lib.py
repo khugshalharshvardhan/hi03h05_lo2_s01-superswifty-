@@ -219,9 +219,11 @@ class Lesson:
                  "sent": self.vo("vo_sent_%s_%s" % (sid.lower(), s), pre + w + post)}
                 for w, s, k, e in options]
         a = self._rungs(sid, p, "फिर से देखिए। " + p, p, hint3, correct)
-        a["prompt"] = self.vo("vo_sentence_instruction", p, ext="wav")
+        instruction = "सही शब्द चुनकर वाक्य पूरा कीजिए।"
+        a["prompt"] = self.vo("vo_sentence_instruction", instruction, ext="wav")
+        a["correct"] = self.vo("vo_shabash", "शाबाश!", ext="wav")
         return {"id": sid, "phase": "guided", "eis": "symbolic", "type": "SENTENCE_COMPLETE",
-                "prompt_hi": p, "audio": a,
+                "prompt_hi": instruction, "audio": a,
                 "data": {"sentence_pre": pre, "sentence_post": post, "answer": answer, "tap_fill": True,
                          "hint3_hand": self.hand.get(sid, False),
                          "scene_img": self.img(scene, scene_emoji), "scene_emoji": scene_emoji,

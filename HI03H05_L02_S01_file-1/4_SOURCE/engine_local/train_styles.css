@@ -736,7 +736,7 @@ body.guided-page .stage{ background:#E2F4DE url("assets/UI/mint_watercolor.jpg")
 .wh-w > .ink-box{ padding-inline:8px; }
 .wh-narrated .wh-w{ min-block-size:100px; }
 .wh-cat:is(.wh-cat-off, .wh-seq-hidden){ block-size:0; margin-block-start:0; overflow:hidden; }
-.rp-word, .wh-txt, .sc-optlbl, .sc-fill{ transition:scale 140ms ease-out; }
+.rp-word, .wh-txt, .sc-optlbl, .sc-pre, .sc-post, .sc-fill{ transition:scale 140ms ease-out; }
 .wh-txt{ --spoken-scale:1.24; }
 :is(.rp-card .rp-word, .wh-w .wh-txt, .sc-opt .sc-optlbl).wh-spoken{
   scale:var(--spoken-scale,1.14);
@@ -816,12 +816,17 @@ body.guided-page .stage{ background:#E2F4DE url("assets/UI/mint_watercolor.jpg")
   box-shadow:0 0 0 3px #F7B84F, 0 9px 18px rgba(90,60,20,.2);
 }
 .sc-card .sc-blank.filled .sc-fill{ color:#FF8A00; }
+.sc-card :is(.sc-word,.sc-pre,.sc-post).wh-spoken{
+  color:#FF8A00;
+  text-shadow:0 0 12px rgba(255,138,0,.44);
+}
 .sc-fill.wh-spoken{
   scale:1.18;
   text-shadow:0 0 12px rgba(255,138,0,.44);
 }
 @media(prefers-reduced-motion:reduce){
   .wh-rcard.wh-spoken{ translate:none; }
+  .sc-card :is(.sc-word,.sc-pre,.sc-post).wh-spoken{ text-decoration:underline; }
   .sc-fill.wh-spoken{ scale:1; text-decoration:underline; }
 }
 .wh-rcard{ padding:7px 16px; }
@@ -864,9 +869,6 @@ body.guided-page .stage{ background:#E2F4DE url("assets/UI/mint_watercolor.jpg")
 .sc-tapfill .sc-card.sc-done{ background:#fff; border-color:#E4ECF7; }
 .sc-tapfill .sc-card .sc-blank.filled{
   padding-inline:0; min-width:0; border:0; background:transparent; box-shadow:none;
-}
-.sc-tapfill .sc-opt.is-correct{
-  background:#fff; border-color:#8BBFFF; box-shadow:0 5px 0 rgba(11,61,140,.12);
 }
 .sc-opt{ width:152px; }
 .sc-optpic{ height:110px; }
