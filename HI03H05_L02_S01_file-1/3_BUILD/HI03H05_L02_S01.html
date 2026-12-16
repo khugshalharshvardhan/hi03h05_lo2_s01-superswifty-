@@ -4204,6 +4204,25 @@ body.guided-page .stage{ background:#E2F4DE url("assets/UI/mint_watercolor.jpg")
 }
 @media(prefers-reduced-motion:reduce){ .sc-demo-ghost{ animation:none; } }
 
+/* [S01r10b] WHOLE PICTURES. The art is square, the old windows were wide, so balloons, feet and heads
+   were cut. Every answer card now has a square window, and the clip slots grow to match. */
+.sc-opt .sc-optpic{ height:auto; aspect-ratio:1; object-position:center; }
+.rt-card{ --rope-photo-height:222px; }
+.rs-card{ --rope-photo-height:132px; }
+.rs-n3 .rs-card{ --rope-photo-height:122px; }
+.rp-card:is(.rt-card,.rs-card) .rp-img{ object-position:center; }
+.nm-card{ --rope-photo-height:218px; } .lr-card{ --rope-photo-height:190px !important; }   /* these four are tall 3:4 pictures */
+.rs-stage .rp-sort{ height:226px; }
+.rs-pt{ min-height:200px; } .rs-cell{ height:198px; }
+.rs-n3 .rs-pt, .rs-n3 .rs-cell{ min-height:186px; } .rs-n3 .rs-cell{ height:186px; }
+/* [S01r10b] tap to place: the chosen card lifts and the open clips glow */
+.rs-card:not(.rs-placed), .rs-zone.rs-ready{ cursor:pointer; }
+.rs-card.rs-picked{ translate:0 -8px; border-color:#F7C948; box-shadow:0 0 0 6px rgba(247,201,72,.6),0 14px 22px rgba(90,60,20,.22); }
+.rs-card{ transition:translate .18s ease-out, box-shadow .25s ease, border-color .25s ease, opacity .3s ease; }
+.rs-zone.rs-ready:not(.filled) .rs-pt:empty{ border-color:#F0B429; background:#FFF4D6; animation:rsReady 1.1s ease-in-out infinite; }
+@keyframes rsReady{ 50%{ box-shadow:0 0 0 6px rgba(247,201,72,.4); } }
+@media(prefers-reduced-motion:reduce){ .rs-zone.rs-ready .rs-pt:empty{ animation:none !important; } }
+
 /* --- the rope LANDING (deck slide 3) --- */
 .sg-content.lr-content{ max-width:880px; gap:24px; margin-bottom:184px; }
 .sg-title.lr-title{ font-size:64px; color:#123E8C; letter-spacing:.5px;
@@ -4447,15 +4466,7 @@ canvas:active{cursor:grabbing}
   background:url(assets/UI/nudge_hand_new.svg) center/contain no-repeat;
   filter:drop-shadow(0 2px 3px #50291480);
 }
-#tutorialCue,#boxHand{z-index:3}
-#tutorialCue{translate:-41% 0}
-#tutorialCue[data-gesture=drag]{animation:demoDrag 1.65s ease-in-out infinite}
-#tutorialCue[data-gesture=swipe],#boxHand{animation:demoSwipe 1.45s ease-in-out infinite}
-#boxHand{translate:-41% 0}
-#boxHand[data-gesture=back]{animation:demoBack 1.45s ease-in-out infinite}
-#boxHand[data-gesture=forward]{animation:demoDrag 1.65s ease-in-out infinite}
-@keyframes demoBack{0%,100%{transform:translateX(50%);opacity:.65}60%{transform:translateX(-70%);opacity:1}}
-.game-hand[hidden],.balloon-flight .game-hand,.balloon-flight #categoryReminder,
+.balloon-flight #categoryReminder,
 main:has(> #intro:not([hidden])) #categoryReminder{display:none}
 /* [S01r9t] the category sign: a painted wooden board (same look as the start-line sign) with a
    parchment panel, nails, twisted ropes, a ringed medallion per category, a shine and a swing-in */
@@ -4524,7 +4535,7 @@ main:has(> #intro:not([hidden])) #categoryReminder{display:none}
   0%,48%,100%{rotate:0deg} 12%{rotate:-2.6deg} 24%{rotate:2.3deg} 36%{rotate:-1.1deg}
 }
 @media(prefers-reduced-motion:reduce){#categoryReminder.idle{animation:none}}
-@media(prefers-reduced-motion:reduce){.game-hand,#tutorialCue,#boxHand{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.game-hand{animation:none!important}}
 .overlay{position:absolute;inset:0;display:none;place-items:center;background:#153d4666;backdrop-filter:blur(3px);z-index:6}
 article{background:#fff8df;border:5px solid white;border-radius:30px;padding:3%;text-align:center;color:#16446b;font-size:2.4cqw;box-shadow:0 15px 50px #12394f66}
 article{animation:panelArrive .48s cubic-bezier(.2,.8,.25,1.15) both}
@@ -4660,8 +4671,6 @@ main > canvas{position:absolute;left:calc(var(--bl,0px)*-1);top:calc(var(--bt,0p
 <main data-theme="river" tabindex="-1"><canvas width="1280" height="720"></canvas>
 <div id="flightLabel" role="status" hidden></div>
 <div id="farewellFade" aria-hidden="true"></div>
-<div id="tutorialCue" class="game-hand" aria-hidden="true" hidden></div>
-<div id="boxHand" class="game-hand" aria-hidden="true" hidden></div>
 <div id="categoryReminder"><span aria-hidden="true"></span><b></b></div>
 <div id="intro" class="overlay" hidden><article>
   <h1>कैसे खेलें</h1>
@@ -4712,7 +4721,7 @@ function mountSwiftpalPlatform(root,config,notify){
     {logs:[355,1828], pits:[[958,85],[2265,90]], plats:[[500,112,64],[1370,120,104],[2690,116,78]], diamondGaps:[[1,-64,.63],[4,34,.75]]},
     {logs:[355,1389,2270], pits:[[940,100],[1825,94]], plats:[[500,112,72],[2690,120,114],[3140,114,92]], diamondGaps:[[1,94,.4],[4,-61,.7]]}
   ];
-  const BOX_SIZE=114, BOX_HALF=BOX_SIZE/2, BOX_BOTTOM=ground-187, BOX_TOP=BOX_BOTTOM-BOX_SIZE;
+  const BOX_SIZE=160, BOX_HALF=BOX_SIZE/2, BOX_BOTTOM=ground-187, BOX_TOP=BOX_BOTTOM-BOX_SIZE;
   const BRICK_HITS=[2,3,3,2,2,3];
   const FIRST_BOX_X=1510, BOX_SPACING=620;
   // Leave the introductory obstacles in place and open up the space between encounters.
@@ -4721,12 +4730,12 @@ function mountSwiftpalPlatform(root,config,notify){
   /* [S01r9o] SWIFTY IS BIGGER, AND GEMS ARE HER POWER. She is drawn 1.2x and each gem grows her a
      little more, up to 1.34x - capped so she still walks under the lowest picture box. The collision
      height grows with her (PH), so coins, gems and boxes are reached where they look reached. */
-  const SW_BASE=1.2, SW_MAX=1.34, SW_STEP=.035;
+  const SW_BASE=1.3, SW_MAX=1.44, SW_STEP=.035;   // [S01r10c] a size up (was 1.2 / 1.34)
   let swScale=SW_BASE, swTarget=SW_BASE;
   const PH=()=>PLAYER_HEIGHT*swScale;
   /* [S01r9o] picture boxes stand at different heights instead of one flat row (world px; + is lower).
      The first box of stage 1 stays at 0 for the tutorial. Lowest bottom = ground-175, which clears
-     Swifty at SW_MAX (155px) on foot; the highest needs a 127px hop of a 255px jump. */
+     Swifty at SW_MAX (167px) on foot; the highest needs an 80px hop of a 287px jump. */
   const BOX_OFFSETS=[0,-56,12,-30,8,-46];
   /* [S01r9p] THORNS + A CLEAR START. Coins begin a little ahead of Swifty instead of right in front
      of her when a stage opens. Patches of sharp thorny grass sit on the path between the boxes:
@@ -4735,7 +4744,7 @@ function mountSwiftpalPlatform(root,config,notify){
   const OBSTACLE_HALF=34;
   const FOOT_HALF=11, PIT_EDGE=12, RAVINE_SLOW_DEPTH=24;
   // At constant gravity, jump height scales with the square of launch speed.
-  const JUMP_HEIGHT_FACTOR=1.20;
+  const JUMP_HEIGHT_FACTOR=1.35;                 // [S01r10c] was 1.20
   const JUMP_SPEED=19*Math.sqrt(JUMP_HEIGHT_FACTOR), LAUNCH_ROCK_JUMP_SPEED=23*Math.sqrt(JUMP_HEIGHT_FACTOR);
   const DIAMOND_SCALE=1.42, DIAMOND_RADIUS=17*DIAMOND_SCALE;
   const TURTLE_HALF=31, TURTLE_HEIGHT=43, HURT_TIME=650;
@@ -4900,6 +4909,17 @@ function mountSwiftpalPlatform(root,config,notify){
   /* [S01r9x] start-line plate: at = when it pulls free (Infinity = still waiting), done = it hangs up top */
   let plate={at:Infinity,from:null,done:false};
   const PLATE_PULL=420, PLATE_FLY=1350, PLATE_X=182, PLATE_W=150, PLATE_H=51.5;
+  /* [S01r10c] THE CAMERA LOOKS UP. camUp (world px) slides the whole world down when Swifty nears the top
+     of the screen - a big jump, stacked air jumps, or standing on a high box - so she is never out of
+     sight, and eases back as she comes down. */
+  let camUp=0;
+  function followUp(dt,travelling){
+    const head=y-PH()+B.y;                            // px from the top edge of the screen when camUp is 0
+    const want=travelling?0:Math.max(0,110-head);
+    camUp+=(want-camUp)*Math.min(1,.16*dt);
+    if(!travelling) camUp=Math.max(camUp,18-head);    // however fast she climbs, her head stays on screen
+    if(want===0&&camUp<.3) camUp=0;
+  }
   let airJumps=0;                 // [S01r9r] stored air jumps: every gem collected = one extra jump in mid-air
   const AIR_JUMP_SPEED=JUMP_SPEED*.92;
   const intro=$('#intro');
@@ -4925,7 +4945,7 @@ function mountSwiftpalPlatform(root,config,notify){
     reminder.querySelector('b').textContent=st.cat;
     reminder.dataset.cat=st.cat;                        // [S01r9t] ring colour + swing-in for each stage
     resetPlate();                                       // [S01r9x] hidden until the ground plate flies up
-    speed=0;buffer=0;grace=0;airT=0;jumpActive=false;face=1;x=90;y=ground;v=0;cam=0;keys={};earlyWarned=false;falls={};safeX=90;
+    speed=0;buffer=0;grace=0;airT=0;jumpActive=false;face=1;x=90;y=ground;v=0;cam=0;camUp=0;keys={};earlyWarned=false;falls={};safeX=90;
     items=st.cards.map((card,i)=>{ const top=BOX_TOP+BOX_OFFSETS[(i+stage*2)%BOX_OFFSETS.length];
       return {...card,x:FIRST_BOX_X+i*BOX_SPACING,top,bottom:top+BOX_SIZE,done:false,hits:0,shakeUntil:0,glowUntil:0,
       hitsToBreak:BRICK_HITS[(i+stage)%BRICK_HITS.length],hitUntil:0}; });
@@ -4933,14 +4953,14 @@ function mountSwiftpalPlatform(root,config,notify){
     logs=co.logs.map(lx=>({x:courseX(lx),w:70}));
     pits=co.pits.map(([px,w])=>({x:courseX(px),w}));
     plats=co.plats.map(([px,w,h])=>({x:courseX(px),w,h}));
-    if(co.firstBoxRock) plats.push({x:items[0].x-250,w:108,h:105});
+    if(co.firstBoxRock) plats.push({x:items[0].x-272,w:108,h:105});
     blocks=[...logs.map(log=>({...log,top:ground-52})),
             ...plats.map(platform=>({...platform,top:ground-platform.h}))];
     launchRock=co.firstBoxRock ? blocks[blocks.length-1] : null;
     // Entries give the gap after a box, the offset from its midpoint, and the lift above the box top.
     diamonds=co.diamondGaps.map(([index,offset,lift])=>({
       x:(items[index].x+items[index+1].x)/2+offset,
-      y:BOX_TOP-Math.round(BOX_SIZE*lift),collected:false
+      y:BOX_BOTTOM-114-Math.round(114*lift),collected:false   // [S01r9z] gem heights do not follow the bigger box
     }));
     /* [S01r9o] more gems: one over every pit (caught mid-jump) and one above every rock ledge */
     const gemFree=(gx,gy)=>!diamonds.some(d=>Math.hypot(d.x-gx,d.y-gy)<120)&&
@@ -4992,36 +5012,16 @@ function mountSwiftpalPlatform(root,config,notify){
       addCoin(mid-150,ground-120); addCoin(mid+150,ground-120);
     }
     for(const card of items){
-      addCoin(card.x-48,card.top-52); addCoin(card.x,card.top-78); addCoin(card.x+48,card.top-52);
+      addCoin(card.x-52,card.top-29); addCoin(card.x,card.top-48); addCoin(card.x+52,card.top-29);
     }
     for(let cx=170;cx<FIRST_BOX_X-260;cx+=95) addCoin(cx,ground-66);
     locked=false;
   }
 
   /* ---------------------------------------------------------------- tutorial (stage 1 only) */
-  const cue=$('#tutorialCue'), boxHand=$('#boxHand');
-  let cueRevision=0;
-  function showGestureCue(mode){
-    cue.hidden=!mode;
-    if(mode) cue.dataset.gesture=mode;
-    return ++cueRevision;
-  }
-  function showBoxAssist(travelling){
-    const assisted=basketMisses>=2&&(!earlyWarned||basketMisses>=3)&&total===stageStartTotal;
-    const target=assisted?[...items].reverse().find(box=>box.ok&&!box.done)
-      :stage===0&&tutorial===3&&!items[0].done?items[0]:null;
-    boxHand.hidden=Boolean(travelling||!intro.hidden||!target);
-    if(boxHand.hidden) return;
-
-    const screenX=target.x-cam;
-    const offscreen=screenX<40||screenX>W-40;
-    boxHand.dataset.gesture=offscreen?(screenX<40?'back':'forward'):'swipe';
-    boxHand.style.left=Math.max(56,Math.min(W-56,screenX))/W*100+'%';
-    boxHand.style.top=(offscreen?ground-55:target.bottom+78)/H*100+'%';
-  }
+  /* [S01r10a] no hand during play: the how-to-play screen shows the gestures, the voice guides the rest */
   function guide(n){
     tutorial=n;
-    showGestureCue(n===1?'drag':n===2?'swipe':null);
     if(stage!==0) return;
     if(n===1) vo(CFG.stages[0].instr,()=>{
       if(tutorial===1) vo(VO('tut_move'));
@@ -5352,10 +5352,6 @@ function mountSwiftpalPlatform(root,config,notify){
       sfx('land');
       falls[k]=(falls[k]||0)+1;
       vo(VO('fall'));
-      if(falls[k]>=2){
-        const hint=showGestureCue('swipe');
-        later(()=>{ if(tutorial!==2&&hint===cueRevision) showGestureCue(null); },2600);
-      }
       post('fall',{stage:stage+1}); }
     /* tutorial progression */
     if(stage===0&&tutorial===1&&x>245) guide(2);
@@ -5447,7 +5443,7 @@ function mountSwiftpalPlatform(root,config,notify){
     loadRoundPictures(stage+1);
     locked=true;
     speed=0; keys={}; face=1;
-    clearGesture(); showGestureCue(null);
+    clearGesture();
     main.classList.add('balloon-flight');
     ride={phase:'board',start:time,fromStage:stage,cx:finishX+32,base:ground,fromX:x,fromY:y};
     burst(ride.cx,ground-235,'#FFE69D');
@@ -5601,7 +5597,7 @@ function mountSwiftpalPlatform(root,config,notify){
   function T(t,x,y,s,col='#173d59'){g.font=FONT().replace('%s',s);g.textAlign='center';g.fillStyle=col;g.fillText(t,x,y)}
   function RS(x,y,w,h,r,col,stroke,lw){roundedRect(x,y,w,h,r);if(col){g.fillStyle=col;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||2.5;g.lineJoin='round';g.stroke()}}
   function line(x1,y1,x2,y2,col,lw){g.strokeStyle=col;g.lineWidth=lw;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
-  function drawScenery(lift){
+  function drawScenery(flight,lift){        // flight fades the fair out (balloon ride); lift only tilts the view up
     const bounds=main.getBoundingClientRect();
     if(!bounds.width) return;
     const scale=bounds.width/W, width=window.innerWidth, height=window.innerHeight;
@@ -5616,7 +5612,7 @@ function mountSwiftpalPlatform(root,config,notify){
     const wide=scene?width/scale:W, tall=scene?height/scale:H;
     if(scene) context.setTransform(scale*dpr,0,0,scale*dpr,bounds.left*dpr,bounds.top*dpr);
     const sky=context.createLinearGradient(0,top,0,top+tall);
-    sky.addColorStop(0,lift?'#866294':'#BB8093');
+    sky.addColorStop(0,flight?'#866294':'#BB8093');
     sky.addColorStop(.55,'#F6B5A1');
     sky.addColorStop(1,'#A95833');
     context.fillStyle=sky;
@@ -5626,10 +5622,16 @@ function mountSwiftpalPlatform(root,config,notify){
       const pan=CALM?0:124;
       const imageScale=Math.max((wide+pan)/image.naturalWidth,(ground+85-top)/image.naturalHeight);
       const imageHeight=image.naturalHeight*imageScale;
-      const imageTop=ground+85-imageHeight+lift*.8;
+      const imageTop=ground+85-imageHeight+Math.max(lift*.8,lift-80);   // never leaves a gap above the ground
       context.save();
-      context.globalAlpha=1-Math.min(1,lift/450);
+      context.globalAlpha=1-Math.min(1,flight/450);
       context.drawImage(image,left-Math.min(pan,cam*.06),imageTop,image.naturalWidth*imageScale,imageHeight);
+      if(imageTop>top){                               // looking up: the sky carries on, mirrored so there is no seam
+        context.save(); context.translate(0,2*imageTop); context.scale(1,-1);
+        context.beginPath(); context.rect(left,imageTop-.5,wide,imageTop-top+1); context.clip();
+        context.drawImage(image,left-Math.min(pan,cam*.06),imageTop,image.naturalWidth*imageScale,imageHeight);
+        context.restore();
+      }
       /* [S01r9o] THE GIANT WHEEL TURNS. The painted wheel sits at (1254.5, 673.7) in the 1600x900
          art, gondola ring ~32px. A soft sky-coloured patch (#FD986A, sampled) hides it and a drawn
          wheel turns in its place, slowly, kept hazy to sit in the painting. Still if reduced motion. */
@@ -5641,11 +5643,13 @@ function mountSwiftpalPlatform(root,config,notify){
     {
       const drift=CALM?0:time*.006;
       context.save();
-      context.globalAlpha=Math.max(0,1-lift/450);
+      context.globalAlpha=Math.max(0,1-flight/450);
       for(const [bx,by,sc,al,sp] of SKY_CLOUDS){
         const span=wide+700;
         const cx=left+(((bx-cam*.05*sp-drift*sp)%span)+span)%span-350;
-        skyCloud(context,cx,top+by*(ground-top)/535,sc,al);
+        const cy=top+by*(ground-top)/535+lift*.45;
+        skyCloud(context,cx,cy,sc,al);
+        if(lift>0) skyCloud(context,cx+260,cy-430,sc,al);   // more clouds higher up
       }
       context.restore();
     }
@@ -5966,43 +5970,104 @@ function mountSwiftpalPlatform(root,config,notify){
   }
   function coinRiver(){ g.beginPath(); g.arc(0,0,16,0,7); g.fillStyle='#f0bd4f'; g.fill(); g.strokeStyle=INK; g.lineWidth=2.5; g.stroke();
     g.beginPath(); g.arc(0,0,8,0,7); g.strokeStyle='#a06d1c'; g.lineWidth=2; g.stroke(); }
-  const BRICK_CRACKS=[
-    [[1,48],[11,50],[7,57],[15,64],[10,71],[2,76]],
-    [[112,25],[100,32],[104,42],[96,47],[104,55],[113,58]],
-    [[48,113],[53,103],[61,107],[65,99]]
+  /* [S01r9z] THE PICTURE CARD: glossy brick frame, a large bright picture, and the name on a puffy yellow
+     cloud along the foot (SME pick, option A), set low so the picture stays clear. Each card is painted once at 2x and reused. */
+  const CARD_PAD=12, CARD_CROP={          // what to frame in each picture: centre x, centre y, width used (fractions)
+    obj_dadi:[.5,.42,1],obj_gend:[.5,.525,.95],obj_kisan:[.45,.47,1],obj_school:[.5,.5,1],obj_meena:[.5,.335,.88],
+    obj_kutta:[.5,.485,1],obj_gaay:[.5,.5,1],obj_tota:[.5,.45,1],scn_gaon:[.5,.55,1],obj_billi:[.5,.47,.92],scn_lucknow:[.5,.45,1]};
+  const cardCache=new Map();
+  function cardArt(box){
+    const image=imgs[box.img], loaded=Boolean(image&&image.complete&&image.naturalWidth);
+    const key=box.img+'|'+box.word, old=cardCache.get(key);
+    if(old&&old.final) return old;
+    const font=!document.fonts||document.fonts.check('700 30px "Noto Sans Devanagari"',box.word);
+    if(old&&old.loaded===loaded&&old.font===font) return old;
+    const S=BOX_SIZE, art=document.createElement('canvas'), c=art.getContext('2d');
+    art.width=art.height=(S+2*CARD_PAD)*2;
+    c.scale(2,2); c.translate(CARD_PAD,CARD_PAD);
+    const rr=(x,y,w,h,r)=>{ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r);
+      c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); };
+    const fade=(y0,y1,...stops)=>{ const l=c.createLinearGradient(0,y0,0,y1); stops.forEach(([o,k])=>l.addColorStop(o,k)); return l; };
+    const shadow=(col,blur,dy)=>{ c.shadowColor=col; c.shadowBlur=blur*2; c.shadowOffsetY=dy*2; };
+    const FH=S, T0=11;                                 // frame height, brick thickness
+    c.save(); shadow('#4A1A1066',6,3); c.fillStyle='#7E2414'; rr(0,0,S,FH,11); c.fill(); c.restore();
+    let n=0;
+    const brick=(x,y,w,h)=>{
+      c.fillStyle=fade(y,y+h,[0,'#F58A5E'],[.3,['#E0593A','#D64E2E','#E6633E'][n++%3]],[1,'#BC3C1E']); rr(x,y,w,h,2.6); c.fill();
+      c.fillStyle='#FFC0A099'; rr(x+2.2,y+1.3,Math.max(2,w*.55),1.5,.7); c.fill(); };
+    c.save(); rr(1.2,1.2,S-2.4,FH-2.4,10); c.clip();
+    for(const by of [1.2,FH-T0]) for(let i=0;i<4;i++) brick(i*S/4+1.1,by,S/4-1.8,T0-1.8);
+    const rows=6, rh=(FH-2*T0)/rows;
+    for(const bx of [1.2,S-T0]) for(let i=0;i<rows;i++) brick(bx,T0+i*rh+.3,T0-1.8,rh-1.1);
+    c.restore();
+    const px=T0, py=T0, pw=S-2*T0, ph=108;
+    c.save(); rr(px,py,pw,ph,7); c.clip(); c.fillStyle='#FFF0CF'; c.fillRect(px,py,pw,ph);
+    if(loaded){
+      const [cx,cy,f]=CARD_CROP[box.img]||[.5,.5,1], iw=image.naturalWidth, ih=image.naturalHeight;
+      const sw=Math.min(iw*f,ih*pw/ph), sh=sw*ph/pw;
+      const sx=Math.max(0,Math.min(iw-sw,cx*iw-sw/2)), sy=Math.max(0,Math.min(ih-sh,cy*ih-sh/2));
+      const paint=(mode,alpha)=>{ c.globalCompositeOperation=mode; c.globalAlpha=alpha; c.drawImage(image,sx,sy,sw,sh,px,py,pw,ph); };
+      c.imageSmoothingQuality='high';
+      paint('source-over',1);
+      paint('soft-light',.45);                         // richer colour...
+      paint('screen',.34);                             // ...then brighter
+    } else { c.font='60px sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(box.emoji||'',S/2,py+ph/2); }
+    c.restore();
+    c.strokeStyle='#7E2414'; c.lineWidth=1.6; rr(px,py,pw,ph,7); c.stroke();
+    const cloud=(grow)=>{                              // the name cloud: a pill ringed with puffs
+      const x=6, y=121, w=S-12, h=35, puffs=6;
+      c.beginPath();
+      const puff=(px,py,r)=>{ c.moveTo(px+r+grow,py); c.arc(px,py,r+grow,0,Math.PI*2); };
+      for(let i=0;i<puffs;i++){
+        const u=(i+.5)/puffs, px=x+8+u*(w-16), bow=Math.sin(u*Math.PI);
+        puff(px,y+7-bow*2.5,w/puffs*.6); puff(px,y+h-7+bow*2,w/puffs*.58);
+      }
+      puff(x+8,y+h/2,h*.36); puff(x+w-8,y+h/2,h*.36);
+      c.rect(x+8,y+4,w-16,h-8);
+    };
+    c.save(); shadow('#5A1E0066',3,2); c.fillStyle='#D97A06'; cloud(1.7); c.fill(); c.restore();
+    c.fillStyle=fade(112,S+2,[0,'#FFE768'],[.55,'#FFCE2E'],[1,'#FFB508']); cloud(0); c.fill();
+    c.textAlign='center'; c.textBaseline='alphabetic'; c.lineJoin='round';
+    let size=36; c.font=FONT().replace('%s',size);
+    let m=c.measureText(box.word);
+    size*=Math.min(1,124/(m.actualBoundingBoxLeft+m.actualBoundingBoxRight),32/(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent));
+    c.font=FONT().replace('%s',String(size)); m=c.measureText(box.word);
+    const wx=S/2+(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2, wy=138.5+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
+    c.strokeStyle='#FFFFFF'; c.lineWidth=6; c.strokeText(box.word,wx,wy);   // white outline
+    c.strokeStyle=c.fillStyle='#4A1208'; c.lineWidth=.9; c.strokeText(box.word,wx,wy); c.fillText(box.word,wx,wy);
+    const made={art,loaded,font,final:loaded&&font};
+    cardCache.set(key,made);
+    return made;
+  }
+  /* the how-to-play tablet shows the same card */
+  let introCard=null;
+  function dressIntro(){
+    const card=cardArt(CFG.stages[0].cards[0]);
+    if(introCard===card) return;
+    introCard=card;
+    const target=$('.intro-target'), edge=-100*CARD_PAD/BOX_SIZE+'%';
+    target.querySelector('canvas')?.remove();
+    card.art.style.cssText=`position:absolute;left:${edge};top:${edge};width:${100+200*CARD_PAD/BOX_SIZE}%;height:auto`;
+    target.style.background='none';
+    target.prepend(card.art);
+  }
+  const BRICK_CRACKS=[                                 // world px on the card; none crosses the name
+    [[0,40],[13,45],[6,56],[19,66],[11,78],[2,86]],
+    [[160,28],[146,36],[152,50],[140,58],[151,70],[159,75]],
+    [[70,0],[77,9],[67,17],[81,28]]
   ];
   function pictureBox(box){
     const motion=CALM?0:Math.max(0,(box.hitUntil-time)/185);
     const shake=CALM?0:Math.max(0,(box.shakeUntil-time)/380);
     const top=box.top-4*Math.sin(motion*Math.PI);
-    const center=box.x+shake*7*Math.sin(shake*Math.PI*8);
-    const left=center-BOX_HALF;
-    const frame=art.brick_box;
-    R(left+3,top+4,BOX_SIZE,BOX_SIZE,8,'#502B2938');
-    if(frame.complete&&frame.naturalWidth){
-      g.drawImage(frame,left,top,BOX_SIZE,BOX_SIZE);
-    } else {
-      RS(left,top,BOX_SIZE,BOX_SIZE,8,'#C15D40','#8A4937',2);
-      R(left+14,top+14,BOX_SIZE-28,BOX_SIZE-28,6,'#FFF0CF');
-    }
-    pic(box,center,top+18,70,55);
+    const left=box.x+shake*7*Math.sin(shake*Math.PI*8)-BOX_HALF;
+    const full=BOX_SIZE+2*CARD_PAD;
+    g.drawImage(cardArt(box).art,left-CARD_PAD,top-CARD_PAD,full,full);
     g.save();
-    g.textBaseline='alphabetic';
-    g.font=FONT().replace('%s','23');
-    const ink=g.measureText(box.word);
-    const width=Math.max(ink.width,ink.actualBoundingBoxLeft+ink.actualBoundingBoxRight);
-    const height=ink.actualBoundingBoxAscent+ink.actualBoundingBoxDescent;
-    const size=23*Math.min(1,76/Math.max(1,width),21/Math.max(1,height));
-    g.font=FONT().replace('%s',String(size));
-    const fitted=g.measureText(box.word);
-    const baseline=top+87+(fitted.actualBoundingBoxAscent-fitted.actualBoundingBoxDescent)/2;
-    T(box.word,center,baseline,size,'#563A33');
-    g.strokeStyle='#753723';
-    g.lineWidth=2.1;
-    g.lineJoin='round';
+    g.strokeStyle='#5E2412'; g.lineWidth=2.6; g.lineJoin='round';
     for(const points of BRICK_CRACKS.slice(0,box.hits===2?3:box.hits)){
       g.beginPath();
-      points.forEach(([x,y],i)=>i?g.lineTo(left+x,top+y):g.moveTo(left+x,top+y));
+      points.forEach(([px,py],i)=>i?g.lineTo(left+px,top+py):g.moveTo(left+px,top+py));
       g.stroke();
     }
     g.restore();
@@ -6190,7 +6255,7 @@ function mountSwiftpalPlatform(root,config,notify){
     }
     const can=g.createLinearGradient(cx-11,0,cx+11,0);   // the burner coil
     can.addColorStop(0,'#3B4048'); can.addColorStop(.45,'#B9C2CB'); can.addColorStop(1,'#353A41');
-    g.fillStyle=can; g.beginPath(); g.roundRect(cx-11,by,22,9,3); g.fill();
+    g.fillStyle=can; roundedRect(cx-11,by,22,9,3); g.fill();
     g.strokeStyle='#22262B'; g.lineWidth=1; g.beginPath();
     for(let i=1;i<4;i++){ g.moveTo(cx-11,by+i*2.25); g.lineTo(cx+11,by+i*2.25); } g.stroke();
   }
@@ -6326,20 +6391,21 @@ function mountSwiftpalPlatform(root,config,notify){
     g.setTransform(canvas.width/B.w,0,0,canvas.height/B.h,B.x*canvas.width/B.w,B.y*canvas.height/B.h);
     const river=theme()==='river';
     const travelling=ride&&ride.phase!=='drift';
-    const lift=travelling?Math.max(0,ground-ride.base-90):0;
-    if((lift>270)!==backdropAirborne){
-      backdropAirborne=lift>270;
+    const flight=travelling?Math.max(0,ground-ride.base-90):0, lift=Math.max(flight,camUp);
+    if((flight>270)!==backdropAirborne){
+      backdropAirborne=flight>270;
       backdropHost.classList.toggle('pg-airborne',backdropAirborne);
     }
     g.clearRect(-B.x,-B.y,B.w,B.h);
-    drawScenery(lift);
-    if(lift>0) drawFlightSky(lift);
+    drawScenery(flight,lift);
+    if(flight>0) drawFlightSky(flight);
     g.save(); g.translate(-cam,lift);
     /* Ground and visible rock faces share the gap edges. */
     const ps=pits.slice().sort((a,b)=>a.x-b.x); let a=Math.min(-200,cam-B.x-40);
     for(const pit of ps) drawRavine(pit);
     for(const p of ps){ grassPath(a,p.x); a=p.x+p.w; }
     grassPath(a,finishX+900+B.x);
+    if(!intro.hidden) dressIntro();
     updatePlate();
     drawStartingFlag(CFG.stages[stage].cat);
     $('#categoryReminder').classList.toggle('idle',plate.done&&!locked&&time-lastInput>=4200);
@@ -6371,11 +6437,6 @@ function mountSwiftpalPlatform(root,config,notify){
       pictureBox(box);
       line(box.x-22,ground+4,box.x+22,ground+4,'#FFF0A0',2.4);
     }
-    if(!cue.hidden){
-      cue.style.left=Math.max(78,Math.min(W-78,x-cam))/W*100+'%';
-      cue.style.top=(ground+10)/H*100+'%';
-    }
-    showBoxAssist(travelling);
     for(const diamond of diamonds) if(!diamond.collected) drawDiamond(diamond.x,diamondY(diamond));
     const departing=ride?.fromStage===stage;
     if(!departing) drawBalloon(finishX+32,ground,finishReady());
@@ -6418,6 +6479,7 @@ function mountSwiftpalPlatform(root,config,notify){
       advanceBalloonRide();
       swScale+=(swTarget-swScale)*Math.min(1,.12*dt);   // [S01r9o] grow smoothly after a gem
       for(let i=0,n=Math.ceil(dt);i<n;i++) step(dt/n);
+      followUp(dt,Boolean(ride&&ride.phase!=='drift'));
       render();
     }
     raf=requestAnimationFrame(loop);
@@ -19394,7 +19456,11 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
        wrong 3  a naming card: glow it + its clip, hand, only that card + clip accept, its reveal line
                 a distractor: its «… इसे नीचे रहने दीजिए।» line, then guide the first remaining
                 naming card in tray order as above
-     A drop outside the clips, on a full clip, or a tap (name only) is never counted. */
+     A drop outside the clips or on a full clip is never counted.
+     [S01r10b] TAP WORKS TOO (every earlier screen is tap-only); dragging still does.
+       one kind of clip (Page 8)   tap a card: a naming word flies to the next free clip, an action
+                                   word counts as a wrong answer
+       several kinds (Page 9)      tap a card to choose it (its name is read), then tap a clip */
   SlideModules.ROPE_SORT = {
     mount(host, slide){
       noHeadSync(state.idx);
@@ -19499,6 +19565,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
         if(!armed || state.locked || state.revealing) return;
         const i = +tile.dataset.idx, c = d.cards[i];
         if(placed.has(i)) return;
+        pick(-1);
         if(guide >= 0 && (i !== guide || (guideZone && zone !== guideZone))){ shakeEl(tile); return; }
         hints.touch();
         if(c.bin && c.bin === zone.dataset.key){
@@ -19525,6 +19592,34 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
           hints.wrong(i, i);
         }
       }
+      const oneKind = new Set(d.clips.map(c => c.key)).size === 1;
+      const busy = ()=> (typeof _voiceBusy === "function" ? _voiceBusy() : isPlaying);
+      let picked = -1;
+      function pick(i){
+        picked = i;
+        tiles.forEach((el, n) => el.classList.toggle("rs-picked", n === i));
+        zones.forEach(z => z.classList.toggle("rs-ready", i >= 0));
+      }
+      /* answer by tap: same rules as a drop, plus a short flight from the tray to the clip */
+      function send(i, zone){
+        const t = tiles[i], a = t.getBoundingClientRect();
+        onDrop(zone, t);
+        if(!placed.has(i) || !t.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const b = t.getBoundingClientRect(), sc = _sc();
+        t.style.zIndex = "50";
+        t.animate([{ translate: ((a.left - b.left) / sc) + "px " + ((a.top - b.top) / sc) + "px" }, { translate: "0px 0px" }],
+          { duration: 480, easing: "cubic-bezier(.3,.7,.3,1)" }).onfinish = ()=>{ t.style.zIndex = ""; };
+      }
+      function tapCard(i){
+        if(!armed || state.locked || state.revealing || isPlaying || placed.has(i)) return;
+        if(guide >= 0){ send(i, guideZone); return; }          // the answer is already being shown
+        if(oneKind){ const z = zones.find(z => !z.classList.contains("filled")); if(z) send(i, z); return; }
+        hints.touch(); pick(i);
+        sayLocked(host, clip(d.cards[i].audio), null, tiles[i]);
+      }
+      zones.forEach((z, i) => rope.slots[i].el.addEventListener("click", ()=>{
+        if(picked >= 0 && !busy() && !z.classList.contains("filled")) send(picked, z);
+      }));
       tiles.forEach((t, i) => {
         makeDraggable(t, onDrop, {
           /* [S01r9l] NO PICK-UP WHILE SWIFTIE TALKS. SME: "VO chalte hue drag kar pa raha hu, drop nahi -
@@ -19532,9 +19627,8 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
              press itself is refused, so the card never leaves the tray. Same busy signal as the grey
              speaker (_voiceBusy: a clip, its settle gap, a reveal or a demo). */
           canPick: ()=> armed && !state.locked && !state.revealing &&
-                        !(typeof _voiceBusy === "function" ? _voiceBusy() : isPlaying),
-          onTap: ()=>{ if(armed && !state.locked && !isPlaying && !state.revealing && !placed.has(i))
-                         sayLocked(host, clip(d.cards[i].audio), null, t); }
+                        !busy(),
+          onTap: ()=> tapCard(i)
         });
       });
       /* prompt, then every card's name in tray order; no grabs until the names are read */
