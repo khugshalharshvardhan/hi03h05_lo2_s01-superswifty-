@@ -4610,9 +4610,9 @@ article h1{margin:.2em;font-size:4cqw}
 @keyframes tabletSwipe{
   0%,8%{left:19%;top:73%;opacity:0} 11%{left:19%;top:73%;opacity:1}
   24%{left:54%;top:73%;opacity:1} 27%{left:54%;top:73%;opacity:0}
-  30%{left:55%;top:73%;opacity:1} 37%{left:55%;top:43%;opacity:1} 44%{left:55%;top:43%;opacity:0}
-  55%{left:55%;top:73%;opacity:0} 58%{left:55%;top:73%;opacity:1} 65%{left:55%;top:43%;opacity:1}
-  72%,100%{left:55%;top:43%;opacity:0}
+  30%{left:54%;top:73%;opacity:1} 37%{left:54%;top:37%;opacity:1} 44%{left:54%;top:37%;opacity:0}
+  55%{left:54%;top:73%;opacity:0} 58%{left:54%;top:73%;opacity:1} 65%{left:54%;top:37%;opacity:1}
+  72%,100%{left:54%;top:37%;opacity:0}
 }
 @keyframes tabletBox{
   0%,38%,43%,66%{opacity:1;transform:none}
@@ -4721,7 +4721,8 @@ function mountSwiftpalPlatform(root,config,notify){
     {logs:[355,1828], pits:[[958,85],[2265,90]], plats:[[500,112,64],[1370,120,104],[2690,116,78]], diamondGaps:[[1,-64,.63],[4,34,.75]]},
     {logs:[355,1389,2270], pits:[[940,100],[1825,94]], plats:[[500,112,72],[2690,120,114],[3140,114,92]], diamondGaps:[[1,94,.4],[4,-61,.7]]}
   ];
-  const BOX_SIZE=160, BOX_HALF=BOX_SIZE/2, BOX_BOTTOM=ground-187, BOX_TOP=BOX_BOTTOM-BOX_SIZE;
+  const BOX_RAISE=40;                               // [S01r10h] boxes float higher: clear air above Swifty's head
+  const BOX_SIZE=160, BOX_HALF=BOX_SIZE/2, BOX_BOTTOM=ground-187-BOX_RAISE, BOX_TOP=BOX_BOTTOM-BOX_SIZE;
   const BRICK_HITS=[2,3,3,2,2,3];
   const FIRST_BOX_X=1510, BOX_SPACING=620;
   // Leave the introductory obstacles in place and open up the space between encounters.
@@ -4789,6 +4790,7 @@ function mountSwiftpalPlatform(root,config,notify){
     BED.play();
     locked=true;
     intro.hidden=false;
+    preloadVO(CFG.stages.flatMap(st=>[1,2,3].map(n=>LEFT_CAT[st.cat]&&leftId(st.cat,n))));   // [S01r10l]
     preloadVO([CFG.stages[0].instr,...Object.values(CFG.vo||{}),...CFG.stages[0].cards.map(c=>c.vo),CFG.stages[0].wrong]);
     // Let the tablet animation finish before speaking the first gameplay instruction.
     later(beginCourse,9500);
@@ -4806,7 +4808,7 @@ function mountSwiftpalPlatform(root,config,notify){
   function loadCard(){ fetch('card.json').then(r=>r.json()).then(cd=>{ const s=cd.slides.find(x=>x.type==='PLATFORM_GAME'); if(s) boot(s.data); }).catch(()=>{}); }
   /* The built-in platform card keeps file previews playable when the containing lesson
      or card.json cannot supply the words, pictures and voice-over references. */
-  const EMBEDDED_CFG={"src":"Game.html","stages":[{"cat":"व्यक्ति","cards":[{"word":"दादी","img":"obj_dadi","emoji":"👵","ok":true,"vo":"vo_gm_ok_1_dadi"},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"किसान","img":"obj_kisan","emoji":"👨‍🌾","ok":true,"vo":"vo_gm_ok_1_kisan"},{"word":"स्कूल","img":"obj_school","emoji":"🏫","ok":false},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":true,"vo":"vo_gm_ok_1_meena"},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":false}],"instr":"vo_gm_instr_1","wrong":"vo_gm_wrong_1"},{"cat":"जानवर","cards":[{"word":"कलम","img":"obj_kalam","emoji":"🖊️","ok":false},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":true,"vo":"vo_gm_ok_2_kutta"},{"word":"गाय","img":"obj_gaay","emoji":"🐄","ok":true,"vo":"vo_gm_ok_2_gaay"},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"तोता","img":"obj_tota","emoji":"🦜","ok":true,"vo":"vo_gm_ok_2_tota"}],"instr":"vo_gm_instr_2","wrong":"vo_gm_wrong_2"},{"cat":"चीज़","cards":[{"word":"गाँव","img":"scn_gaon","emoji":"🏘️","ok":false},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":true,"vo":"vo_gm_ok_3_gend"},{"word":"छाता","img":"obj_chhata","emoji":"☂️","ok":true,"vo":"vo_gm_ok_3_chhata"},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":false},{"word":"कलम","img":"obj_kalam","emoji":"🖊️","ok":true,"vo":"vo_gm_ok_3_kalam"},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false}],"instr":"vo_gm_instr_3","wrong":"vo_gm_wrong_3"},{"cat":"जगह","cards":[{"word":"स्कूल","img":"obj_school","emoji":"🏫","ok":true,"vo":"vo_gm_ok_4_school"},{"word":"बिल्ली","img":"obj_billi","emoji":"🐈","ok":false},{"word":"गाँव","img":"scn_gaon","emoji":"🏘️","ok":true,"vo":"vo_gm_ok_4_gaon"},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false},{"word":"लखनऊ","img":"scn_lucknow","emoji":"🕌","ok":true,"vo":"vo_gm_ok_4_lucknow"}],"instr":"vo_gm_instr_4","wrong":"vo_gm_wrong_4"}],"vo":{"tut_move":"vo_gm_tut_move","tut_jump":"vo_gm_tut_jump","tut_collect":"vo_gm_tut_collect","tut_guide":"vo_gm_tut_guide","tut_guide2":"vo_gm_tut_guide2","fall":"vo_gm_fall","early":"vo_gm_early","stage_done":"vo_gm_stage_done","final":"vo_gm_final"},"no_heading":true,"gate_before":true};
+  const EMBEDDED_CFG={"src":"Game.html","stages":[{"cat":"व्यक्ति","cards":[{"word":"दादी","img":"obj_dadi","emoji":"👵","ok":true,"vo":"vo_gm_ok_1_dadi"},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"किसान","img":"obj_kisan","emoji":"👨‍🌾","ok":true,"vo":"vo_gm_ok_1_kisan"},{"word":"स्कूल","img":"obj_school","emoji":"🏫","ok":false},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":true,"vo":"vo_gm_ok_1_meena"},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":false}],"instr":"vo_gm_instr_1","wrong":"vo_gm_wrong_1"},{"cat":"जानवर","cards":[{"word":"कलम","img":"obj_kalam","emoji":"🖊️","ok":false},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":true,"vo":"vo_gm_ok_2_kutta"},{"word":"गाय","img":"obj_gaay","emoji":"🐄","ok":true,"vo":"vo_gm_ok_2_gaay"},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"खरगोश","img":"obj_khargosh","emoji":"🐇","ok":true,"vo":"vo_gm_ok_2_khargosh"}],"instr":"vo_gm_instr_2","wrong":"vo_gm_wrong_2"},{"cat":"चीज़","cards":[{"word":"गाँव","img":"scn_gaon","emoji":"🏘️","ok":false},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":true,"vo":"vo_gm_ok_3_gend"},{"word":"छाता","img":"obj_chhata","emoji":"☂️","ok":true,"vo":"vo_gm_ok_3_chhata"},{"word":"कुत्ता","img":"obj_kutta","emoji":"🐕","ok":false},{"word":"कलम","img":"obj_kalam","emoji":"🖊️","ok":true,"vo":"vo_gm_ok_3_kalam"},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false}],"instr":"vo_gm_instr_3","wrong":"vo_gm_wrong_3"},{"cat":"जगह","cards":[{"word":"स्कूल","img":"obj_school","emoji":"🏫","ok":true,"vo":"vo_gm_ok_4_school"},{"word":"बिल्ली","img":"obj_billi","emoji":"🐈","ok":false},{"word":"गाँव","img":"scn_gaon","emoji":"🏘️","ok":true,"vo":"vo_gm_ok_4_gaon"},{"word":"गेंद","img":"obj_gend","emoji":"⚽","ok":false},{"word":"मीना","img":"obj_meena","emoji":"👧","ok":false},{"word":"लखनऊ","img":"scn_lucknow","emoji":"🕌","ok":true,"vo":"vo_gm_ok_4_lucknow"}],"instr":"vo_gm_instr_4","wrong":"vo_gm_wrong_4"}],"vo":{"tut_move":"vo_gm_tut_move","tut_jump":"vo_gm_tut_jump","tut_collect":"vo_gm_tut_collect","tut_guide":"vo_gm_tut_guide","tut_guide2":"vo_gm_tut_guide2","fall":"vo_gm_fall","early":"vo_gm_early","stage_done":"vo_gm_stage_done","final":"vo_gm_final"},"no_heading":true,"gate_before":true};
 
   /* Game voice-over: the vo_gm_* clips named in the lesson card (stage instr / wrong, each right
      card's vo, and CFG.vo: tut_move, tut_jump, tut_guide, tut_guide2, tut_collect, fall, early,
@@ -4823,6 +4825,16 @@ function mountSwiftpalPlatform(root,config,notify){
     return a;
   }
   function preloadVO(ids){ for(const id of ids) if(id) voAudio(id); }
+  /* [S01r10l] At the balloon with cards left: "अभी व्यक्ति के नाम के दो कार्ड रह गए हैं। उन्हें लेकर आइए।"
+     vo_gm_left_<category 1-4>_<cards left 1-3>. Until a clip is recorded, the old 'early' line plays. */
+  const LEFT_CAT={'व्यक्ति':1,'जानवर':2,'चीज़':3,'जगह':4};
+  const leftId=(cat,n)=>'vo_gm_left_'+LEFT_CAT[cat]+'_'+Math.min(3,Math.max(1,n));
+  function leftVO(){
+    const st=CFG.stages[stage], n=items.filter(b=>b.ok&&!b.done).length;
+    if(!n||!LEFT_CAT[st.cat]) return VO('early');
+    const id=leftId(st.cat,n), a=voAudio(id);
+    return a.error?VO('early'):id;
+  }
   let voCur=null;
   function stopFeedback(){
     if(!voCur) return;
@@ -4884,7 +4896,7 @@ function mountSwiftpalPlatform(root,config,notify){
   listen(main,'pointerdown',enableGameAudio);
   listen(document,'keydown',enableGameAudio);
   function sfx(id){
-    const audio=new Audio('assets/Audio/runner_'+id+'.wav');
+    const audio=new Audio(id.includes('.')?'assets/Audio/'+id:'assets/Audio/runner_'+id+'.wav');   // [S01r10j] a file name plays as given
     audio.volume=.48;
     effects.add(audio);
     const release=()=>effects.delete(audio);
@@ -4930,6 +4942,12 @@ function mountSwiftpalPlatform(root,config,notify){
   let stageStartTotal=0,basketMisses=0,lastInput=0;
   let ride=null;
   const BALLOON_ARRIVAL_X=228, BALLOON_SKY=650, BALLOON_ENTRY_X=340;
+  /* [S01r10g] THE WAITING BALLOON HOVERS a little above the grass (bobbing gently). Walking into it
+     before every card is found, Swifty jumps for the basket, grabs the rim, slips and tumbles back
+     down - and the correct cards still waiting start to glow so she knows what to go back for. */
+  const BALLOON_HOVER=70, SLIP_TIME=1250;
+  const hoverBase=()=>ground-BALLOON_HOVER+(CALM?0:Math.sin(time/700)*4);
+  let slip=null, balloonJolt=-1e9, remindCards=false;
   const flightLabel=$('#flightLabel');
 
   function init(){
@@ -4960,7 +4978,7 @@ function mountSwiftpalPlatform(root,config,notify){
     // Entries give the gap after a box, the offset from its midpoint, and the lift above the box top.
     diamonds=co.diamondGaps.map(([index,offset,lift])=>({
       x:(items[index].x+items[index+1].x)/2+offset,
-      y:BOX_BOTTOM-114-Math.round(114*lift),collected:false   // [S01r9z] gem heights do not follow the bigger box
+      y:BOX_BOTTOM+BOX_RAISE-114-Math.round(114*lift),collected:false   // [S01r9z] gem heights do not follow the bigger box
     }));
     /* [S01r9o] more gems: one over every pit (caught mid-jump) and one above every rock ledge */
     const gemFree=(gx,gy)=>!diamonds.some(d=>Math.hypot(d.x-gx,d.y-gy)<120)&&
@@ -4969,7 +4987,7 @@ function mountSwiftpalPlatform(root,config,notify){
     for(const pl of plats){ const gx=pl.x+pl.w/2, gy=ground-pl.h-128; if(gemFree(gx,gy)) diamonds.push({x:gx,y:gy,collected:false}); }
     /* [S01r9p] thorn patches in the gaps between boxes, clear of every block, pit and box, and never
        on the tutorial's run-up to the first box. Stage 1 gets two, the others three. */
-    spikes=[]; spikeHit=null;
+    spikes=[]; spikeHit=null; slip=null; remindCards=false;
     { const clear=(sx)=>sx>COIN_START_X&&sx+SPIKE_W<finishX-260&&
         !blocks.some(b=>sx+SPIKE_W+95>b.x&&sx-95<b.x+b.w)&&
         !pits.some(pt=>sx+SPIKE_W+115>pt.x&&sx-115<pt.x+pt.w)&&
@@ -5141,7 +5159,7 @@ function mountSwiftpalPlatform(root,config,notify){
 
   function placeAt(px){
     x=px; y=ground; v=0; speed=0; airT=0; buffer=0; grace=0; jumpActive=false; keys={};
-    fallReaction=null; spikeHit=null; clearGesture();
+    fallReaction=null; spikeHit=null; slip=null; clearGesture();
   }
   function makeTurtle(start,end){
     let low=Math.max(55,start-170), high=Math.min(finishX-100,end+170);
@@ -5238,6 +5256,30 @@ function mountSwiftpalPlatform(root,config,notify){
   function step(dt){
     if(tutorial===0||!CFG) return;
     if(locked) return;
+    if(slip){                                      // [S01r10g] reach for the basket, slip, tumble back
+      speed=0; buffer=0; jumpActive=false;
+      const t=time-slip.start, ease=q=>q*q*(3-2*q);
+      if(t<420){                                  // hop up to the rim
+        const q=ease(t/420);
+        x=slip.x0+(finishX-30-slip.x0)*q;
+        y=slip.y0+(slip.rim-slip.y0)*q-(CALM?0:46*Math.sin(Math.PI*q));
+        airT=1; v=q<.6?-1:1; face=1;
+      } else if(t<560){                           // clings to the rim for a moment
+        if(balloonJolt<slip.start) balloonJolt=time;
+        x=finishX-30; y=slip.rim;
+      } else {                                    // slips and falls back to the grass
+        const q=Math.min(1,(t-560)/(SLIP_TIME-560));
+        x=finishX-30+(slip.endX-finishX+30)*(1-Math.pow(1-q,2));
+        y=slip.rim+(ground-slip.rim)*q*q-(CALM?0:38*Math.sin(Math.PI*Math.min(1,q*1.6))*(1-q));
+      }
+      if(t>=SLIP_TIME){
+        slip=null; remindCards=true;
+        placeAt(x); face=-1;
+        recoveryDust={x,start:time};
+        sfx('land'); squash('land');
+      }
+      return;
+    }
     if(spikeHit){                                  // [S01r9q] thorn prick: she yelps and hops up and back off the thorns
       speed=0;
       const t=time-spikeHit.start, h=spikeHit;
@@ -5327,8 +5369,8 @@ function mountSwiftpalPlatform(root,config,notify){
       const okLand=!overPit(back)&&!thornTouch(back,ground);
       spikeHit={start:time,x,y0:y,hopX:okLand?back:x+Math.sign(back-x)*OUCH_BACK*.5,endX:okLand?back:safeX};
       speed=0; keys={}; clearGesture();
-      sfx('turtle_bump');
-      vo(VO('fall'));
+      sfx('shidenbeatsmusic-funny-sound-effect-for-quotjack-in-the-boxquot-sound-ver2-110924.mp3');   // [S01r10j] thorn bush touch
+      later(()=>vo(VO('fall')),700);                 // [S01r10k] a beat after the sfx, not over it
     }
     airT=onTop?0:airT+dt;
     if(y===ground&&!overPit(x)){
@@ -5387,11 +5429,12 @@ function mountSwiftpalPlatform(root,config,notify){
       else{
         x=finishX-45;
         speed=0;
+        if(!slip) slip={start:time,x0:x,y0:y,rim:hoverBase()-62,endX:slipLanding()};
         if(!earlyWarned){
           earlyWarned=true;
           if(total===stageStartTotal) basketMisses++;
           sfx('wrong');
-          vo(VO('early'));
+          vo(leftVO());                                 // [S01r10l] names the category and how many cards are left
         }
       }
     }
@@ -5445,7 +5488,7 @@ function mountSwiftpalPlatform(root,config,notify){
     speed=0; keys={}; face=1;
     clearGesture();
     main.classList.add('balloon-flight');
-    ride={phase:'board',start:time,fromStage:stage,cx:finishX+32,base:ground,fromX:x,fromY:y};
+    ride={phase:'board',start:time,fromStage:stage,cx:finishX+32,base:hoverBase(),fromX:x,fromY:y};
     burst(ride.cx,ground-235,'#FFE69D');
     sfx('stage');
     if(stage<CFG.stages.length-1){
@@ -5472,7 +5515,7 @@ function mountSwiftpalPlatform(root,config,notify){
       case 'board': {
         const t=progress(CALM?180:680);
         x=ride.fromX+(ride.cx-ride.fromX)*smooth(t);
-        y=ride.fromY+(ground-8-ride.fromY)*t-(CALM?0:76*Math.sin(Math.PI*t));
+        y=ride.fromY+(ride.base-8-ride.fromY)*t-(CALM?0:96*Math.sin(Math.PI*t));   // up into the hovering basket
         airT=CALM||t===1?0:1; v=t<.5?-1:1;
         if(t===1){
           if(stage===CFG.stages.length-1) ride.waveStart=time;
@@ -5483,7 +5526,7 @@ function mountSwiftpalPlatform(root,config,notify){
       case 'rise': {
         const t=progress(CALM?250:1550);
         ride.cx=finishX+32+(CALM?0:80*smooth(t));
-        ride.base=ground-(CALM?0:BALLOON_SKY*smooth(t));
+        ride.base=ground-BALLOON_HOVER-(CALM?0:(BALLOON_SKY-BALLOON_HOVER)*smooth(t));
         x=ride.cx; y=ride.base-8;
         if(t<1) break;
         if(stage<CFG.stages.length-1){
@@ -5974,7 +6017,7 @@ function mountSwiftpalPlatform(root,config,notify){
      cloud along the foot (SME pick, option A), set low so the picture stays clear. Each card is painted once at 2x and reused. */
   const CARD_PAD=12, CARD_CROP={          // what to frame in each picture: centre x, centre y, width used (fractions)
     obj_dadi:[.5,.42,1],obj_gend:[.5,.525,.95],obj_kisan:[.45,.47,1],obj_school:[.5,.5,1],obj_meena:[.5,.335,.88],
-    obj_kutta:[.5,.485,1],obj_gaay:[.5,.5,1],obj_tota:[.5,.45,1],scn_gaon:[.5,.55,1],obj_billi:[.5,.47,.92],scn_lucknow:[.5,.45,1]};
+    obj_kutta:[.5,.485,1],obj_gaay:[.5,.5,1],obj_khargosh:[.5,.446,1],scn_gaon:[.5,.55,1],obj_billi:[.5,.47,.92],scn_lucknow:[.5,.45,1]};
   const cardCache=new Map();
   function cardArt(box){
     const image=imgs[box.img], loaded=Boolean(image&&image.complete&&image.naturalWidth);
@@ -6062,8 +6105,15 @@ function mountSwiftpalPlatform(root,config,notify){
     const top=box.top-4*Math.sin(motion*Math.PI);
     const left=box.x+shake*7*Math.sin(shake*Math.PI*8)-BOX_HALF;
     const full=BOX_SIZE+2*CARD_PAD;
-    g.drawImage(cardArt(box).art,left-CARD_PAD,top-CARD_PAD,full,full);
+    if(remindCards&&box.ok&&!box.done){                // [S01r10g] still needed: a slow golden pulse
+      const k=CALM?.6:.5+.5*Math.sin(time/420);
+      g.save(); g.shadowColor='#FFE45C'; g.shadowBlur=16+20*k; g.globalAlpha=.45+.45*k;
+      RS(left-7-3*k,top-7-3*k,BOX_SIZE+14+6*k,BOX_SIZE+22+6*k,16,null,'#FFE979',5); g.restore();
+    }
+    const z=remindCards&&box.ok&&!box.done&&!CALM?1+.035*(.5+.5*Math.sin(time/420)):1;
     g.save();
+    if(z!==1){ g.translate(left+BOX_HALF,top+BOX_HALF); g.scale(z,z); g.translate(-left-BOX_HALF,-top-BOX_HALF); }
+    g.drawImage(cardArt(box).art,left-CARD_PAD,top-CARD_PAD,full,full);
     g.strokeStyle='#5E2412'; g.lineWidth=2.6; g.lineJoin='round';
     for(const points of BRICK_CRACKS.slice(0,box.hits===2?3:box.hits)){
       g.beginPath();
@@ -6169,6 +6219,23 @@ function mountSwiftpalPlatform(root,config,notify){
   }
   /* [S01r9q] pain hop, drawn from runner_swifty_ouch (6 frames, 180x200, feet at 90,188):
      prick + squash, launch, two air frames with stars, falling, landing */
+  function slipLanding(){                            // the nearest clear grass behind the balloon: no rock, crate, pit or thorns
+    for(let d=125;d<700;d+=15){
+      const px=finishX-d;
+      if(!blocks.some(b=>px+BODY_HALF>b.x&&px-BODY_HALF<b.x+b.w)&&!pits.some(pt=>px+40>pt.x&&px-40<pt.x+pt.w)&&
+         !spikes.some(sp=>px+40>sp.x&&px-40<sp.x+sp.w)) return px;
+    }
+    return safeX;
+  }
+  function drawSlip(){
+    const t=time-slip.start, sheet=art.swifty_ouch;
+    if(t<420||!sheet.complete||!sheet.naturalWidth){ bird(x,y); return; }
+    const s=t-420, frame=s<90?0:s<170?1:t>=SLIP_TIME-140?5:2+Math.min(2,Math.floor((s-170)/((SLIP_TIME-730)/3)));
+    const k=104/140, width=sheet.naturalWidth/6, tilt=CALM?0:-.22*Math.sin(Math.PI*Math.min(1,s/(SLIP_TIME-420)));
+    g.save(); g.translate(x,y); g.rotate(tilt); g.scale(swScale,swScale);
+    g.drawImage(sheet,frame*width,0,width,sheet.naturalHeight,-90*k,-188*k,180*k,200*k);
+    g.restore();
+  }
   function drawSpikeReaction(){
     const sheet=art.swifty_ouch, t=time-spikeHit.start;
     const frame=t<110?0:t<200?1:t>=SPIKE_TIME-140?5:2+Math.min(2,Math.floor((t-200)/((SPIKE_TIME-340)/3)));
@@ -6270,6 +6337,9 @@ function mountSwiftpalPlatform(root,config,notify){
     if(cx+120<cam-B.x||cx-120>cam-B.x+B.w||base+lift<-B.y) return;
     if(base>ground-220) E(cx,ground+2,58-(ground-base)*.12,6,'#4F36295A');
     const sprite=art.marigold;
+    const jolt=time-balloonJolt, rock=!passenger&&!CALM&&jolt<1400?.07*Math.sin(jolt/95)*Math.exp(-jolt/420):0;
+    if(rock){ g.save(); g.translate(cx,base-300); g.rotate(rock); g.translate(-cx,-(base-300)); }
+    try{
     if(sprite.complete&&sprite.naturalWidth){
       // [S01r9w] drawn in three slices: envelope and basket 25% bigger, the ropes stretched taller so
       // Swifty stands in the basket with room for the burner above her head.
@@ -6291,6 +6361,7 @@ function mountSwiftpalPlatform(root,config,notify){
       if(ready) E(cx,base-30,5,5,'#DCFFBAA8');
       return;
     }
+    } finally { if(rock) g.restore(); }
     g.save();
     g.translate(cx,base);
     const silk=g.createLinearGradient(-65,-272,60,-170);
@@ -6414,8 +6485,10 @@ function mountSwiftpalPlatform(root,config,notify){
       drawObstacle(platform.x,ground-platform.h,platform.w,platform.h,art.ledge,'#9D8893');
     for(const sp of spikes) drawSpikes(sp);
     for(const turtle of turtles) drawTurtle(turtle);
+    /* [S01r10e] no coins or gems on screen from boarding the balloon until Swifty steps out on the next level */
+    const lootHidden=Boolean(ride&&ride.phase!=='drift');
     for(const coin of coinList){
-      if(coin.done) continue;
+      if(coin.done||lootHidden) continue;
       g.save();
       g.translate(coin.x,coinY(coin));
       if(!CALM) g.scale(.7+.3*Math.abs(Math.cos(time/220+coin.x*.022)),1);
@@ -6437,15 +6510,16 @@ function mountSwiftpalPlatform(root,config,notify){
       pictureBox(box);
       line(box.x-22,ground+4,box.x+22,ground+4,'#FFF0A0',2.4);
     }
-    for(const diamond of diamonds) if(!diamond.collected) drawDiamond(diamond.x,diamondY(diamond));
+    if(!lootHidden) for(const diamond of diamonds) if(!diamond.collected) drawDiamond(diamond.x,diamondY(diamond));
     const departing=ride?.fromStage===stage;
-    if(!departing) drawBalloon(finishX+32,ground,finishReady());
+    if(!departing) drawBalloon(finishX+32,hoverBase(),finishReady());
     if(ride) drawBalloon(ride.cx,ride.base,true,travelling,lift);
     if(!travelling){
       const shadow=surfaceBelow(x,y,0);
       if(Number.isFinite(shadow)) E(x,shadow+3,Math.max(12,29-(shadow-y)*.055),6,river?'#5b3a2944':'#2a0e0855');
       drawRecoveryDust();
       if(fallReaction) drawFallReaction();
+      else if(slip) drawSlip();
       else if(spikeHit) drawSpikeReaction();
       else if(time<hurtUntil) drawTurtleReaction();
       else bird(x,y);
@@ -6636,7 +6710,7 @@ function mountSwiftpalPlatform(root,config,notify){
     "scn_rasoi": "🍳",
     "scn_maa_rasoi": "👩‍🍳",
     "obj_gaay": "🐄",
-    "obj_tota": "🦜",
+    "obj_khargosh": "🐇",
     "obj_billi": "🐈",
     "scn_lucknow": "🕌"
   },
@@ -6684,6 +6758,18 @@ function mountSwiftpalPlatform(root,config,notify){
       "vo_g8_pre": "assets/Audio/vo_g8_pre.ogg",
       "vo_g8_prompt": "assets/Audio/vo_g8_prompt.ogg",
       "vo_gm_early": "assets/Audio/vo_gm_early.ogg",
+      "vo_gm_left_1_1": "assets/Audio/vo_gm_left_1_1.ogg",
+      "vo_gm_left_1_2": "assets/Audio/vo_gm_left_1_2.ogg",
+      "vo_gm_left_1_3": "assets/Audio/vo_gm_left_1_3.ogg",
+      "vo_gm_left_2_1": "assets/Audio/vo_gm_left_2_1.ogg",
+      "vo_gm_left_2_2": "assets/Audio/vo_gm_left_2_2.ogg",
+      "vo_gm_left_2_3": "assets/Audio/vo_gm_left_2_3.ogg",
+      "vo_gm_left_3_1": "assets/Audio/vo_gm_left_3_1.ogg",
+      "vo_gm_left_3_2": "assets/Audio/vo_gm_left_3_2.ogg",
+      "vo_gm_left_3_3": "assets/Audio/vo_gm_left_3_3.ogg",
+      "vo_gm_left_4_1": "assets/Audio/vo_gm_left_4_1.ogg",
+      "vo_gm_left_4_2": "assets/Audio/vo_gm_left_4_2.ogg",
+      "vo_gm_left_4_3": "assets/Audio/vo_gm_left_4_3.ogg",
       "vo_gm_fall": "assets/Audio/vo_gm_fall.ogg",
       "vo_gm_final": "assets/Audio/vo_gm_final.ogg",
       "vo_gm_instr_1": "assets/Audio/vo_gm_instr_1.ogg",
@@ -6695,7 +6781,7 @@ function mountSwiftpalPlatform(root,config,notify){
       "vo_gm_ok_1_meena": "assets/Audio/vo_gm_ok_1_meena.ogg",
       "vo_gm_ok_2_gaay": "assets/Audio/vo_gm_ok_2_gaay.ogg",
       "vo_gm_ok_2_kutta": "assets/Audio/vo_gm_ok_2_kutta.ogg",
-      "vo_gm_ok_2_tota": "assets/Audio/vo_gm_ok_2_tota.ogg",
+      "vo_gm_ok_2_khargosh": "assets/Audio/vo_gm_ok_2_khargosh.ogg",
       "vo_gm_ok_3_chhata": "assets/Audio/vo_gm_ok_3_chhata.ogg",
       "vo_gm_ok_3_gend": "assets/Audio/vo_gm_ok_3_gend.ogg",
       "vo_gm_ok_3_kalam": "assets/Audio/vo_gm_ok_3_kalam.ogg",
@@ -6987,6 +7073,18 @@ function mountSwiftpalPlatform(root,config,notify){
       "vo_gm_tut_guide2": "कूदकर दादी वाला कार्ड लीजिए।",
       "vo_gm_fall": "फिर से कोशिश कीजिए।",
       "vo_gm_early": "अभी कुछ सही कार्ड बाकी हैं। वापस जाकर उन्हें ढूँढिए।",
+      "vo_gm_left_1_1": "अभी व्यक्ति के नाम का एक कार्ड रह गया है। उसे लेकर आइए।",
+      "vo_gm_left_1_2": "अभी व्यक्ति के नाम के दो कार्ड रह गए हैं। उन्हें लेकर आइए।",
+      "vo_gm_left_1_3": "अभी व्यक्ति के नाम के तीन कार्ड रह गए हैं। उन्हें लेकर आइए।",
+      "vo_gm_left_2_1": "अभी जानवर के नाम का एक कार्ड रह गया है। उसे लेकर आइए।",
+      "vo_gm_left_2_2": "अभी जानवर के नाम के दो कार्ड रह गए हैं। उन्हें लेकर आइए।",
+      "vo_gm_left_2_3": "अभी जानवर के नाम के तीन कार्ड रह गए हैं। उन्हें लेकर आइए।",
+      "vo_gm_left_3_1": "अभी चीज़ के नाम का एक कार्ड रह गया है। उसे लेकर आइए।",
+      "vo_gm_left_3_2": "अभी चीज़ के नाम के दो कार्ड रह गए हैं। उन्हें लेकर आइए।",
+      "vo_gm_left_3_3": "अभी चीज़ के नाम के तीन कार्ड रह गए हैं। उन्हें लेकर आइए।",
+      "vo_gm_left_4_1": "अभी जगह के नाम का एक कार्ड रह गया है। उसे लेकर आइए।",
+      "vo_gm_left_4_2": "अभी जगह के नाम के दो कार्ड रह गए हैं। उन्हें लेकर आइए।",
+      "vo_gm_left_4_3": "अभी जगह के नाम के तीन कार्ड रह गए हैं। उन्हें लेकर आइए।",
       "vo_gm_stage_done": "पड़ाव पूरा हुआ!",
       "vo_gm_final": "शाबाश! आपने सभी तरह के नाम वाले शब्द पहचान लिए।",
       "vo_gm_ok_1_dadi": "दादी, व्यक्ति का नाम।",
@@ -6996,7 +7094,7 @@ function mountSwiftpalPlatform(root,config,notify){
       "vo_gm_wrong_1": "यह व्यक्ति का नाम नहीं है।",
       "vo_gm_ok_2_kutta": "कुत्ता, जानवर का नाम।",
       "vo_gm_ok_2_gaay": "गाय, जानवर का नाम।",
-      "vo_gm_ok_2_tota": "तोता, जानवर का नाम।",
+      "vo_gm_ok_2_khargosh": "खरगोश, जानवर का नाम।",
       "vo_gm_instr_2": "जानवरों के नाम वाले तीन कार्ड इकट्ठे कीजिए।",
       "vo_gm_wrong_2": "यह जानवर का नाम नहीं है।",
       "vo_gm_ok_3_gend": "गेंद, चीज़ का नाम।",
@@ -7049,7 +7147,7 @@ function mountSwiftpalPlatform(root,config,notify){
       "obj_tairna": "assets/Images/obj_tairna.webp",
       "obj_tara": "assets/Images/obj_tara.webp",
       "obj_titli": "assets/Images/obj_titli.webp",
-      "obj_tota": "assets/Images/obj_tota.webp",
+      "obj_khargosh": "assets/Images/obj_khargosh.webp",
       "scn_bandar_baag": "assets/Images/scn_bandar_baag.webp",
       "scn_bazaar": "assets/Images/scn_bazaar.webp",
       "scn_gaon": "assets/Images/scn_gaon.webp",
@@ -7115,6 +7213,18 @@ function mountSwiftpalPlatform(root,config,notify){
       "vo_g8_pre": 1.04,
       "vo_g8_prompt": 3.771,
       "vo_gm_early": 4.08,
+      "vo_gm_left_1_1": 4.68,
+      "vo_gm_left_1_2": 4.12,
+      "vo_gm_left_1_3": 4.64,
+      "vo_gm_left_2_1": 4.2,
+      "vo_gm_left_2_2": 4.52,
+      "vo_gm_left_2_3": 4.32,
+      "vo_gm_left_3_1": 4.2,
+      "vo_gm_left_3_2": 4.0,
+      "vo_gm_left_3_3": 4.32,
+      "vo_gm_left_4_1": 4.08,
+      "vo_gm_left_4_2": 4.0,
+      "vo_gm_left_4_3": 4.12,
       "vo_gm_fall": 1.96,
       "vo_gm_final": 4.76,
       "vo_gm_instr_1": 3.72,
@@ -7126,7 +7236,7 @@ function mountSwiftpalPlatform(root,config,notify){
       "vo_gm_ok_1_meena": 2.4,
       "vo_gm_ok_2_gaay": 2.68,
       "vo_gm_ok_2_kutta": 2.72,
-      "vo_gm_ok_2_tota": 2.52,
+      "vo_gm_ok_2_khargosh": 2.8,
       "vo_gm_ok_3_chhata": 2.4,
       "vo_gm_ok_3_gend": 2.6,
       "vo_gm_ok_3_kalam": 2.28,
@@ -8056,11 +8166,11 @@ function mountSwiftpalPlatform(root,config,notify){
                 "ok": false
               },
               {
-                "word": "तोता",
-                "img": "obj_tota",
-                "emoji": "🦜",
+                "word": "खरगोश",
+                "img": "obj_khargosh",
+                "emoji": "🐇",
                 "ok": true,
-                "vo": "vo_gm_ok_2_tota"
+                "vo": "vo_gm_ok_2_khargosh"
               }
             ],
             "instr": "vo_gm_instr_2",
