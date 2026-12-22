@@ -6485,7 +6485,7 @@ function mountSwiftpalPlatform(root,config,notify){
       drawObstacle(platform.x,ground-platform.h,platform.w,platform.h,art.ledge,'#9D8893');
     for(const sp of spikes) drawSpikes(sp);
     for(const turtle of turtles) drawTurtle(turtle);
-    /* [S01r10e] no coins or gems on screen from boarding the balloon until Swifty steps out on the next level */
+    /* [S01r10e][S01r10o] no coins, gems or picture cards on screen from boarding the balloon until Swifty steps out on the next level */
     const lootHidden=Boolean(ride&&ride.phase!=='drift');
     for(const coin of coinList){
       if(coin.done||lootHidden) continue;
@@ -6497,7 +6497,7 @@ function mountSwiftpalPlatform(root,config,notify){
       else coinRiver();
       g.restore();
     }
-    for(const box of items){
+    if(!lootHidden) for(const box of items){         // [S01r10o] picture cards hide with the coins during the ride
       if(box.done){
         if(box.glowUntil>time){
           g.save();
