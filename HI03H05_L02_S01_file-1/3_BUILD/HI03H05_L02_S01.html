@@ -914,6 +914,11 @@ body:is(.vo-lock,.vo-chip-off) :is(.rp-card,.rt-card,.sc-tap,.sc-opt,.wh-w,.opt-
 }
 /* [S01r9g] NO GREY आगे, EVER. SME: "The Next button appears only after the VO and the CTA for a screen is complete (no grey button throughout the experience)... with its appearance, it pulsates immediately." The pill was drawn grey whenever it was not .active - before the VO ended, and again after a speaker tap, when the vo-chip-off ticker disables it for the replay. An inactive pill is now simply not there (visibility, so nothing reflows); when the voice ends the ticker restores .active and armNavPulse, so it comes back already pulsing. */
 .nav-btn:not(.active){visibility:hidden !important;}
+/* [S01r10p] QA BUG_04: once आगे has appeared on a page, a speaker replay greys it (visible, not tappable)
+   instead of making it vanish. Before it first appears it is still simply absent (S01r9g). */
+.nav-btn.nav-wait:not(.active){visibility:visible !important; pointer-events:none !important; animation:none;}
+/* [S01r10p] QA BUG_07: once a page is solved, the options left on the board take no hover and no tap. */
+.stage.solved :is(.rp-card,.rt-card,.rs-card,.sc-tap,.sc-opt,.wh-w,.opt-cell,.sentence-word,.tap-all-item,.rp-clip){ pointer-events:none !important; cursor:default !important; }
 /* [S01r6k] ...and then आगे takes over the asking. The transform is restated in every frame because
    .nav-btn is centred BY transform (translateX(-50%)) - a keyframe that sets only scale would drop
    the centring and the button would jump half its width to the right on the first beat. */
@@ -1220,7 +1225,8 @@ body.tut-page{background:#FFFFFF;}
 .tut-audio img,.tut-audio svg{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.22));}
 /* [30j] the tut-card chip's throb goes too — same ruling as .audio-chip above. The .playing class
    is still toggled (setPlaying drives the wave arcs), it just no longer scales the button. */
-.stage.tut .nav-btn{left:50%;right:auto;bottom:128px;transform:translateX(-50%);}   /* [25e] ported from the Strilling reference (measured, headless): it reserves 92px below the tut-card and lifts the pill to 128px, giving 42px clearance from the card border. Ours reserved 22px / bottom:26px -> 13px clearance = the pill sitting ON the border (Yasir reported 3x). Reference declares nav-btn twice, 152 then 128 — 128 is the winner. */
+.stage.tut .nav-btn{left:50%;right:auto;transform:translateX(-50%);}   /* [S01r10p] QA BUG_03: the pill keeps the same bottom as every other page (no more lift to 128px) */
+.stage.tut .slide-stage{padding-bottom:170px;}   /* [S01r10p] ...so the card ends above it instead */   /* [25e] ported from the Strilling reference (measured, headless): it reserves 92px below the tut-card and lifts the pill to 128px, giving 42px clearance from the card border. Ours reserved 22px / bottom:26px -> 13px clearance = the pill sitting ON the border (Yasir reported 3x). Reference declares nav-btn twice, 152 then 128 — 128 is the winner. */
 /* [27c] TUTORIAL FIT — a picture stimulus and an option grid do not both fit down the card.
    Measured headless: .tut-content offers ~273 design px, but .stimulus-pic (200) + .q-row gap (24)
    + .opt-cell's 210px min-height need 434. The grid track squashed to 43px and the cells, taller
@@ -3926,7 +3932,7 @@ body.guided-page .stage{ background:#E2F4DE url("assets/UI/mint_watercolor.jpg")
 
 /* The two rope tutorials need room for the cards and Swifty inside the frame. */
 :root{ --activity-frame-inset:52px; }
-.stage.tut.no-head:has(.nm-stage, .wh-stage) .slide-stage{ padding:var(--activity-frame-inset); }
+.stage.tut.no-head:has(.nm-stage, .wh-stage) .slide-stage{ padding:var(--activity-frame-inset) var(--activity-frame-inset) 134px; }   /* [S01r10p] QA BUG_03: the frame ends above the आगे pill, which now sits where it does on every other page */
 .tut-card:has(.nm-stage, .wh-stage) .tut-mascot{ left:-24px; bottom:-12px; }
 .tut-card:has(.nm-stage, .wh-stage) .tut-audio{ left:88px; bottom:-14px; }
 
@@ -4466,6 +4472,32 @@ canvas:active{cursor:grabbing}
   background:url(assets/UI/nudge_hand_new.svg) center/contain no-repeat;
   filter:drop-shadow(0 2px 3px #50291480);
 }
+/* [S01r10s] CARDS COLLECTED SO FAR - one slot per correct card of the level, under the category sign.
+   Empty: a dashed parchment tile with the category's mark, faded. A collected card's picture flies up
+   from its box and settles in the next free slot, which turns gold and pops. */
+.balloon-flight #cardSlots,
+main:has(> #intro:not([hidden])) #cardSlots{display:none}
+#cardSlots{position:absolute;z-index:2;right:3%;top:3.4%;   /* [S01r10t] top-right corner */display:flex;gap:.75cqw;pointer-events:none;
+  transition:opacity .35s ease}
+#cardSlots.off{opacity:0}
+#cardSlots .cs{position:relative;width:5.4cqw;aspect-ratio:1;border-radius:.9cqw;overflow:hidden;
+  display:grid;place-items:center;font-size:2.4cqw;line-height:1;
+  background:linear-gradient(180deg,#F7E2BFE6,#EDCB98E6);border:.24cqw dashed #B9773E;
+  box-shadow:inset 0 .15cqw .3cqw #8A4A1A33,0 .2cqw .4cqw #3C190E33}
+#cardSlots .cs i{font-style:normal;filter:grayscale(1) sepia(.5);opacity:.38}
+#cardSlots .cs.got{border:.28cqw solid #FFC93C;background:#FFFDF4;overflow:visible;
+  box-shadow:0 0 0 .2cqw #FFF3B0,0 0 1.4cqw .3cqw #FFD54FCC,0 .25cqw .5cqw #3C190E55;animation:csPop .5s cubic-bezier(.3,1.6,.5,1) both}
+#cardSlots .cs.got i{display:none}
+#cardSlots .cs img,#cardSlots .cs em{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:.6cqw}
+#cardSlots .cs em{display:grid;place-items:center;font-style:normal;font-size:3cqw}
+#cardSlots .cs.got::after{content:"";position:absolute;inset:-60%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#FFF6C8 0,#FFE27A88 30%,#FFE27A00 62%);animation:csRay .7s ease-out both}
+@keyframes csPop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes csRay{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(1.3)}}
+.cs-fly{position:absolute;z-index:5;pointer-events:none;border-radius:1cqw;overflow:hidden;background:#FFFDF4;
+  border:.3cqw solid #FFC93C;box-shadow:0 0 1.6cqw .4cqw #FFD54FB0,0 .6cqw 1.2cqw #3C190E55}
+.cs-fly img,.cs-fly em{width:100%;height:100%;object-fit:cover;display:grid;place-items:center;font-style:normal;font-size:4cqw}
+@media(prefers-reduced-motion:reduce){#cardSlots .cs.got,#cardSlots .cs.got::after{animation:none}}
 .balloon-flight #categoryReminder,
 main:has(> #intro:not([hidden])) #categoryReminder{display:none}
 /* [S01r9t] the category sign: a painted wooden board (same look as the start-line sign) with a
@@ -4672,6 +4704,7 @@ main > canvas{position:absolute;left:calc(var(--bl,0px)*-1);top:calc(var(--bt,0p
 <div id="flightLabel" role="status" hidden></div>
 <div id="farewellFade" aria-hidden="true"></div>
 <div id="categoryReminder"><span aria-hidden="true"></span><b></b></div>
+<div id="cardSlots" class="off" aria-hidden="true"></div>
 <div id="intro" class="overlay" hidden><article>
   <h1>कैसे खेलें</h1>
   <div class="intro-tablet" aria-hidden="true"><div class="intro-course">
@@ -4857,6 +4890,7 @@ function mountSwiftpalPlatform(root,config,notify){
     const end=()=>{ if(fired) return; fired=true; if(voCur===cue) stopFeedback(); if(then&&!disposed) then(); };
     a.onended=end;
     a.onerror=end;
+    cue.end=end;
     cue.cap=setTimeout(end,12000);
     Promise.resolve(a.play()).catch(end);
   }
@@ -4886,8 +4920,23 @@ function mountSwiftpalPlatform(root,config,notify){
     BED.audio.volume+=(target-BED.audio.volume)*.22;
   },55);
   listen(document,'visibilitychange',()=>{
-    if(document.hidden){ BED.audio.pause(); balloonBurner.pause(); stopFeedback(); }
-    else if(CFG) BED.play();
+    /* [S01r10p] QA BUG_02: the line Swifty was saying is PAUSED with the tab and picks up where it
+       stopped when the child comes back, instead of being cut off. */
+    if(document.hidden){
+      BED.audio.pause(); balloonBurner.pause();
+      if(voCur){ clearTimeout(voCur.cap); try{ voCur.a.pause(); }catch(e){} voCur.held=true; }
+    }
+    else{
+      if(CFG) BED.play();
+      const cue=voCur;
+      if(cue&&cue.held){
+        cue.held=false;
+        let rest=4;
+        try{ if(isFinite(cue.a.duration)) rest=Math.max(0,cue.a.duration-cue.a.currentTime); }catch(e){}
+        cue.cap=setTimeout(()=>cue.end&&cue.end(),rest*1000+3000);
+        Promise.resolve(cue.a.play()).catch(()=>cue.end&&cue.end());
+      }
+    }
   });
   function enableGameAudio(){
     if(!CFG) return;
@@ -4962,6 +5011,7 @@ function mountSwiftpalPlatform(root,config,notify){
     reminder.querySelector('span').textContent=({'व्यक्ति':'👤','जानवर':'🐾','चीज़':'🎒','जगह':'📍'})[st.cat]||'';
     reminder.querySelector('b').textContent=st.cat;
     reminder.dataset.cat=st.cat;                        // [S01r9t] ring colour + swing-in for each stage
+    buildSlots(st);                                     // [S01r10s] empty card slots for this level
     resetPlate();                                       // [S01r9x] hidden until the ground plate flies up
     speed=0;buffer=0;grace=0;airT=0;jumpActive=false;face=1;x=90;y=ground;v=0;cam=0;camUp=0;keys={};earlyWarned=false;falls={};safeX=90;
     items=st.cards.map((card,i)=>{ const top=BOX_TOP+BOX_OFFSETS[(i+stage*2)%BOX_OFFSETS.length];
@@ -5446,7 +5496,7 @@ function mountSwiftpalPlatform(root,config,notify){
       dropWrongTurtle(box);
       box.shakeUntil=time+380;
       errors++;
-      sfx('wrong');
+      sfx('sfx_wrong_bonk.ogg');                        // [S01r10u] bonk + uh-oh on a wrong block
       vo(CFG.stages[stage].wrong);
       post('card_wrong',{stage:stage+1,word:box.word,category:CFG.stages[stage].cat});
       return;
@@ -5454,7 +5504,7 @@ function mountSwiftpalPlatform(root,config,notify){
     box.hits++;
     if(box.hits<box.hitsToBreak){
       box.hitUntil=time+185;
-      sfx('land');
+      sfx('sfx_brick_crack.ogg');                       // [S01r10u] crack, not broken yet
       return;
     }
     box.done=true;
@@ -5474,11 +5524,54 @@ function mountSwiftpalPlatform(root,config,notify){
     }
     const guided=stage===0&&tutorial===3&&box===items[0];
     wordDrops.push({word:box.word,x:box.x,fromY:box.bottom-24,start:time});
+    flyToSlot(box);                                     // [S01r10s]
     total++;
+    sfx('sfx_brick_break.ogg');                         // [S01r10u] brick shatters
     sfx('correct');
     if(guided) guide(4);
     vo(box.vo,guided?()=>{ if(!done&&!ride) vo(VO('tut_collect')); }:null);
     post('card_correct',{stage:stage+1,word:box.word,guided});
+  }
+  /* [S01r10s] CARD SLOTS - see the #cardSlots note in the stylesheet. */
+  const SLOT_MARK={'व्यक्ति':'👤','जानवर':'🐾','चीज़':'🎒','जगह':'📍'};
+  let slotFill=0;
+  function buildSlots(st){
+    const host=$('#cardSlots'); if(!host) return;
+    host.querySelectorAll('.cs').forEach(el=>el.remove());
+    root.querySelectorAll('.cs-fly').forEach(el=>el.remove());
+    slotFill=0;
+    const n=st.cards.filter(c=>c.ok).length;
+    for(let i=0;i<n;i++){ const d=document.createElement('div'); d.className='cs'; d.innerHTML='<i>'+(SLOT_MARK[st.cat]||'⭐')+'</i>'; host.appendChild(d); }
+  }
+  function cardFace(box){
+    const im=imgs[box.img];
+    if(im&&im.complete&&im.naturalWidth){ const e=document.createElement('img'); e.src=im.src; e.alt=''; return e; }
+    const e=document.createElement('em'); e.textContent=box.emoji||'⭐'; return e;
+  }
+  function fillSlot(slot,box){ if(!slot) return; slot.appendChild(cardFace(box)); slot.classList.add('got'); }
+  function flyToSlot(box){
+    const host=$('#cardSlots'), slot=host&&host.querySelectorAll('.cs')[slotFill++];
+    if(!slot) return;
+    if(CALM||!main.animate){ fillSlot(slot,box); sfx('sfx_slot_ding.ogg'); return; }
+    const mr=main.getBoundingClientRect(), cr=canvas.getBoundingClientRect(), sr=slot.getBoundingClientRect();
+    const k=mr.width/(main.offsetWidth||mr.width)||1;           // the lesson may scale the whole stage
+    const ux=cr.width/B.w, uy=cr.height/B.h;
+    const size=BOX_SIZE*ux/k*.78;
+    const x0=(cr.left-mr.left+(box.x-cam+B.x)*ux)/k-size/2, y0=(cr.top-mr.top+(box.top+BOX_SIZE*.42+camUp+B.y)*uy)/k-size/2;
+    const x1=(sr.left-mr.left)/k, y1=(sr.top-mr.top)/k, s1=(sr.width/k)/size;
+    const f=document.createElement('div'); f.className='cs-fly'; f.appendChild(cardFace(box));
+    f.style.cssText='left:'+x0+'px;top:'+y0+'px;width:'+size+'px;height:'+size+'px;transform-origin:0 0';
+    main.appendChild(f);
+    const dx=x1-x0, dy=y1-y0, mid=Math.min(dy,0)-size*.55;
+    const a=f.animate([
+      {transform:'translate(0,0) scale(1) rotate(0deg)'},
+      {transform:'translate(0,-'+(size*.22)+'px) scale(1.12) rotate(-6deg)',offset:.18},
+      {transform:'translate('+(dx*.55)+'px,'+mid+'px) scale('+((1+s1)/2)+') rotate(8deg)',offset:.62},
+      {transform:'translate('+dx+'px,'+dy+'px) scale('+s1+') rotate(0deg)'}
+    ],{duration:900,easing:'cubic-bezier(.45,0,.3,1)',fill:'forwards'});
+    later(()=>sfx('sfx_card_whoosh.ogg'),120);           // [S01r10u] whoosh as the card flies up
+    const land=()=>{ f.remove(); if(!disposed){ fillSlot(slot,box); sfx('sfx_slot_ding.ogg'); } };   // [S01r10u] ding in the slot
+    a.onfinish=land; later(()=>{ if(f.isConnected) land(); },1400);
   }
   const finishReady=()=>items.every(card=>!card.ok||card.done);
   function startBalloonRide(){
@@ -6480,6 +6573,7 @@ function mountSwiftpalPlatform(root,config,notify){
     updatePlate();
     drawStartingFlag(CFG.stages[stage].cat);
     $('#categoryReminder').classList.toggle('idle',plate.done&&!locked&&time-lastInput>=4200);
+    { const sg=$('#categoryReminder'); $('#cardSlots').classList.toggle('off',!plate.done||sg.classList.contains('waiting')||sg.classList.contains('flying')); }   // [S01r10s] slots show with the hung sign
     for(const log of logs) drawObstacle(log.x,ground-52,log.w,52,art.crate,'#B38755');
     for(const platform of plats)
       drawObstacle(platform.x,ground-platform.h,platform.w,platform.h,art.ledge,'#9D8893');
@@ -8889,7 +8983,7 @@ function _playNow(src, onEnd, myGen){
        visibilitychange handler can only pause what was already playing; this covers the element
        that starts afterwards, and hands it to the same list so it resumes with everything else. */
     const _pr = a.play();
-    if(_pr && _pr.then) _pr.then(()=>{ if(_pageHidden) _holdForHide(a); }, ()=>{});
+    if(_pr && _pr.then) _pr.then(()=>{ if(_pageHidden){ a.__voKind = 1; _holdForHide(a); } }, ()=>{});
     if(_pr && _pr.catch) _pr.catch((err)=>{
       const nm = err && err.name;
       if(nm === "NotAllowedError" || nm === "AbortError"){
@@ -8927,8 +9021,17 @@ function _playNow(src, onEnd, myGen){
    not stalled, so there is nothing for the net to rescue until the tab is visible again. */
 function _whenVisible(fn){
   if(!_pageHidden){ fn(); return; }
+  /* [S01r10p] QA BUG_02 "multiple echo sound" after coming back to the tab. The net that came due
+     while hidden fired the INSTANT the tab returned - but the paused clip resumes at that same
+     instant, so the net started the next clip on top of it (measured: vo_t1_prompt resumed @3.8s
+     while vo_t1_w1 started). Now the net re-arms for whatever the resumed clip has left, plus the
+     usual 1.5s; if the clip ends first its own onEnd advances and this late net is a no-op. */
   const h = ()=>{ if(_pageHidden) return;
-                  document.removeEventListener("visibilitychange", h); fn(); };
+                  document.removeEventListener("visibilitychange", h);
+                  let rest = 0;
+                  try{ const a = currentAudio;
+                       if(a && !a.ended && isFinite(a.duration)) rest = Math.max(0, a.duration - a.currentTime) * 1000; }catch(e){}
+                  if(rest > 0) setTimeout(()=> _whenVisible(fn), rest + 1500); else fn(); };
   document.addEventListener("visibilitychange", h);
 }
 function playThen(src, cb){
@@ -9595,6 +9698,9 @@ function balMusicStop(){
    A plain pause leaves that state exactly as it was. */
 function _pauseForHide(){
   _pageHidden = true;
+  /* [S01r10p] tag the two VOICE elements, so a voice that is no longer current when the child
+     comes back is not resumed - see _resumeAfterShow */
+  try{ if(currentAudio) currentAudio.__voKind = 1; if(_wordVoice) _wordVoice.__voKind = 2; }catch(e){}
   _holdForHide(currentAudio);
   _holdForHide(_wordVoice);
   try{ for(const a of _verdictSfx.slice()) _holdForHide(a); }catch(e){}
@@ -9605,6 +9711,11 @@ function _resumeAfterShow(){
   _pageHidden = false;
   while(_hidePaused.length){
     const el = _hidePaused.pop();
+    /* [S01r10p] QA BUG_02 "multiple echo sound". A chain can move on while the tab is away (its
+       next clip is held the moment it starts), so the list can hold the OLD line and the NEW one.
+       Resuming both played two voices at once. Only the voice that is still current comes back. */
+    if(el.__voKind === 1 && el !== currentAudio) continue;
+    if(el.__voKind === 2 && el !== _wordVoice) continue;
     try{ const pr = el.play(); if(pr && pr.catch) pr.catch(()=>{}); }catch(e){}
   }
 }
@@ -9764,13 +9875,57 @@ function autoPlayChain(slide, onDone){
 
 /* nav button: enable/disable the kit-style pill. When it becomes active (the
    activity is done) but the child doesn't tap आगे, the hand-nudge points at it. */
+/* [S01r10q] QA BUG_06 + user ruling: "when the similar screens appear dont show the button; when a
+   different screen comes then only the next button will appear". A page whose NEXT page is the same
+   mechanic in the same phase (G1->G2, G4->G5, G7->G8) hands over by itself once it is solved and
+   everything has gone quiet (voice, confetti, hidden tab); a page followed by a different screen keeps
+   the pulsing आगे exactly as before. */
+function _nextIsSimilar(){
+  try{ const a = CARD.slides[state.idx], b = CARD.slides[state.idx + 1];
+       return !!(a && b && a.type === b.type && a.phase === b.phase && a.phase !== "tutorial"); }catch(e){ return false; }
+}
+function _armAutoNext(){
+  const mine = state.idx, start = state.slideStart;
+  if(state._autoArmed === start) return;
+  state._autoArmed = start;
+  let quiet = 0;
+  const t = setInterval(()=>{
+    if(state.idx !== mine || state.slideStart !== start){ clearInterval(t); return; }
+    if(_voiceBusy() || _pageHidden || document.querySelector(".conf-shot, .fx-confetti")){ quiet = 0; return; }
+    quiet += 150;
+    if(quiet < 1000) return;
+    clearInterval(t);
+    const btn = $("navBtn"), f = btn && btn.onclick;
+    if(f) f.call(btn); else completeSlide(true);
+  }, 150);
+}
+/* [S01r10q] QA BUG_05: the explanation pages end with the same confetti the answer pages use - once,
+   at the moment the explanation has finished (which is when आगे first comes on). */
+const _EXPLAIN_CONFETTI = { T1:1, T2:1, T3:1 };
 function setNavActive(on){
   const btn = $("navBtn");
+  if(on){ const _cs = CARD.slides[state.idx];
+    if(_cs && _EXPLAIN_CONFETTI[_cs.id] && state._confettiFor !== state.slideStart){
+      state._confettiFor = state.slideStart; try{ confettiCannon(); }catch(e){} } }
+  if(on && _nextIsSimilar()){
+    state._navWanted = false; state._navForced = false;
+    btn.disabled = true; btn.classList.remove("active", "idle-pulse", "nav-wait");
+    $("stage").classList.add("solved");
+    clearTimeout(state.navNudgeTimer);
+    try{ stopNavPulse(); }catch(e){}
+    _armAutoNext();
+    return;
+  }
   /* [HI02H11 r40 port] REMEMBER THE SLIDE'S OWN INTENT. आगे is also gated on the voice: it is forced
      dead while a clip sounds and restored (pulsing) when it ends - but only to what the slide asked
      for, so a screen that keeps आगे dead until the child answers is not handed it by the VO ending. */
   state._navWanted = !!on;
-  if(on && _voiceBusy()){ on = false; state._navForced = true; }
+  if(!on) btn.classList.remove("nav-wait");   /* [S01r10p] */
+  /* [S01r10p] QA BUG_07: on an answer page आगे only comes on once the page is SOLVED, so that is the
+     moment the leftover options stop answering to hover and tap (tutorial pages are left alone). */
+  if(on){ const _sl = CARD.slides[state.idx]; if(_sl && _sl.phase !== "tutorial") $("stage").classList.add("solved"); }
+  if(on && _voiceBusy()){ on = false; state._navForced = true; if(state._navShown) btn.classList.add("nav-wait"); }
+  if(on) state._navShown = true;   /* [S01r10p] it has really appeared on this page */
   btn.disabled = !on;
   btn.classList.toggle("active", on);
   clearTimeout(state.navNudgeTimer);
@@ -10318,16 +10473,28 @@ function armIdleVo(){
    her for the rest of the slide. Only `tryagain` is reset: `hint` belongs with a hand that is still
    pointing, and `teach`/`celebrate` are replaced by the beat that comes next anyway. */
 const VO_SETTLE_MS = 600;
+let _replayHoldUntil = 0;   /* [S01r10r] QA BUG_01 - see replaySlideAudio */
 function _voiceBusy(){
   if(isPlaying) return true;
+  if(Date.now() < _replayHoldUntil) return true;
   if(_lastAudioEnd && Date.now() - _lastAudioEnd < VO_SETTLE_MS) return true;
   try{ if(state.revealing || state.demoRunning) return true; }catch(e){}
   return false;
 }
+/* [S01r10r] the speaker's grey + lock written ON the chips as well as through the body class, so it
+   holds even where a stylesheet rule loses out (QA BUG_01 could not be reproduced in Chrome). */
+function _paintChips(busy){
+  document.body.classList.toggle("vo-chip-off", busy);
+  document.querySelectorAll(".audio-chip, .tut-audio, .sg-vo").forEach(c => {
+    c.style.pointerEvents = busy ? "none" : "";
+    c.style.opacity = busy ? ".45" : "";
+    c.style.filter = busy ? "grayscale(.75)" : "";
+  });
+}
 setInterval(()=>{
   try{
     const busy = _voiceBusy();
-    document.body.classList.toggle("vo-chip-off", busy);
+    _paintChips(busy);
     /* [HI02H11 r40 port] आगे IS OFF WHILE THE SPEAKER IS GREY - the page's VO, a replay from the
        speaker, a hint - and comes back (pulsing) when it is live again, but only if the slide had
        it on (state._navWanted). Same signal as the speaker, with its settle window, so it does not
@@ -10338,8 +10505,11 @@ setInterval(()=>{
         if(!state._navForced){ state._navWanted = !nav.disabled; state._navForced = true; }
         if(!nav.disabled || nav.classList.contains("active")){
           nav.disabled = true; nav.classList.remove("active", "idle-pulse"); }
+        nav.classList.toggle("nav-wait", !!(state._navWanted && state._navShown));   /* [S01r10p] grey while it waits - only once it has appeared */
       } else if(state._navForced){
         state._navForced = false;
+        nav.classList.remove("nav-wait");
+        if(state._navWanted) state._navShown = true;
         if(state._navWanted){ nav.disabled = false; nav.classList.add("active"); armNavPulse(300); nav.classList.add("idle-pulse"); }   /* [S01r9g] it reappears already pulsing - armNavPulse stays armed for the 3s re-pulse after a tap */
       }
     }
@@ -11443,7 +11613,7 @@ function celebrateThenAdvance(slide, revealed){
   };
   if(!revealed){ sfxCorrect(); confettiCannon(); setSwMood("celebrate"); }
   play(audioFor(slide, revealed ? "reveal" : "correct") || null, go);
-  setTimeout(go, CAP);
+  setTimeout(()=> _whenVisible(go), CAP);   /* [S01r10p] */
 }
 
 /* ---------- 11b. REPEATED-SOUND HELPERS (HI02H11_L01_S01 · SME round 4) ----------
@@ -16272,7 +16442,7 @@ const SlideModules = {
                word deferred by 0.26s could have its consequence run before it had finished
                speaking - which is the overlap this round exists to remove, reintroduced by the
                safety net meant to protect it. */
-            const wd = setTimeout(go, Math.round(dur * 1000) + 500 + _sfxWaitMs());
+            const wd = setTimeout(()=> _whenVisible(go), Math.round(dur * 1000) + 500 + _sfxWaitMs());   /* [S01r10p] */
             if(name) play(name, go); else setTimeout(go, 120);
           };
 
@@ -16645,7 +16815,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
       if(state.idx !== mineIdx || state.slideStart !== mineStart) return;
       if(next) next(); };
     try { play(clip(src) || null, go); } catch(e){ go(); return; }
-    setTimeout(go, 9000);
+    setTimeout(()=> _whenVisible(go), 9000);   /* [S01r10p] the net waits while the tab is away */
   }
   function sayAll(list, next){
     let i = 0;
@@ -19309,7 +19479,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
         const preHung = rope.slots.map(s => s.hang.firstChild);
         const finish = ()=>{
           state.demoRunning = false;
-          state.replayAudio = ()=> readLine();
+          state.replayAudio = ()=> readSummary();   /* [S01r10r] QA BUG_05 case 2: after the explanation the speaker gives its conclusion, not the bare sentence again */
           $("navBtn").onclick = ()=> completeSlide(true);
           setNavActive(true);
         };
@@ -19373,7 +19543,7 @@ SlideModules.MATCH_VACHAN_PAIRS    = SlideModules.MATCH_GENDER_PAIRS;
                 if(typeof setSwMood === "function") setSwMood("celebrate");
                 SwiftPAL.emit("word_hunt_complete", { slide_id: slide.id, phase: slide.phase, guided: true,
                   first_try: true, attempts: 1, latency_ms: Date.now() - state.slideStart });
-                state.replayAudio = ()=> readLine();
+                state.replayAudio = ()=> readSummary();   /* [S01r10r] QA BUG_05 case 2 */
                 $("navBtn").onclick = ()=> completeSlide(true);
                 setNavActive(true);
               });
@@ -20002,6 +20172,7 @@ function mountSlide(idx){
   state.attempts = 0; state.selectedKey = null; state.locked = false;
   state.hintUsed = false; state.nudgeUsed = false; state.scaffoldLevel = 0; state.hintActive = false; state.helpShown = false;
   state.audioReplays = 0; state.gateNavUntilAudio = false; state.endBtnPending = false;
+  state._navShown = false; state._navForced = false; state._navWanted = false; $("navBtn").classList.remove("nav-wait"); $("stage").classList.remove("solved");   /* [S01r10p] per-page आगे memory */
   state.replayAudio = null;   // a module may set a slide-specific replay (e.g. teach slides whose
                               // audio roles aren't in the autoPlayChain order); else the chip replays the chain
   state.ownsAudio = false;    // a module that drives its OWN audio sequence sets this → skip autoPlayChain
@@ -20055,7 +20226,13 @@ function mountSlide(idx){
   // reveal_seq/sort reveal runs (no stomping the one-by-one narration); while a self-driving demo
   // chain runs (a replay would gen-kill its chain); and on self-driving slides that offer no replay.
   const replaySlideAudio = ()=>{
-    if(isPlaying || state.revealing || state.demoRunning || (state.ownsAudio && !state.replayAudio)) return;
+    if(isPlaying || _voiceBusy() || state.revealing || state.demoRunning || (state.ownsAudio && !state.replayAudio)) return;
+    /* [S01r10r] QA BUG_01 "tapping on speaker doesn't turn it grey, and it stays tappable". The grey
+       came from a 150ms ticker and from setPlaying, i.e. only once a clip had actually started - so a
+       replay that opens with a beat of animation, or a clip slow to load, left the chip live and blue
+       in between. It now goes grey and dead on the tap itself, and is held busy for at least 1.2s. */
+    _replayHoldUntil = Date.now() + 1200;
+    _paintChips(true);
     state.audioReplays++;
     SwiftPAL.emit("audio_replay", { slide_id: slide.id, phase: slide.phase, count: state.audioReplays });
     if(state.replayAudio){ state.replayAudio(); navUnlock(); } else autoPlayChain(slide, navUnlock);
