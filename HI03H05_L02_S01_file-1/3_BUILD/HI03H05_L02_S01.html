@@ -10151,6 +10151,7 @@ function setNavActive(on){
     state._navWanted = false; state._navForced = false;
     btn.disabled = true; btn.classList.remove("active", "idle-pulse", "nav-wait");
     $("stage").classList.add("solved");
+    state._autoLock = true; _paintChips(true);   /* [S01r11d] the page turns by itself: the speaker stays grey and dead until it does */
     clearTimeout(state.navNudgeTimer);
     try{ stopNavPulse(); }catch(e){}
     _armAutoNext();
@@ -10734,7 +10735,7 @@ function _paintChips(busy){
 setInterval(()=>{
   try{
     const busy = _voiceBusy();
-    _paintChips(busy);
+    _paintChips(busy || !!state._autoLock);   /* [S01r11d] */
     /* [HI02H11 r40 port] आगे IS OFF WHILE THE SPEAKER IS GREY - the page's VO, a replay from the
        speaker, a hint - and comes back (pulsing) when it is live again, but only if the slide had
        it on (state._navWanted). Same signal as the speaker, with its settle window, so it does not
@@ -20412,7 +20413,7 @@ function mountSlide(idx){
   state.attempts = 0; state.selectedKey = null; state.locked = false;
   state.hintUsed = false; state.nudgeUsed = false; state.scaffoldLevel = 0; state.hintActive = false; state.helpShown = false;
   state.audioReplays = 0; state.gateNavUntilAudio = false; state.endBtnPending = false;
-  state._navShown = false; state._navForced = false; state._navWanted = false; $("navBtn").classList.remove("nav-wait"); $("stage").classList.remove("solved");   /* [S01r10p] per-page आगे memory */
+  state._navShown = false; state._navForced = false; state._navWanted = false; state._autoLock = false; $("navBtn").classList.remove("nav-wait"); $("stage").classList.remove("solved");   /* [S01r10p] per-page आगे memory */
   state.replayAudio = null;   // a module may set a slide-specific replay (e.g. teach slides whose
                               // audio roles aren't in the autoPlayChain order); else the chip replays the chain
   state.ownsAudio = false;    // a module that drives its OWN audio sequence sets this → skip autoPlayChain
@@ -20466,7 +20467,7 @@ function mountSlide(idx){
   // reveal_seq/sort reveal runs (no stomping the one-by-one narration); while a self-driving demo
   // chain runs (a replay would gen-kill its chain); and on self-driving slides that offer no replay.
   const replaySlideAudio = ()=>{
-    if(isPlaying || _voiceBusy() || state.revealing || state.demoRunning || (state.ownsAudio && !state.replayAudio)) return;
+    if(isPlaying || _voiceBusy() || state._autoLock || state.revealing || state.demoRunning || (state.ownsAudio && !state.replayAudio)) return;
     /* [S01r10r] QA BUG_01 "tapping on speaker doesn't turn it grey, and it stays tappable". The grey
        came from a 150ms ticker and from setPlaying, i.e. only once a clip had actually started - so a
        replay that opens with a beat of animation, or a clip slow to load, left the chip live and blue
