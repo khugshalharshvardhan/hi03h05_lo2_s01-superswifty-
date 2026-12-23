@@ -4965,7 +4965,7 @@ function mountSwiftpalPlatform(root,config,notify){
   ];
   const BOX_RAISE=40;                               // [S01r10h] boxes float higher: clear air above Swifty's head
   const BOX_SIZE=160, BOX_HALF=BOX_SIZE/2, BOX_BOTTOM=ground-187-BOX_RAISE, BOX_TOP=BOX_BOTTOM-BOX_SIZE;
-  const BRICK_HITS=[2,3,3,2,2,3];
+  const BRICK_HITS=[2];   // [S01r11c] every picture brick breaks on the 2nd hit (was 2,3,3,2,2,3)
   const FIRST_BOX_X=1510, BOX_SPACING=620;
   // Leave the introductory obstacles in place and open up the space between encounters.
   const courseX=position=>position<680?position:FIRST_BOX_X+(position-760)*BOX_SPACING/440;
@@ -4993,6 +4993,7 @@ function mountSwiftpalPlatform(root,config,notify){
   const TURTLE_HALF=31, TURTLE_HEIGHT=43, HURT_TIME=650;
   const TURTLE_PATROL=.72, TURTLE_CHASE=3.05, TURTLE_RETREAT=660;
   const TURTLE_DROP_DURATION=650, TURTLE_LANDING_GRACE=250;
+  const WRONG_PEST_LIFE=7500;   // [S01r11b] ms a wrong-box turtle/crab stays before it leaves
   const WORD_CATCH_DURATION=250, WORD_REWARD_HOLD=350, WORD_REWARD_FADE=240;
   const CHECKPOINTS=[90,courseX(1200),courseX(2080)];
 
@@ -5501,6 +5502,15 @@ function mountSwiftpalPlatform(root,config,notify){
       }
       if(turtle.mode==='retreat'){
         if(time>=turtle.retreat.start+TURTLE_RETREAT) turtle.mode='gone';
+        continue;
+      }
+      /* [S01r11b] a turtle / crab that came out of a WRONG box leaves by itself 7.5s after it landed
+         (same exit as a stomp: the crab digs in, the turtle slides away and fades) */
+      if(turtle.drop&&time>=turtle.drop.start+TURTLE_DROP_DURATION+WRONG_PEST_LIFE){
+        const away=Math.sign(turtle.x-x)||turtle.direction||1;
+        turtle.mode='retreat';
+        turtle.retreat={start:time,from:turtle.x,to:Math.max(turtle.low,Math.min(turtle.high,turtle.x+away*105))};
+        burst(turtle.x,ground-6,'#F2D896');
         continue;
       }
       moveTurtle(turtle,dt);
