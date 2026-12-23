@@ -1225,8 +1225,8 @@ body.tut-page{background:#FFFFFF;}
 .tut-audio img,.tut-audio svg{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.22));}
 /* [30j] the tut-card chip's throb goes too — same ruling as .audio-chip above. The .playing class
    is still toggled (setPlaying drives the wave arcs), it just no longer scales the button. */
-.stage.tut .nav-btn{left:50%;right:auto;transform:translateX(-50%);}   /* [S01r10p] QA BUG_03: the pill keeps the same bottom as every other page (no more lift to 128px) */
-.stage.tut .slide-stage{padding-bottom:170px;}   /* [S01r10p] ...so the card ends above it instead */   /* [25e] ported from the Strilling reference (measured, headless): it reserves 92px below the tut-card and lifts the pill to 128px, giving 42px clearance from the card border. Ours reserved 22px / bottom:26px -> 13px clearance = the pill sitting ON the border (Yasir reported 3x). Reference declares nav-btn twice, 152 then 128 — 128 is the winner. */
+.stage.tut .nav-btn{left:50%;right:auto;bottom:128px;transform:translateX(-50%);}   /* [25e] ported from the Strilling reference (measured, headless): it reserves 92px below the tut-card and lifts the pill to 128px, giving 42px clearance from the card border. Ours reserved 22px / bottom:26px -> 13px clearance = the pill sitting ON the border (Yasir reported 3x). Reference declares nav-btn twice, 152 then 128 — 128 is the winner. */
+.stage.tut .nav-btn{ bottom:87px !important; }   /* [S01r11a] Next position taken from the reference lesson (Bindu-aur-Chandrabindu, HI03H11_L01_S01): tutorial pages 87px; every other page 32px (already the same) */
 /* [27c] TUTORIAL FIT — a picture stimulus and an option grid do not both fit down the card.
    Measured headless: .tut-content offers ~273 design px, but .stimulus-pic (200) + .q-row gap (24)
    + .opt-cell's 210px min-height need 434. The grid track squashed to 43px and the cells, taller
@@ -3150,6 +3150,9 @@ html.no-anim .bin-title.bin-teach{
    then a pop-in, then a plain scale pulse for as long as it waits. No ring and no glow; the soft
    shadow is part of the SVG. */
 .sg-card.lh-card .sg-btn.sg-waiting{ visibility:hidden; opacity:0; }
+/* [S01r10y] QA BUG_01: grey and dead while the speaker replays the greeting */
+.sg-btn.sg-busy, .sg-card.lh-card .sg-btn.sg-busy{ background:url("assets/UI/btn-play-round-waiting.svg") center/contain no-repeat !important;
+  filter:none; box-shadow:none; animation:none !important; pointer-events:none !important; cursor:default; }
 @keyframes ltPlayIn{
   0%  { opacity:0; transform:translateX(-50%) scale(.4); }
   70% { opacity:1; transform:translateX(-50%) scale(1.06); }
@@ -3932,7 +3935,7 @@ body.guided-page .stage{ background:#E2F4DE url("assets/UI/mint_watercolor.jpg")
 
 /* The two rope tutorials need room for the cards and Swifty inside the frame. */
 :root{ --activity-frame-inset:52px; }
-.stage.tut.no-head:has(.nm-stage, .wh-stage) .slide-stage{ padding:var(--activity-frame-inset) var(--activity-frame-inset) 134px; }   /* [S01r10p] QA BUG_03: the frame ends above the आगे pill, which now sits where it does on every other page */
+.stage.tut.no-head:has(.nm-stage, .wh-stage) .slide-stage{ padding:var(--activity-frame-inset); }
 .tut-card:has(.nm-stage, .wh-stage) .tut-mascot{ left:-24px; bottom:-12px; }
 .tut-card:has(.nm-stage, .wh-stage) .tut-audio{ left:88px; bottom:-14px; }
 
@@ -4310,6 +4313,9 @@ body.is-start #nudgeHand{ display:none; }
   animation:ltPlayIn .45s cubic-bezier(.34,1.4,.6,1) both, ltPlayPulse 1.3s ease-in-out .45s infinite; }
 .sg-btn.lr-play:not(.sg-waiting):not(:disabled):active{ animation:none; transform:translateX(-50%) translateY(4px); }
 @media (prefers-reduced-motion:reduce){ .sg-btn.lr-play:not(.sg-waiting):not(:disabled){ animation:none; } }
+/* [S01r11a] back from a speaker replay: straight to the pulse, no second pop-in from nothing */
+.sg-btn.lr-play.sg-back:not(.sg-waiting):not(:disabled){ animation:ltPlayPulse 1.3s ease-in-out infinite; }
+@media (prefers-reduced-motion:reduce){ .sg-btn.lr-play.sg-back:not(.sg-waiting):not(:disabled){ animation:none; } }
 @media (prefers-reduced-motion:reduce){
   .sg-title.lr-title, .rp-landing .rp-svg, .rp-landing .rp-knot, .lr-float, .lr-float > .rp-card,
   .rp-ghost-on .rp-hang::before, .rs-pt:empty, .sc-blank{ animation:none; }
@@ -4892,6 +4898,35 @@ main > canvas{position:absolute;left:calc(var(--bl,0px)*-1);top:calc(var(--bt,0p
 </main>
 </template>
 <script>
+/* [S01r10y] QA BUG_02 retest "multiple echo when coming back to the tab". THE LESSON'S CLOCK STOPS
+   WITH THE TAB. Audio was already paused on hide (r10p), but every setTimeout kept running, so the
+   slide went on without its voice: a phase transition finished unheard, T1's card sequence ran to
+   its end (confetti), and when the child came back the paused line resumed over a screen that had
+   moved on. Every one-shot timer is now frozen at hide - with the time it still had - and re-armed
+   with exactly that time on return, so screen, timers and voice pick up together. Intervals
+   (tickers that only read state) are left alone. */
+(function(){
+  if(window.__clockFreeze) return; window.__clockFreeze = true;
+  const _st = window.setTimeout.bind(window), _ct = window.clearTimeout.bind(window), _ci = window.clearInterval.bind(window);
+  const T = new Map(); let seq = 9000000, frozen = document.hidden;
+  const arm = (id, e)=>{ e.due = Date.now() + e.left; e.h = _st(()=>{ T.delete(id); try{ e.fn.apply(window, e.args); }catch(err){ setTimeout(()=>{ throw err; }); } }, e.left); };
+  window.setTimeout = function(fn, ms, ...args){
+    if(typeof fn !== "function") return _st(fn, ms, ...args);
+    const id = ++seq, e = { fn, args, left: Math.max(0, +ms || 0), h: 0, due: 0 };
+    T.set(id, e); if(!frozen) arm(id, e);
+    return id;
+  };
+  const drop = id => { const e = T.get(id); if(!e) return false; _ct(e.h); T.delete(id); return true; };
+  window.clearTimeout = id => { if(!drop(id)) _ct(id); };
+  window.clearInterval = id => { if(!drop(id)) _ci(id); };
+  const onVis = ()=>{
+    if(document.hidden && !frozen){ frozen = true; const now = Date.now();
+      for(const e of T.values()){ if(e.h){ _ct(e.h); e.h = 0; e.left = Math.max(0, e.due - now); } } }
+    else if(!document.hidden && frozen){ frozen = false;
+      for(const [id, e] of [...T.entries()].sort((a,b)=>a[1].left-b[1].left)) if(!e.h) arm(id, e); }
+  };
+  document.addEventListener("visibilitychange", onVis, true);
+})();
 function mountSwiftpalPlatform(root,config,notify){
   "use strict";
   const W=1280,H=720,ground=535;
@@ -10073,8 +10108,11 @@ function autoPlayChain(slide, onDone){
    everything has gone quiet (voice, confetti, hidden tab); a page followed by a different screen keeps
    the pulsing आगे exactly as before. */
 function _nextIsSimilar(){
+  /* [S01r10y] QA BUG_06 retest + user ruling 2026-12-23: EVERY answer screen (G1-G8) moves on by
+     itself once the answer, confetti and voice are done - not only when the next screen is the same
+     kind. The explanation pages (T1-T3), the game and the celebration keep their own flow. */
   try{ const a = CARD.slides[state.idx], b = CARD.slides[state.idx + 1];
-       return !!(a && b && a.type === b.type && a.phase === b.phase && a.phase !== "tutorial"); }catch(e){ return false; }
+       return !!(a && b && /^G\d+$/.test(String(a.id || "")) && a.phase !== "tutorial"); }catch(e){ return false; }
 }
 function _armAutoNext(){
   const mine = state.idx, start = state.slideStart;
@@ -21042,6 +21080,7 @@ function boot(){
     const b = $("sgBtn");
     if(!b) return;
     b.disabled = !ready;
+    if(ready && b.classList.contains("sg-busy")){ b.classList.remove("sg-busy"); b.classList.add("sg-back"); }   /* [S01r11a] grey ends with the clip, same instant */
     b.classList.toggle("sg-waiting", !ready);
     b.classList.toggle("idle-pulse", ready);
   };
@@ -21105,9 +21144,28 @@ function boot(){
      exactly this. */
   const sgVo = $("sgVo");
   if(sgVo){
-    sgVo.onclick = (e)=>{ e.stopPropagation(); if(isPlaying) return; playLanding(); };
-    const syncVoBtn = ()=>{ try{ sgVo.disabled = !!isPlaying;
-                                 sgVo.classList.toggle("sg-vo-off", !!isPlaying); }catch(e){} };
+    /* [S01r10y] QA BUG_01 retest (landing): the cover's speaker has its own handler, so the r10r
+       grey-on-tap never reached it - it stayed blue until the greeting had loaded and started.
+       It now goes grey and dead on the tap itself, and follows the same busy signal as the
+       slide speakers (incl. the settle gap between clips). */
+    sgVo.onclick = (e)=>{ e.stopPropagation(); if(isPlaying || _voiceBusy()) return;
+      _replayHoldUntil = Date.now() + 1200; _paintChips(true);
+      sgVo.disabled = true; sgVo.classList.add("sg-vo-off"); sgReplaying = !!window.__greetingDone; sgPlayBusy(true);
+      playLanding(); };
+    /* [S01r10y] QA BUG_01 (the PLAY button): when the speaker replays the greeting after the play
+       button has appeared, the play button turns grey (the SME's waiting art) and cannot be tapped
+       until the clip is over; then it is yellow and pulsing again. Before the greeting has finished
+       it stays hidden as before (r8n). */
+    /* [S01r11a] only a SPEAKER replay greys it: when the greeting itself ends, the button appears
+       active at once (the 600ms settle after the clip used to show it grey for a moment). */
+    let sgReplaying = false;
+    const sgPlayBusy = (busy)=>{ const pb = $("sgBtn"); if(!pb || !window.__greetingDone) return;
+      if(busy && !sgReplaying) return;
+      if(!busy) sgReplaying = false;
+      if(busy){ pb.disabled = true; pb.classList.add("sg-busy"); pb.classList.remove("idle-pulse"); }
+      else if(pb.classList.contains("sg-busy")){ pb.classList.add("sg-back"); pb.classList.remove("sg-busy"); pb.disabled = false; pb.classList.add("idle-pulse"); } };
+    const syncVoBtn = ()=>{ try{ const b = !!isPlaying || _voiceBusy(); sgVo.disabled = b;
+                                 sgVo.classList.toggle("sg-vo-off", b); sgPlayBusy(!!isPlaying || Date.now() < _replayHoldUntil); }catch(e){} };   /* [S01r11a] the play button follows the clip itself */
     setInterval(syncVoBtn, 120); syncVoBtn();
   }
   // ---- [engine JS] r4/P2 boot loader: loader.gif until assets warm, then it dismisses ITSELF into
