@@ -4627,6 +4627,180 @@ article h1{margin:.2em;font-size:4cqw}
   background:#FFE878;clip-path:polygon(50% 0,58% 37%,87% 13%,69% 42%,100% 50%,69% 58%,87% 87%,58% 69%,50% 100%,42% 69%,13% 87%,31% 58%,0 50%,31% 42%,13% 13%,42% 37%);
   animation:tabletPop 9.5s ease-out both;
 }
+/* [S01r10x] «कैसे खेलें» demo synced to vo_gm_intro (22.76s): आगे - पीछे - कूदना - कार्ड के नीचे - दो टक्कर - कार्ड.
+   JS starts / pauses these with the audio (introSync), so the moves land on the words. */
+.intro-vo #intro .intro-swifty{animation:introSwPos 22.76s linear both paused,introSwFace 22.76s step-end both paused,introSwPose 22.76s step-end both paused}
+.intro-vo #intro .intro-target{animation:introBox 22.76s linear both paused}
+.intro-vo #intro .intro-crack{animation:introCrack 22.76s step-end both paused}
+.intro-vo #intro .intro-pop{animation:introPop 22.76s ease-out both paused}
+.intro-vo #intro .intro-word{animation:introWord 22.76s ease-in-out both paused}
+.intro-vo #intro .intro-hand{animation:introHand 22.76s linear both paused}
+@keyframes introSwPos{
+  0.000%{left:22.00%;bottom:14.00%}
+  15.817%{left:22.00%;bottom:14.00%}
+  28.998%{left:44.00%;bottom:14.00%}
+  33.392%{left:44.00%;bottom:14.00%}
+  43.497%{left:28.00%;bottom:14.00%}
+  52.285%{left:28.00%;bottom:14.00%}
+  52.285%{left:28.00%;bottom:14.00%}
+  52.724%{left:28.00%;bottom:21.00%}
+  53.163%{left:28.00%;bottom:26.00%}
+  53.603%{left:28.00%;bottom:29.00%}
+  54.042%{left:28.00%;bottom:30.00%}
+  54.482%{left:28.00%;bottom:29.00%}
+  54.921%{left:28.00%;bottom:26.00%}
+  55.360%{left:28.00%;bottom:21.00%}
+  55.800%{left:28.00%;bottom:14.00%}
+  59.754%{left:28.00%;bottom:14.00%}
+  66.784%{left:62.00%;bottom:14.00%}
+  71.617%{left:62.00%;bottom:14.00%}
+  71.617%{left:62.00%;bottom:14.00%}
+  72.166%{left:62.00%;bottom:23.19%}
+  72.715%{left:62.00%;bottom:29.75%}
+  73.264%{left:62.00%;bottom:33.69%}
+  73.814%{left:62.00%;bottom:35.00%}
+  74.363%{left:62.00%;bottom:33.69%}
+  74.912%{left:62.00%;bottom:29.75%}
+  75.461%{left:62.00%;bottom:23.19%}
+  76.011%{left:62.00%;bottom:14.00%}
+  78.207%{left:62.00%;bottom:14.00%}
+  78.207%{left:62.00%;bottom:14.00%}
+  78.757%{left:62.00%;bottom:23.19%}
+  79.306%{left:62.00%;bottom:29.75%}
+  79.855%{left:62.00%;bottom:33.69%}
+  80.404%{left:62.00%;bottom:35.00%}
+  80.953%{left:62.00%;bottom:33.69%}
+  81.503%{left:62.00%;bottom:29.75%}
+  82.052%{left:62.00%;bottom:23.19%}
+  82.601%{left:62.00%;bottom:14.00%}
+  100.000%{left:62.00%;bottom:14.00%}
+}
+@keyframes introSwFace{
+  0.000%{scale:1 1}
+  32.953%{scale:1 1}
+  33.172%{scale:-1 1}
+  44.156%{scale:-1 1}
+  44.376%{scale:1 1}
+  100.000%{scale:1 1}
+}
+@keyframes introSwPose{
+  0.000%{background-position:0 0}
+  15.817%{background-position:33.333% 0}
+  16.696%{background-position:100% 0}
+  17.575%{background-position:33.333% 0}
+  18.453%{background-position:100% 0}
+  19.332%{background-position:33.333% 0}
+  20.211%{background-position:100% 0}
+  21.090%{background-position:33.333% 0}
+  21.968%{background-position:100% 0}
+  22.847%{background-position:33.333% 0}
+  23.726%{background-position:100% 0}
+  24.605%{background-position:33.333% 0}
+  25.483%{background-position:100% 0}
+  26.362%{background-position:33.333% 0}
+  27.241%{background-position:100% 0}
+  28.120%{background-position:33.333% 0}
+  28.998%{background-position:0 0}
+  33.392%{background-position:33.333% 0}
+  34.271%{background-position:100% 0}
+  35.149%{background-position:33.333% 0}
+  36.028%{background-position:100% 0}
+  36.907%{background-position:33.333% 0}
+  37.786%{background-position:100% 0}
+  38.664%{background-position:33.333% 0}
+  39.543%{background-position:100% 0}
+  40.422%{background-position:33.333% 0}
+  41.301%{background-position:100% 0}
+  42.179%{background-position:33.333% 0}
+  43.058%{background-position:100% 0}
+  43.497%{background-position:0 0}
+  52.285%{background-position:66.667% 100%}
+  54.042%{background-position:100% 100%}
+  55.800%{background-position:0 0}
+  59.754%{background-position:33.333% 0}
+  60.633%{background-position:100% 0}
+  61.511%{background-position:33.333% 0}
+  62.390%{background-position:100% 0}
+  63.269%{background-position:33.333% 0}
+  64.148%{background-position:100% 0}
+  65.026%{background-position:33.333% 0}
+  65.905%{background-position:100% 0}
+  66.784%{background-position:0 0}
+  71.617%{background-position:66.667% 100%}
+  73.814%{background-position:100% 100%}
+  76.011%{background-position:0 0}
+  78.207%{background-position:66.667% 100%}
+  80.404%{background-position:100% 100%}
+  82.601%{background-position:0 0}
+  100.000%{background-position:0 0}
+}
+@keyframes introBox{
+  0.000%{opacity:1;transform:none}
+  73.594%{opacity:1;transform:none}
+  74.033%{opacity:1;transform:translateY(-7%) rotate(-3deg)}
+  74.912%{opacity:1;transform:none}
+  80.185%{opacity:1;transform:none}
+  80.492%{opacity:1;transform:translateY(-7%) rotate(3deg)}
+  81.283%{opacity:0;transform:scale(1.14)}
+  100.000%{opacity:0;transform:scale(1.14)}
+}
+@keyframes introCrack{
+  0.000%{opacity:0}
+  73.814%{opacity:0}
+  73.902%{opacity:1}
+  100.000%{opacity:1}
+}
+@keyframes introPop{
+  0.000%{opacity:0;transform:scale(.35)}
+  73.726%{opacity:0;transform:scale(.35)}
+  74.165%{opacity:1;transform:scale(1)}
+  75.132%{opacity:0;transform:scale(.35)}
+  80.316%{opacity:0;transform:scale(.35)}
+  80.844%{opacity:1;transform:scale(1.35)}
+  82.381%{opacity:0;transform:scale(.35)}
+  100.000%{opacity:0;transform:scale(.35)}
+}
+@keyframes introWord{
+  0.000%{opacity:0;transform:none}
+  80.844%{opacity:0;transform:none}
+  81.722%{opacity:1;transform:translateY(0)}
+  87.873%{opacity:1;transform:translateY(65%)}
+  100.000%{opacity:1;transform:translateY(65%)}
+}
+@keyframes introHand{
+  0.000%{left:21%;top:73%;opacity:0}
+  13.840%{left:21%;top:73%;opacity:0}
+  14.499%{left:21%;top:73%;opacity:1}
+  15.817%{left:21%;top:73%;opacity:1}
+  28.998%{left:42%;top:73%;opacity:1}
+  29.877%{left:42%;top:73%;opacity:0}
+  31.415%{left:44%;top:73%;opacity:0}
+  32.074%{left:44%;top:73%;opacity:1}
+  33.392%{left:44%;top:73%;opacity:1}
+  43.497%{left:28%;top:73%;opacity:1}
+  44.376%{left:28%;top:73%;opacity:0}
+  48.989%{left:28%;top:73%;opacity:0}
+  49.649%{left:28%;top:73%;opacity:1}
+  51.406%{left:28%;top:73%;opacity:1}
+  54.042%{left:28%;top:40%;opacity:1}
+  54.921%{left:28%;top:40%;opacity:0}
+  57.777%{left:30%;top:73%;opacity:0}
+  58.436%{left:30%;top:73%;opacity:1}
+  59.754%{left:30%;top:73%;opacity:1}
+  66.784%{left:54%;top:73%;opacity:1}
+  67.663%{left:54%;top:73%;opacity:0}
+  68.761%{left:54%;top:73%;opacity:0}
+  69.420%{left:54%;top:73%;opacity:1}
+  70.518%{left:54%;top:73%;opacity:1}
+  72.276%{left:54%;top:40%;opacity:1}
+  73.155%{left:54%;top:40%;opacity:0}
+  75.351%{left:54%;top:73%;opacity:0}
+  76.011%{left:54%;top:73%;opacity:1}
+  77.109%{left:54%;top:73%;opacity:1}
+  78.866%{left:54%;top:40%;opacity:1}
+  79.745%{left:54%;top:40%;opacity:0}
+  100.000%{left:54%;top:40%;opacity:0}
+}
 @keyframes tabletJump{
   0%,9%{left:22%;bottom:14%} 25%,31%{left:62%;bottom:14%}
   39%{left:62%;bottom:28%} 46%,59%{left:62%;bottom:14%}
@@ -4825,12 +4999,30 @@ function mountSwiftpalPlatform(root,config,notify){
     intro.hidden=false;
     preloadVO(CFG.stages.flatMap(st=>[1,2,3].map(n=>LEFT_CAT[st.cat]&&leftId(st.cat,n))));   // [S01r10l]
     preloadVO([CFG.stages[0].instr,...Object.values(CFG.vo||{}),...CFG.stages[0].cards.map(c=>c.vo),CFG.stages[0].wrong]);
-    // Let the tablet animation finish before speaking the first gameplay instruction.
-    later(beginCourse,9500);
+    /* [S01r10v] The «कैसे खेलें» screen plays the game-tutorial audio (vo_gm_intro); the tablet demo
+       repeats while it speaks and the game starts 600ms after it ends. If the audio cannot play
+       (blocked or missing), the screen keeps its old 9.5s timing. */
+    main.classList.add('intro-vo');
+    const introGo=()=>{ main.classList.remove('intro-vo'); beginCourse(); };
+    const introA=voAudio('vo_gm_intro');
+    let introPlaying=false;
+    /* [S01r10x] the synced demo follows the audio clock: it starts on 'playing', stops on 'pause',
+       and is pulled back onto the words if it drifts. */
+    const introAnims=()=>main.classList.contains('intro-vo')?$('#intro').getAnimations({subtree:true}).filter(an=>/^intro/.test(an.animationName||'')):[];
+    const introSync=run=>{ const ms=introA.currentTime*1000;
+      for(const an of introAnims()){ if(Math.abs((an.currentTime||0)-ms)>120) an.currentTime=ms; run?an.play():an.pause(); } };
+    listen(introA,'playing',()=>{ introPlaying=true; introSync(true); });
+    listen(introA,'pause',()=>introSync(false));
+    listen(introA,'timeupdate',()=>{ if(!introA.paused) introSync(true); });
+    vo('vo_gm_intro',()=>{ if(introPlaying) later(introGo,600); });
+    if(voCur&&voCur.id==='vo_gm_intro'){ clearTimeout(voCur.cap); const c=voCur; voCur.cap=setTimeout(()=>c.end&&c.end(),30000); }
+    /* no sound (blocked or missing): the old 9.5s demo plays and the game starts after it */
+    later(()=>{ if(introPlaying) return; main.classList.remove('intro-vo'); later(()=>{ if(!introPlaying) introGo(); },9500); },1500);
   }
   function beginCourse(){
     if(intro.hidden) return;
     intro.hidden=true;
+    if(voCur&&voCur.id==='vo_gm_intro') stopFeedback();   // [S01r10v]
     keys={};
     locked=false;
     lastInput=time;
@@ -5091,11 +5283,9 @@ function mountSwiftpalPlatform(root,config,notify){
   function guide(n){
     tutorial=n;
     if(stage!==0) return;
-    if(n===1) vo(CFG.stages[0].instr,()=>{
-      if(tutorial===1) vo(VO('tut_move'));
-    });
-    else if(n===2) voQueued(VO('tut_jump'));
-    else if(n===3) voQueued(VO('tut_guide'),()=>{ if(tutorial===3) vo(VO('tut_guide2')); });
+    /* [S01r10w] only «व्यक्ति के नाम वाले तीन कार्ड इकट्ठे कीजिए।» at the start; the move / jump /
+       guide lines (tut_move, tut_jump, tut_guide, tut_guide2) are no longer spoken. */
+    if(n===1) vo(CFG.stages[0].instr);
   }
   /* ---------------------------------------------------------------- controls */
   function jump(){ if(!locked&&tutorial!==0){ buffer=8; lastInput=time; } }
@@ -6883,6 +7073,7 @@ function mountSwiftpalPlatform(root,config,notify){
       "vo_gm_ok_4_lucknow": "assets/Audio/vo_gm_ok_4_lucknow.ogg",
       "vo_gm_ok_4_school": "assets/Audio/vo_gm_ok_4_school.ogg",
       "vo_gm_stage_done": "assets/Audio/vo_gm_stage_done.ogg",
+      "vo_gm_intro": "assets/Audio/vo_gm_intro.ogg",
       "vo_gm_tut_collect": "assets/Audio/vo_gm_tut_collect.ogg",
       "vo_gm_tut_guide": "assets/Audio/vo_gm_tut_guide.ogg",
       "vo_gm_tut_guide2": "assets/Audio/vo_gm_tut_guide2.ogg",
@@ -7338,6 +7529,7 @@ function mountSwiftpalPlatform(root,config,notify){
       "vo_gm_ok_4_lucknow": 2.52,
       "vo_gm_ok_4_school": 2.68,
       "vo_gm_stage_done": 1.8,
+      "vo_gm_intro": 22.76,
       "vo_gm_tut_collect": 3.84,
       "vo_gm_tut_guide": 2.52,
       "vo_gm_tut_guide2": 3.04,
